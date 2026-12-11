@@ -6,8 +6,8 @@
 		"url": "git+https://github.com/axewp/wp-graphql-gravity-forms.git"
 	},
 	"engines": {
-		"node": ">=22.21.1",
-		"npm": ">=10.9.4"
+		"node": ">=24.12.0",
+		"npm": ">=11.14.1"
 	},
 	"files": [
 		"src",
@@ -20,22 +20,39 @@
 		"wp-graphql-gravity-forms.php"
 	],
 	"scripts": {
+		"build:dev": "node -e \"process.exit(0)\"",
+		"build:prod": "node -e \"process.exit(0)\"",
+		"format": "wp-scripts format . \"**/*.md\"",
+		"generate:schema": "npm run wp-env:test -- run cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ wp graphql generate-static-schema --output=tests/_output/schema.graphql",
+		"lint:php": "npm run wp-env:test -- run cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ composer run-script lint",
+		"lint:php:fix": "npm run wp-env:test -- run cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ composer run-script format",
+		"lint:php:stan": "npm run wp-env:test -- run cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ composer run-script phpstan",
+		"lint:schema": "graphql-schema-linter --rules arguments-have-descriptions,defined-types-are-used,deprecations-have-a-reason,descriptions-are-capitalized,enum-values-all-caps,enum-values-have-descriptions,fields-have-descriptions,input-object-values-have-descriptions,relay-connection-arguments-spec,types-have-descriptions,types-are-capitalized tests/_output/schema.graphql",
 		"plugin-zip": "wp-scripts plugin-zip",
-		"format": "wp-scripts format",
-		"lint:php": "wp-env run tests-cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ -- composer run-script lint",
-		"lint:php:fix": "wp-env run tests-cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ -- composer run-script format",
-		"lint:php:stan": "wp-env run tests-cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ -- composer run-script phpstan",
-		"test:codecept": "wp-env run tests-cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ -- vendor/bin/codecept",
-		"wp-env": "wp-env"
+		"prepare": "lefthook install",
+		"test:php": "npm run wp-env:test -- run cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ vendor/bin/phpunit -c phpunit.xml.dist",
+		"test:php:multisite": "npm run wp-env:test -- run cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ composer run-script test-multisite",
+		"wp-env": "wp-env",
+		"wp-env:cli": "wp-env run cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/",
+		"wp-env:test": "wp-env --config=.wp-env.test.json"
 	},
 	"devDependencies": {
-		"@wordpress/env": "^10.39.0",
-		"@wordpress/prettier-config": "^4.41.0",
-		"@wordpress/scripts": "^31.6.0"
+		"@axepress/plugin-infra": "^0.4.0",
+		"@graphql-inspector/cli": "^7.0.1",
+		"@wordpress/env": "^12.3.0",
+		"@wordpress/prettier-config": "^5.3.0",
+		"@wordpress/scripts": "^37.3.0",
+		"graphql": "^16.14.2",
+		"graphql-schema-linter": "^3.0.1",
+		"lefthook": "^2.3.2",
+		"lint-staged": "^17.7.0",
+		"prettier": "npm:wp-prettier@^3.9.6"
 	},
-	"overrides": {
-		"webpack-dev-server@<=5.2.0": ">=5.2.1",
-		"react": "^18.3.1",
-		"react-dom": "^18.3.1"
+	"allowScripts": {
+		"@parcel/watcher": false,
+		"core-js": false,
+		"core-js-pure": false,
+		"fs-ext-extra-prebuilt": true,
+		"lefthook": true
 	}
 }

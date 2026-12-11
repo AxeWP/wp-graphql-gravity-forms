@@ -19,7 +19,7 @@ register_graphql_input_type(
 	'MyCustomFieldValueInput',
 	[
 		'description' => static fn () => __( 'The `fieldValues` input for a MyCustomField field.', 'my-plugin' ),
-		'fields' => [ 
+		'fields' => [
 			//see https://www.wpgraphql.com/functions/register_graphql_input_type/
 		],
 	]
@@ -136,7 +136,7 @@ add_filter(
 
 ##### Change the default GraphQL input field name
 
-[By default](../form-field-support.md), all custom Gravity Forms fields without a core `$inputType` accept the `value` input argument [../submitting-forms.md], and attempting to pass a different argument will throw a GraphQL error. 
+[By default](../form-field-support.md), all custom Gravity Forms fields without a core `$inputType` accept the `value` input argument [../submitting-forms.md], and attempting to pass a different argument will throw a GraphQL error.
 
 You can overwrite the input argument used by your custom Gravity Forms Field with [the `graphql_gf_field_value_input_name` filter](../actions-and-filters.md#graphql_gf_field_value_input_name):
 

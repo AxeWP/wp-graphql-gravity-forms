@@ -2,7 +2,7 @@
 
 ## Get a Single Form
 
-[Gravity Forms form objects]((https://docs.gravityforms.com/form-object/)) can be queried with `gfForm`. The example query below shows how you can get a Form and [its associated `formFields`](querying-formfields.md)).
+[Gravity Forms form objects](<(https://docs.gravityforms.com/form-object/)>) can be queried with `gfForm`. The example query below shows how you can get a Form and [its associated `formFields`](querying-formfields.md)).
 
 The `id` input accepts either the Gravity Forms form ID (`idType: DATABASE_ID`) or a [global ID](using-global-ids.md) (`idType: ID`).
 
@@ -24,7 +24,7 @@ The `id` input accepts either the Gravity Forms form ID (`idType: DATABASE_ID`) 
         }
       }
     }
-    pagination{
+    pagination {
       lastPageButton {
         text
         type
@@ -48,14 +48,14 @@ The code comments in the example query below shows how you can fetch and filter 
   gfForms(
     first: 10
     after: "YXJyYXljb25uZWN0aW9uOjM=" # Or pass null to start from the beginning.
-    where: { 
+    where: {
       # List of all the form IDs to include.
       formIds: [1]
       # Sort fields in ascending order by title
       orderby: { order: ASC, field: "title" }
       # Show only active forms.
-      status: ACTIVE 
-      }
+      status: ACTIVE
+    }
   ) {
     pageInfo {
       startCursor
@@ -83,6 +83,7 @@ The code comments in the example query below shows how you can fetch and filter 
   }
 }
 ```
+
 ## Get an embedded Form from the Gravity Forms Block.
 
 Gravity Forms can be embedded in a post or page using the [Gravity Forms block](https://docs.gravityforms.com/adding-a-form-using-block/).
@@ -99,11 +100,13 @@ When coupled with [WPGraphQL Content Blocks](https://github.com/wpengine/wp-grap
 {
   post(id: $post_id, idType: DATABASE_ID) {
     databaseId
-    editorBlocks { # Added by WPGraphQL Content Blocks
+    editorBlocks {
+      # Added by WPGraphQL Content Blocks
       name
       ... on GravityformsForm {
         attributes {
-          form { # The GfForm object.
+          form {
+            # The GfForm object.
             databaseId
             formFields {
               nodes {
@@ -116,7 +119,7 @@ When coupled with [WPGraphQL Content Blocks](https://github.com/wpengine/wp-grap
               }
             }
             title
-            # other GraphQL fields. 
+            # other GraphQL fields.
           }
         }
       }

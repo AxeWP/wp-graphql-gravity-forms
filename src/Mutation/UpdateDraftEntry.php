@@ -100,6 +100,9 @@ class UpdateDraftEntry extends AbstractMutation {
 	 */
 	public static function mutate_and_get_payload(): callable {
 		return static function ( $input ): array {
+			// Reset errors from any previous mutation in the same request.
+			self::$errors = [];
+
 			// Check for required fields.
 			static::check_required_inputs( $input );
 

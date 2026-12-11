@@ -14,7 +14,7 @@ To fetch the form with the WPGraphQL Loader, we use the `(AppContext) $context` 
 }
 ```
 
-*Note:* `AppContext::get_loader()` takes a `string` name of the data Loader, in our case `gf_form`. We recommend using the `FormsLoader::$name` variable for future compatibility.
+_Note:_ `AppContext::get_loader()` takes a `string` name of the data Loader, in our case `gf_form`. We recommend using the `FormsLoader::$name` variable for future compatibility.
 
 ### Example: Resolving a Gravity Forms form from a custom Post meta field
 

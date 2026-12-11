@@ -29,7 +29,8 @@ You can update a [Gravity Forms entry](https://docs.gravityforms.com/entry-objec
     errors {
       id # The field ID that failed validation.
       message
-      connectedFormField { # The full FormField object if you need more info.
+      connectedFormField {
+        # The full FormField object if you need more info.
         id
         type
       }

@@ -1,6 +1,8 @@
-vendor
+build
 node_modules
 tests/_output
-tests/_data/plugins/
+vendor
+vendor-prefixed
+CHANGELOG.md
 package-lock.json
 composer.lock

@@ -15,6 +15,7 @@ namespace WPGraphQL\GF\Utils;
 use GFAPI;
 use GFCommon;
 use GFFormDisplay;
+use GFForms;
 use GFFormsModel;
 use GF_Field;
 use GraphQL\Error\UserError;
@@ -159,6 +160,51 @@ class GFUtils {
 		}
 
 		return $matching_fields[0];
+	}
+
+	/**
+	 * Sanitizes and formats a field value before it is saved to the entry.
+	 *
+	 * @param array<string,mixed>     $form       The form object.
+	 * @param \GF_Field               $field      The field object.
+	 * @param mixed                   $value      The value to prepare.
+	 * @param string                  $input_name The input name used when accessing the $_POST.
+	 * @param int                     $entry_id   The ID of the entry currently being processed.
+	 * @param array<int|string,mixed> $entry      The entry object currently being processed.
+	 *
+	 * @return mixed The prepared value.
+	 */
+	public static function get_value_save_input( array $form, GF_Field $field, $value, string $input_name, int $entry_id, array $entry ) {
+		/**
+		 * GF_Field::get_value_save_input() was added in Gravity Forms 3.0, which deprecated GFFormsModel::prepare_value().
+		 *
+		 * @todo Remove when Gravity Forms < 3.0 is no longer supported.
+		 */
+		if ( version_compare( GFForms::$version, '3.0.0', '<' ) ) {
+			return GFFormsModel::prepare_value( $form, $field, $value, $input_name, $entry_id, $entry );
+		}
+
+		return $field->get_value_save_input( $value, $form, $input_name, $entry_id, $entry );
+	}
+
+	/**
+	 * Clears the parsed form state used by Gravity Forms state validation, so it isn't reused by later submissions in the same request.
+	 */
+	public static function flush_form_state(): void {
+		/**
+		 * Gravity Forms < 3.0 has no state handler, and parses the state once per request into a global that isn't keyed by form ID.
+		 *
+		 * @todo Remove when Gravity Forms < 3.0 is no longer supported.
+		 */
+		// @phpstan-ignore function.alreadyNarrowedType
+		if ( ! method_exists( GFFormDisplay::class, 'get_state_handler' ) ) {
+			global $_gf_state;
+			$_gf_state = null; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Gravity Forms global.
+			return;
+		}
+
+		// The state handler caches the parsed state per form ID. Flushing it also resets the global.
+		GFFormDisplay::get_state_handler()->flush();
 	}
 
 	/**
@@ -349,7 +395,7 @@ class GFUtils {
 	 * @param int                 $target_page .
 	 * @param int                 $source_page .
 	 *
-	 * @return array<int|string,mixed> The submission object.
+	 * @return array<string,mixed> The submission object.
 	 *
 	 * @throws \GraphQL\Error\UserError .
 	 */
@@ -366,6 +412,10 @@ class GFUtils {
 		unset( $_POST );
 		\GFFormsModel::flush_current_lead();
 		\GFFormDisplay::$submission = [];
+		self::flush_form_state();
+
+		// GF 3.0+ caches validation results on the (in-memory cached) field objects, which would leak into later submissions of the same form.
+		\GFFormsModel::flush_current_forms();
 
 		if ( $submission instanceof \WP_Error ) {
 			throw new UserError( esc_html( $submission->get_error_message() ) );

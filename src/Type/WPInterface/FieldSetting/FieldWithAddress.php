@@ -10,6 +10,7 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\WPInterface\FieldSetting;
 
+use GF_Fields;
 use WPGraphQL\GF\Interfaces\TypeWithInterfaces;
 use WPGraphQL\GF\Type\Enum\AddressFieldCountryEnum;
 use WPGraphQL\GF\Type\Enum\AddressFieldProvinceEnum;
@@ -59,6 +60,28 @@ class FieldWithAddress extends AbstractFieldSetting implements TypeWithInterface
 			'defaultCountry'  => [
 				'type'        => AddressFieldCountryEnum::$type,
 				'description' => static fn () => __( 'Contains the country that will be selected by default. Only applicable when "addressType" is set to "INTERATIONAL".', 'wp-graphql-gravity-forms' ),
+				'resolve'     => static function ( $source ): ?string {
+					$country = $source->defaultCountry ?? null;
+
+					if ( empty( $country ) || ! is_string( $country ) ) {
+						return null;
+					}
+
+					/** @var \GF_Field_Address $address_field */
+					$address_field = GF_Fields::get( 'address' );
+					$countries     = $address_field->get_default_countries();
+
+					/**
+					 * Gravity Forms < 3.0.3 stores the country name instead of the country code.
+					 *
+					 * @todo Remove when Gravity Forms < 3.0.3 is no longer supported.
+					 */
+					if ( ! isset( $countries[ $country ] ) ) {
+						return $country;
+					}
+
+					return $countries[ $country ];
+				},
 			],
 			'defaultProvince' => [
 				'type'        => AddressFieldProvinceEnum::$type,

@@ -95,6 +95,9 @@ class UpdateEntry extends AbstractMutation {
 	 */
 	public static function mutate_and_get_payload(): callable {
 		return static function ( $input ): array {
+			// Reset errors from any previous mutation in the same request.
+			self::$errors = [];
+
 			// Check for required fields.
 			static::check_required_inputs( $input );
 
@@ -271,7 +274,7 @@ class UpdateEntry extends AbstractMutation {
 
 			// File upload values are already prepared by Initialize_files() in prepare_entry_data().
 			if ( 'post_image' !== $field->type && 'fileupload' !== $field->type ) {
-				$value = GFFormsModel::prepare_value( $form, $field, $value, $input_name, $entry['id'], $entry );
+				$value = GFUtils::get_value_save_input( $form, $field, $value, $input_name, (int) $entry['id'], $entry );
 			}
 		}
 
