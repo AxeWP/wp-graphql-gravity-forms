@@ -20,6 +20,8 @@
 		"wp-graphql-gravity-forms.php"
 	],
 	"scripts": {
+		"build:dev": "node -e \"process.exit(0)\"",
+		"build:prod": "node -e \"process.exit(0)\"",
 		"format": "wp-scripts format . \"**/*.md\"",
 		"generate:schema": "npm run wp-env:test -- run cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ wp graphql generate-static-schema --output=tests/_output/schema.graphql",
 		"lint:php": "npm run wp-env:test -- run cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ composer run-script lint",
