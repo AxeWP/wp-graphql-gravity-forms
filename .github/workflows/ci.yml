@@ -60,6 +60,7 @@ jobs:
             phpstan:
               - '.github/workflows/ci.yml'
               - 'phpstan.neon.dist'
+              - 'tests/_env/setup.sh'
               - 'tests/phpstan/**'
             phpunit:
               - '.github/workflows/ci.yml'
@@ -92,16 +93,45 @@ jobs:
       php-version: ${{ needs.detect.outputs.php-version }}
     secrets: inherit
 
+  # PHPStan scans the Gravity Forms source in tests/_output/plugins, which the reusable workflow can't install, so this runs inline.
+  # @todo Move to the reusable workflow once plugin-infra supports a setup step.
   phpstan:
     name: PHPStan
     needs: detect
     if: needs.detect.outputs.php == 'true' || needs.detect.outputs.phpstan == 'true'
-    uses: AxeWP/plugin-infra/.github/workflows/reusable-phpstan.yml@f2445489c3ea520779f47996ddfe2da7f08ed4b8 # v0.5.0
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     permissions:
       contents: read
-    with:
-      php-version: ${{ needs.detect.outputs.php-version }}
-    secrets: inherit
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          show-progress: ${{ runner.debug == '1' && 'true' || 'false' }}
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+        with:
+          php-version: ${{ needs.detect.outputs.php-version }}
+          coverage: none
+          tools: cs2pr
+
+      - name: Install Composer dependencies
+        uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # v4.0.0
+
+      # Installs the same Gravity Forms release as tests/_env/setup.sh.
+      - name: Install Gravity Forms
+        run: |
+          GF_VERSION="$(sed -n 's/^GF_VERSION="${GF_VERSION:-\(.*\)}"$/\1/p' tests/_env/setup.sh)"
+          echo "Installing Gravity Forms ${GF_VERSION}"
+          curl --fail --location --silent --show-error "https://github.com/pronamic/gravityforms/archive/refs/tags/${GF_VERSION}.zip" --output /tmp/gravityforms.zip
+          unzip -q /tmp/gravityforms.zip -d /tmp
+          mv "/tmp/gravityforms-${GF_VERSION}" tests/_output/plugins/gravityforms
+
+      - name: Run PHPStan
+        run: composer run-script phpstan -- --error-format=checkstyle | cs2pr
 
   # Runs without the premium Gravity Forms add-ons, so their tests are skipped. See `phpunit-addons`.
   phpunit:
@@ -138,19 +168,58 @@ jobs:
       multisite: ${{ matrix.multisite }}
     secrets: inherit
 
-  # Runs with the premium Gravity Forms add-ons. tests/_env/setup.sh reads GF_KEY from the .env file inside the wp-env container.
-  # @todo Bump to the plugin-infra release that adds the env input and ENV_FILE secret.
+  # Runs with the premium Gravity Forms add-ons. The reusable PHPUnit workflow can't receive the GF_KEY secret, so this runs inline.
+  # @todo Move to the reusable workflow once plugin-infra can pass the secret through.
   phpunit-addons:
     name: PHPUnit (Gravity Forms add-ons)
     needs: detect
     if: needs.detect.outputs.has-gf-key == 'true' && (needs.detect.outputs.php == 'true' || needs.detect.outputs.phpunit == 'true')
-    uses: AxeWP/plugin-infra/.github/workflows/reusable-phpunit.yml@f2445489c3ea520779f47996ddfe2da7f08ed4b8 # v0.5.0
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     permissions:
       contents: read
-    with:
-      php-version: ${{ needs.detect.outputs.php-version }}
-    secrets:
-      ENV_FILE: GF_KEY=${{ secrets.GF_KEY }}
+    env:
+      WP_ENV_PHP_VERSION: ${{ needs.detect.outputs.php-version }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          show-progress: ${{ runner.debug == '1' && 'true' || 'false' }}
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+        with:
+          php-version: ${{ needs.detect.outputs.php-version }}
+          coverage: none
+
+      - name: Install Composer dependencies
+        uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # v4.0.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Configure the Gravity Forms license key
+        env:
+          GF_KEY: ${{ secrets.GF_KEY }}
+        run: echo "GF_KEY=${GF_KEY}" > .env
+
+      - name: Start the Docker testing environment
+        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
+        with:
+          timeout_minutes: 10
+          max_attempts: 3
+          command: npm run wp-env:test start
+
+      - name: Run PHPUnit tests
+        run: npm run test:php -- --no-coverage
 
   format:
     name: Prettier
@@ -180,18 +249,78 @@ jobs:
     secrets: inherit
 
   # Lints the full schema (including the premium add-ons) and diffs it against the latest release.
-  # tests/_env/setup.sh reads GF_KEY from the .env file inside the wp-env container.
-  # @todo Bump to the plugin-infra release that adds the env input and ENV_FILE secret.
+  # The reusable schema linter workflow can't receive the GF_KEY secret, so this runs inline.
+  # @todo Move to the reusable workflow once plugin-infra can pass the secret through.
   graphql-addons:
     name: GraphQL Schema Linter (Gravity Forms add-ons)
     needs: detect
     if: needs.detect.outputs.has-gf-key == 'true' && (needs.detect.outputs.php == 'true' || needs.detect.outputs.phpunit == 'true')
-    uses: AxeWP/plugin-infra/.github/workflows/reusable-graphql-schema-linter.yml@f2445489c3ea520779f47996ddfe2da7f08ed4b8 # v0.5.0
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
-    with:
-      php-version: ${{ needs.detect.outputs.php-version }}
-      plugin-slug: 'wp-graphql-gravity-forms'
-      previous-schema-url: 'https://github.com/axewp/wp-graphql-gravity-forms/releases/latest/download/schema.graphql'
-    secrets:
-      ENV_FILE: GF_KEY=${{ secrets.GF_KEY }}
+    env:
+      WP_ENV_PHP_VERSION: ${{ needs.detect.outputs.php-version }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          show-progress: ${{ runner.debug == '1' && 'true' || 'false' }}
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+        with:
+          php-version: ${{ needs.detect.outputs.php-version }}
+          coverage: none
+
+      - name: Install Composer dependencies
+        uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # v4.0.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Configure the Gravity Forms license key
+        env:
+          GF_KEY: ${{ secrets.GF_KEY }}
+        run: echo "GF_KEY=${GF_KEY}" > .env
+
+      - name: Start the Docker testing environment
+        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
+        with:
+          timeout_minutes: 10
+          max_attempts: 3
+          command: npm run wp-env:test start
+
+      - name: Generate the static schema
+        run: |
+          npm run generate:schema
+          echo "Schema generated: $(wc -l < tests/_output/schema.graphql) lines"
+
+      - name: Lint the static schema
+        run: npm run lint:schema
+
+      - name: Upload generated schema as artifact
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: generated-schema-wp-graphql-gravity-forms.graphql
+          path: tests/_output/schema.graphql
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Download the previously released schema
+        id: previous-schema
+        if: ${{ !cancelled() }}
+        run: curl --fail --location --silent --show-error 'https://github.com/axewp/wp-graphql-gravity-forms/releases/latest/download/schema.graphql' --output /tmp/previous-schema.graphql
+
+      - name: Run GraphQL Inspector diff
+        if: ${{ !cancelled() && steps.previous-schema.outcome == 'success' }}
+        run: npx --no-install graphql-inspector diff /tmp/previous-schema.graphql tests/_output/schema.graphql
