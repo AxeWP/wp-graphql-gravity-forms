@@ -1,7 +1,6 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/wp-env.json",
 	"core": null,
-	"testsEnvironment": true,
 	"plugins": [
 		"https://downloads.wordpress.org/plugin/gravityformscli.zip",
 		"https://downloads.wordpress.org/plugin/wp-graphql.zip",
