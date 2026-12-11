@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- feat: Add compatibility with Gravity Forms 3.x.
+- chore: Align tooling configs with @axewp/plugin-infra.
+- tests: Migrate tests from Codeception to PHPUnit.
+
 ## [v0.13.4]
 
 This _minor_ release adds support for filtering entries by `isRead` and `isStarred` statuses, improves handling of `AddressField` default values, and deprecates the `PhoneField.phoneFormat` field in favor of `PhoneField.phoneFormatType` (with a new `GfPhoneFormat` type incoming).
