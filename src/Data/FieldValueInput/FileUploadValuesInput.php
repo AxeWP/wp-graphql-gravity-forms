@@ -90,7 +90,7 @@ class FileUploadValuesInput extends AbstractFieldValueInput {
 	 * {@inheritDoc}
 	 */
 	public function add_value_to_submission( array &$field_values ): void {
-		if ( empty( $this->entry ) || $this->is_draft || ! empty( $this->field->multipleFields ) ) {
+		if ( empty( $this->entry ) || $this->is_draft ) {
 			return;
 		}
 

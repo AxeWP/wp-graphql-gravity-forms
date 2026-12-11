@@ -281,6 +281,9 @@ class EntryObjectMutation {
 		 * @todo Remove when Gravity Forms < 2.9.18 is no longer supported.
 		 */
 		if ( ! method_exists( $field, 'get_tmp_file_details' ) ) {
+			// Sanitize the file name before use.
+			$file_name = sanitize_file_name( $file_name );
+
 			return [
 				'temp_filename'     => 'input_' . $field->id . '_' . \GFCommon::random_str( 16 ) . '_' . $file_name,
 				'uploaded_filename' => $file_name,
