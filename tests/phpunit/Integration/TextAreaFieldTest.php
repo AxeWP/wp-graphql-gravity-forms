@@ -22,6 +22,56 @@ class TextAreaFieldTest extends FormFieldTestCase implements FormFieldTestCaseIn
 	}
 
 	/**
+	 * Tests that `size` resolves from `textareaHeight`, which Gravity Forms 3.0+ uses for textarea fields.
+	 *
+	 * @see https://github.com/AxeWP/wp-graphql-gravity-forms/issues/574
+	 */
+	public function testSizeFromTextareaHeight(): void {
+		$field = $this->factory->field->create(
+			[
+				'type'           => 'textarea',
+				'id'             => 1,
+				'label'          => 'Textarea',
+				'textareaHeight' => 'large',
+			]
+		);
+		unset( $field->size );
+
+		$form_id = $this->factory->form->create(
+			array_merge(
+				[ 'fields' => [ $field ] ],
+				$this->tester->getFormDefaultArgs()
+			)
+		);
+
+		$query = '
+			query ( $id: ID! ) {
+				gfForm( id: $id, idType: DATABASE_ID ) {
+					formFields {
+						nodes {
+							... on TextAreaField {
+								size
+							}
+						}
+					}
+				}
+			}
+		';
+
+		$actual = $this->graphql(
+			[
+				'query'     => $query,
+				'variables' => [ 'id' => $form_id ],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( 'LARGE', $actual['data']['gfForm']['formFields']['nodes'][0]['size'] );
+
+		$this->factory->form->delete( $form_id );
+	}
+
+	/**
 	 * Tests submitting the field values as a draft entry with submitGfForm.
 	 */
 	public function testSubmitDraft(): void {

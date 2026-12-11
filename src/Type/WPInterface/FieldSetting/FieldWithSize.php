@@ -38,6 +38,14 @@ class FieldWithSize extends AbstractFieldSetting {
 			'size' => [
 				'type'        => FormFieldSizeEnum::$type,
 				'description' => static fn () => __( 'Determines the size of the field when displayed on the page.', 'wp-graphql-gravity-forms' ),
+				'resolve'     => static function ( $source ): ?string {
+					// Gravity Forms 3.0+ stores the height of textarea fields in `textareaHeight` instead of `size`.
+					if ( 'textarea' === ( $source->type ?? '' ) && ! empty( $source->textareaHeight ) ) {
+						return $source->textareaHeight;
+					}
+
+					return ! empty( $source->size ) ? $source->size : null;
+				},
 			],
 		];
 	}
