@@ -21,8 +21,8 @@ class SubmitFormMultipageTest extends GFGraphQLTestCase {
 	/**
 	 * {@inheritDoc}
 	 */
-	public function set_up(): void {
-		parent::set_up();
+	public function setUp(): void {
+		parent::setUp();
 
 		wp_set_current_user( $this->admin->ID );
 
@@ -40,12 +40,12 @@ class SubmitFormMultipageTest extends GFGraphQLTestCase {
 	/**
 	 * {@inheritDoc}
 	 */
-	public function tear_down(): void {
+	public function tearDown(): void {
 		// Your tear down methods here.
 		$this->factory->form->delete( $this->form_id );
 
 		// Then...
-		parent::tear_down();
+		parent::tearDown();
 	}
 
 	private function generate_form_fields(): array {

@@ -21,9 +21,9 @@ class EntryConnectionPaginationTest extends GFGraphQLTestCase {
 	/**
 	 * Run before each test.
 	 */
-	public function set_up(): void {
+	public function setUp(): void {
 		// Before...
-		parent::set_up();
+		parent::setUp();
 
 		wp_set_current_user( $this->admin->ID );
 
@@ -52,13 +52,13 @@ class EntryConnectionPaginationTest extends GFGraphQLTestCase {
 	/**
 	 * Run after each test.
 	 */
-	public function tear_down(): void {
+	public function tearDown(): void {
 		// Your tear down methods here.
 		$this->factory->entry->delete( $this->entry_ids );
 		$this->factory->form->delete( $this->form_id );
 
 		// Then...
-		parent::tear_down();
+		parent::tearDown();
 	}
 
 	public function getQuery() {

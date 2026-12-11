@@ -17,23 +17,23 @@ class PostTagsCheckboxFieldTest extends FormFieldTestCase implements FormFieldTe
 	public int $tag_id_2;
 	public int $tag_id_3;
 
-	public function set_up(): void {
+	public function setUp(): void {
 		// Before...
 		$this->tag_id_1 = self::factory()->tag->create();
 		$this->tag_id_2 = self::factory()->tag->create();
 		$this->tag_id_3 = self::factory()->tag->create();
 
-		parent::set_up();
+		parent::setUp();
 
 		$this->clearSchema();
 	}
 
-	public function tear_down(): void {
+	public function tearDown(): void {
 		wp_delete_term( $this->tag_id_1, 'post_tag' );
 		wp_delete_term( $this->tag_id_2, 'post_tag' );
 		wp_delete_term( $this->tag_id_3, 'post_tag' );
 
-		parent::tear_down();
+		parent::tearDown();
 	}
 
 	/**

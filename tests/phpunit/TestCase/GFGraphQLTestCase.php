@@ -10,6 +10,7 @@
 
 namespace Tests\WPGraphQL\GF\TestCase;
 
+use Tests\WPGraphQL\GF\Factory\Factory;
 use Tests\WPGraphQL\GF\Helper\GFHelpers\GFHelpers;
 use Tests\WPGraphQL\GF\Helper\TestHelper;
 use WPGraphQL\GF\Type\Enum;
@@ -17,24 +18,9 @@ use WPGraphQL\GF\Type\Enum;
 /**
  * Class - GraphQLTestCase
  *
- * @property \stdClass{
- *   draft_entry: \Tests\WPGraphQL\GF\Factory\DraftEntry,
- *   entry: \Tests\WPGraphQL\GF\Factory\Entry,
- *   field: \Tests\WPGraphQL\GF\Factory\Field,
- *   form: \Tests\WPGraphQL\GF\Factory\Form,
- * } factory
+ * @property \Tests\WPGraphQL\GF\Factory\Factory $factory
  */
 class GFGraphQLTestCase extends TestCase {
-	/**
-	 * The available factories
-	 */
-	private const FACTORIES = [
-		'draft_entry' => \Tests\WPGraphQL\GF\Factory\DraftEntry::class,
-		'entry'       => \Tests\WPGraphQL\GF\Factory\Entry::class,
-		'field'       => \Tests\WPGraphQL\GF\Factory\Field::class,
-		'form'        => \Tests\WPGraphQL\GF\Factory\Form::class,
-	];
-
 	/**
 	 * Helper for generating the expected field properties.
 	 *
@@ -57,20 +43,32 @@ class GFGraphQLTestCase extends TestCase {
 	protected $property_helper;
 
 	/**
-	 * Creates users and loads factories.
+	 * {@inheritDoc}
+	 *
+	 * Adds the Gravity Forms factories.
+	 *
+	 * @return \Tests\WPGraphQL\GF\Factory\Factory
 	 */
-	public function set_up(): void {
-		parent::set_up();
+	protected static function factory() {
+		static $factory = null;
+
+		if ( null === $factory ) {
+			$factory = new Factory();
+		}
+
+		return $factory;
+	}
+
+	/**
+	 * Creates users.
+	 */
+	public function setUp(): void {
+		parent::setUp();
 
 		$this->tester = new TestHelper();
 
 		// Clean up any leftover GF data from previous test runs.
 		$this->cleanup_gf_data();
-
-		// Load factories.
-		foreach ( self::FACTORIES as $factory_name => $factory_class ) {
-			$this->factory->{$factory_name} = new $factory_class( $this->factory );
-		}
 
 		$this->admin = $this->factory()->user->create_and_get( [ 'role' => 'administrator' ] );
 		$this->admin->add_cap( 'gravityforms_view_entries' );
@@ -80,7 +78,7 @@ class GFGraphQLTestCase extends TestCase {
 	/**
 	 * Post test tear down.
 	 */
-	public function tear_down(): void {
+	public function tearDown(): void {
 		// Your tear down methods here.
 		wp_delete_user( $this->admin->ID );
 		global $_gf_uploaded_files;
@@ -96,7 +94,7 @@ class GFGraphQLTestCase extends TestCase {
 		\WPGraphQL\GF\Utils\GFUtils::flush_form_state();
 
 		// Then...
-		parent::tear_down();
+		parent::tearDown();
 	}
 
 	/**

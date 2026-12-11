@@ -17,9 +17,9 @@ class SubmitFormMutationTest extends GFGraphQLTestCase {
 	/**
 	 * Run before each test.
 	 */
-	public function set_up(): void {
+	public function setUp(): void {
 		// Before...
-		parent::set_up();
+		parent::setUp();
 
 		$this->clearSchema();
 	}
@@ -27,10 +27,10 @@ class SubmitFormMutationTest extends GFGraphQLTestCase {
 	/**
 	 * Tear down
 	 */
-	public function tear_down(): void {
+	public function tearDown(): void {
 		remove_filter( 'gform_gf_field_create', [ $this, 'mock_post_image_field' ], 10 );
 
-		parent::tear_down();
+		parent::tearDown();
 	}
 
 	/**

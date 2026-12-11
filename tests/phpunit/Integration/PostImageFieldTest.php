@@ -22,7 +22,7 @@ class PostImageFieldTest extends FormFieldTestCase implements FormFieldTestCaseI
 	/**
 	 * Set up.
 	 */
-	public function set_up(): void {
+	public function setUp(): void {
 
 		// Before...
 		copy( __DIR__ . '/../Fixtures/files/img1.png', '/tmp/img1.png' );
@@ -36,7 +36,7 @@ class PostImageFieldTest extends FormFieldTestCase implements FormFieldTestCaseI
 
 		add_filter( 'gform_gf_field_create', [ $this, 'mock_post_image_field' ], 10, 2 );
 
-		parent::set_up();
+		parent::setUp();
 
 		global $_gf_uploaded_files;
 		$_gf_uploaded_files = [];
@@ -46,11 +46,11 @@ class PostImageFieldTest extends FormFieldTestCase implements FormFieldTestCaseI
 	/**
 	 * Tear down
 	 */
-	public function tear_down(): void {
+	public function tearDown(): void {
 		GFFormsModel::delete_files( $this->entry_id, $this->factory->form->get_object_by_id( $this->form_id ) );
 		remove_filter( 'gform_gf_field_create', [ $this, 'mock_post_image_field' ], 10 );
 
-		parent::tear_down();
+		parent::tearDown();
 	}
 
 	/**

@@ -17,9 +17,9 @@ class CaptchaFieldTest extends FormFieldTestCase implements FormFieldTestCaseInt
 	protected $test_draft = true;
 	protected $captcha_field_helper;
 
-	public function set_up(): void {
+	public function setUp(): void {
 		// Before...
-		parent::set_up();
+		parent::setUp();
 
 		update_option( 'rg_gforms_captcha_private_key', GF_RECAPTCHA_PRIVATE_KEY );
 		update_option( 'rg_gforms_captcha_public_key', GF_RECAPTCHA_PUBLIC_KEY );
@@ -31,10 +31,10 @@ class CaptchaFieldTest extends FormFieldTestCase implements FormFieldTestCaseInt
 	/**
 	 * {@inheritDoc}
 	 */
-	public function tear_down(): void {
+	public function tearDown(): void {
 		remove_filter( 'pre_http_request', [ $this, 'mock_recaptcha_response' ], 10 );
 
-		parent::tear_down();
+		parent::tearDown();
 	}
 
 	/**

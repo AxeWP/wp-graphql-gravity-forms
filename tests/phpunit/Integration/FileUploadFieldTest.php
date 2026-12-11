@@ -20,7 +20,7 @@ class FileUploadFieldTest extends FormFieldTestCase implements FormFieldTestCase
 	/**
 	 * Set up.
 	 */
-	public function set_up(): void {
+	public function setUp(): void {
 		// Before...
 
 		copy( __DIR__ . '/../Fixtures/files/img1.png', '/tmp/img1.png' );
@@ -33,17 +33,17 @@ class FileUploadFieldTest extends FormFieldTestCase implements FormFieldTestCase
 		chmod( '/tmp/img2.png', $perms );
 		add_filter( 'gform_gf_field_create', [ $this, 'mock_file_upload_field' ], 10, 2 );
 
-		parent::set_up();
+		parent::setUp();
 
 		global $_gf_uploaded_files;
 		$_gf_uploaded_files = [];
 	}
 
-	public function tear_down(): void {
+	public function tearDown(): void {
 		GFFormsModel::delete_files( $this->entry_id, $this->factory->form->get_object_by_id( $this->form_id ) );
 		remove_filter( 'gform_gf_field_create', [ $this, 'mock_file_upload_field' ] );
 
-		parent::tear_down();
+		parent::tearDown();
 	}
 
 	/**

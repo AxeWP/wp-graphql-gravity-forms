@@ -3,13 +3,13 @@
  * Tests a Form block.
  *
  * @package WPGraphQL\GF\Tests
- * 
+ *
  * @todo enable after https://github.com/wpengine/wp-graphql-content-blocks/pull/246
  */
 
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 
-/** 
+/**
  * Class - ContentBlocksTest
  */
 class ContentBlocksTest extends GFGraphQLTestCase {
@@ -18,8 +18,8 @@ class ContentBlocksTest extends GFGraphQLTestCase {
 	/**
 	 * {@inheritDoc}
 	 */
-	public function set_up(): void {
-		parent::set_up();
+	public function setUp(): void {
+		parent::setUp();
 
 		$fields = [
 			$this->factory->field->create(
@@ -42,10 +42,10 @@ class ContentBlocksTest extends GFGraphQLTestCase {
 	/**
 	 * {@inheritDoc}
 	 */
-	public function tear_down(): void {
+	public function tearDown(): void {
 		$this->factory->form->delete( $this->form_id );
 
-		parent::tear_down();
+		parent::tearDown();
 	}
 
 	/**

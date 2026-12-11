@@ -23,8 +23,8 @@ class AddressFieldTypesTest extends GFGraphQLTestCase {
 	/**
 	 * {@inheritDoc}
 	 */
-	public function set_up(): void {
-		parent::set_up();
+	public function setUp(): void {
+		parent::setUp();
 
 		wp_set_current_user( $this->admin->ID );
 		$this->clearSchema();
@@ -33,10 +33,10 @@ class AddressFieldTypesTest extends GFGraphQLTestCase {
 	/**
 	 * {@inheritDoc}
 	 */
-	public function tear_down(): void {
+	public function tearDown(): void {
 		$this->factory->form->delete( $this->form_id );
 
-		parent::tear_down();
+		parent::tearDown();
 	}
 
 	/**

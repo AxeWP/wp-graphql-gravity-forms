@@ -15,21 +15,21 @@ use WPGraphQL\GF\GF;
 class GFTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 	public $instance;
 
-	public function set_up(): void {
+	public function setUp(): void {
 		// Before...
-		parent::set_up();
+		parent::setUp();
 
 		\WPGraphQL::clear_schema();
 	}
 
-	public function tear_down(): void {
+	public function tearDown(): void {
 		// Your tear down methods here.
 
 		unset( $this->instance );
 		\WPGraphQL::clear_schema();
 
 		// Then...
-		parent::tear_down();
+		parent::tearDown();
 	}
 
 	public function testInstance() {

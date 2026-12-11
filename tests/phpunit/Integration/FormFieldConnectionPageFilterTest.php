@@ -21,9 +21,9 @@ class FormFieldConnectionPageFilterTest extends GFGraphQLTestCase {
 	/**
 	 * {@inheritDoc}
 	 */
-	public function set_up(): void {
+	public function setUp(): void {
 		// Before...
-		parent::set_up();
+		parent::setUp();
 
 		$this->fields  = $this->generate_form_pages( 3 );
 		$this->form_id = $this->factory->form->create(
@@ -39,12 +39,12 @@ class FormFieldConnectionPageFilterTest extends GFGraphQLTestCase {
 	/**
 	 * {@inheritDoc}
 	 */
-	public function tear_down(): void {
+	public function tearDown(): void {
 		// Your tear down methods here.
 		$this->factory->form->delete( $this->form_id );
 
 		// Then...
-		parent::tear_down();
+		parent::tearDown();
 	}
 
 	private function generate_form_pages( int $count = 1 ): array {

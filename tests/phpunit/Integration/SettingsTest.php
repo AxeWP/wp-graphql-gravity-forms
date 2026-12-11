@@ -25,11 +25,11 @@ class SettingsTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 	public $dummy;
 	public array $options;
 
-	public function set_up(): void {
+	public function setUp(): void {
 		$this->dummy = new Dummy();
 
 		// Before...
-		parent::set_up();
+		parent::setUp();
 
 		$this->options = [
 			'currency'                => [ 'rg_gforms_currency' => 'ILS' ],
@@ -50,14 +50,14 @@ class SettingsTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 		\WPGraphQL::clear_schema();
 	}
 
-	public function tear_down(): void {
+	public function tearDown(): void {
 		// Your tear down methods here.
 
 		unset( $this->instance );
 		\WPGraphQL::clear_schema();
 
 		// Then...
-		parent::tear_down();
+		parent::tearDown();
 	}
 
 	// Tests.

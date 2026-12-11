@@ -17,21 +17,21 @@ class PostCategoryMultiSelectFieldTest extends FormFieldTestCase implements Form
 	public int $cat_id_1;
 	public int $cat_id_2;
 
-	public function set_up(): void {
+	public function setUp(): void {
 		// Before...
 		$this->cat_id_1 = self::factory()->category->create();
 		$this->cat_id_2 = self::factory()->category->create();
 
-		parent::set_up();
+		parent::setUp();
 
 		$this->clearSchema();
 	}
 
-	public function tear_down(): void {
+	public function tearDown(): void {
 		wp_delete_category( $this->cat_id_1 );
 		wp_delete_category( $this->cat_id_2 );
 
-		parent::tear_down();
+		parent::tearDown();
 	}
 
 	/**

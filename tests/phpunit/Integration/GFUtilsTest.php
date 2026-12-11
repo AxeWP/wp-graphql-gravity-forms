@@ -24,9 +24,9 @@ class GFUtilsTest extends GFGraphQLTestCase {
 	/**
 	 * Run before each test.
 	 */
-	public function set_up(): void {
+	public function setUp(): void {
 		// Before...
-		parent::set_up();
+		parent::setUp();
 
 		// Your set up methods here.
 		$this->text_field_helper = $this->tester->getPropertyHelper( 'TextField' );
@@ -49,14 +49,14 @@ class GFUtilsTest extends GFGraphQLTestCase {
 	/**
 	 * Run after each test.
 	 */
-	public function tear_down(): void {
+	public function tearDown(): void {
 		// Your tear down methods here.
 		$this->factory->entry->delete( $this->entry_id );
 		$this->factory->draft_entry->delete( $this->draft_token );
 		$this->factory->form->delete( $this->form_id );
 
 		// Then...
-		parent::tear_down();
+		parent::tearDown();
 	}
 
 	/**

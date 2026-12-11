@@ -35,6 +35,9 @@ class FormFieldTestCase extends GFGraphQLTestCase {
 	protected $updated_draft_field_value;
 	protected $updated_draft_field_value_input;
 	protected $fields;
+	protected $field_query;
+	protected $entry_query;
+	protected $form_args;
 	protected $form_id;
 	protected $field_id;
 	protected $is_draft;
@@ -56,11 +59,11 @@ class FormFieldTestCase extends GFGraphQLTestCase {
 	/**
 	 * Set up.
 	 */
-	public function set_up(): void {
+	public function setUp(): void {
 		// Before...
 		$this->is_draft = false;
 
-		parent::set_up();
+		parent::setUp();
 
 		wp_set_current_user( $this->admin->ID );
 
@@ -96,18 +99,18 @@ class FormFieldTestCase extends GFGraphQLTestCase {
 		$field_choice_reflection = new \ReflectionClass( FieldChoiceRegistry::class );
 		$field_choice_property   = $field_choice_reflection->getProperty( 'registered_types' );
 		$field_choice_property->setAccessible( true );
-		$field_choice_property->setValue( [] );
+		$field_choice_property->setValue( null, [] );
 
 		$field_input_reflection = new \ReflectionClass( FieldInputRegistry::class );
 		$field_input_property   = $field_input_reflection->getProperty( 'registered_types' );
 		$field_input_property->setAccessible( true );
-		$field_input_property->setValue( [] );
+		$field_input_property->setValue( null, [] );
 	}
 
 	/**
 	 * Run after each test.
 	 */
-	public function tear_down(): void {
+	public function tearDown(): void {
 		// Your tear down methods here.
 		$this->factory->entry->delete( $this->entry_id );
 		$this->factory->draft_entry->delete( $this->draft_token );
@@ -116,7 +119,7 @@ class FormFieldTestCase extends GFGraphQLTestCase {
 		unset( $_POST );
 
 		// Then...
-		parent::tear_down();
+		parent::tearDown();
 	}
 
 	/**
