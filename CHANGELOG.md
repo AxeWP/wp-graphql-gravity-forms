@@ -5,6 +5,7 @@
 - feat: Add compatibility with Gravity Forms 3.x.
 - chore: Align tooling configs with @axewp/plugin-infra.
 - tests: Migrate tests from Codeception to PHPUnit.
+- ci: adopt @axewp/plugin-infra GitHub workflow conventions.
 
 ## [v0.13.4]
 
