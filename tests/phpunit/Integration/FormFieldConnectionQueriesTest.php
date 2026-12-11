@@ -5,6 +5,8 @@
  * @package .
  */
 
+namespace Tests\WPGraphQL\GF\Integration;
+
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 
 /**
@@ -120,7 +122,7 @@ class FormFieldConnectionQueriesTest extends GFGraphQLTestCase {
 	public function testForwardPagination(): void {
 		$query = $this->getQuery();
 
-		$form     = GFAPI::get_form( $this->form_id );
+		$form     = \GFAPI::get_form( $this->form_id );
 		$wp_query = $form['fields'];
 
 		/**
@@ -196,7 +198,7 @@ class FormFieldConnectionQueriesTest extends GFGraphQLTestCase {
 	public function testBackwardPagination() {
 		$query = $this->getQuery();
 
-		$form     = GFAPI::get_form( $this->form_id );
+		$form     = \GFAPI::get_form( $this->form_id );
 		$wp_query = $form['fields'];
 		$wp_query = array_reverse( $wp_query );
 

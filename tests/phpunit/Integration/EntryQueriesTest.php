@@ -5,6 +5,8 @@
  * @package .
  */
 
+namespace Tests\WPGraphQL\GF\Integration;
+
 use GraphQLRelay\Relay;
 use Tests\WPGraphQL\GF\Helper\GFHelpers\GFHelpers;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;

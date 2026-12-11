@@ -5,44 +5,10 @@
  * @package .
  */
 
+namespace Tests\WPGraphQL\GF\Integration;
+
+use Tests\WPGraphQL\GF\Helper\FooPostImage;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
-
-/**
- * Mock class for Post Image field to allow test files.
- */
-class FooPostImage extends \GF_Field_Post_Image {
-	use \Tests\WPGraphQL\GF\Helper\MockFileUploadTrait;
-
-	public function is_invalid_file( $file, $is_new = true ) {
-		// Mock valid upload for test files in /tmp.
-		if ( $is_new && isset( $file['tmp_name'] ) && strpos( $file['tmp_name'], '/tmp/img' ) === 0 ) {
-			return false;
-		}
-		return parent::is_invalid_file( $file, $is_new );
-	}
-
-	public function upload_file( $form_id, $file ) {
-		\GFCommon::log_debug( __METHOD__ . '(): Uploading file: ' . $file['name'] );
-		$target = GFFormsModel::get_file_upload_path( $form_id, $file['name'] );
-		if ( ! $target ) {
-			\GFCommon::log_debug( __METHOD__ . '(): FAILED (Upload folder could not be created.)' );
-
-			return 'FAILED (Upload folder could not be created.)';
-		}
-		\GFCommon::log_debug( __METHOD__ . '(): Upload folder is ' . print_r( $target, true ) );
-
-		if ( copy( $file['tmp_name'], $target['path'] ) ) {
-			\GFCommon::log_debug( __METHOD__ . '(): File ' . $file['tmp_name'] . ' successfully moved to ' . $target['path'] . '.' );
-			$this->set_permissions( $target['path'] );
-
-			return $target['url'];
-		} else {
-			\GFCommon::log_debug( __METHOD__ . '(): FAILED (Temporary file ' . $file['tmp_name'] . ' could not be copied to ' . $target['path'] . '.)' );
-
-			return 'FAILED (Temporary file could not be copied.)';
-		}
-	}
-}
 
 /**
  * Class - SubmitFormMutationTest
@@ -113,7 +79,7 @@ class SubmitFormMutationTest extends GFGraphQLTestCase {
 			return;
 		}
 
-		// The form-level error makes GFAPI::submit_form() return a WP_Error.
+		// The form-level error makes \GFAPI::submit_form() return a WP_Error.
 		$this->assertArrayHasKey( 'errors', $actual );
 		$this->assertStringContainsString( 'At least one field must be filled out', $actual['errors'][0]['message'] );
 		$this->assertEmpty( $actual['data']['submitGfForm'] );
@@ -759,13 +725,13 @@ class SubmitFormMutationTest extends GFGraphQLTestCase {
 		$this->assertEquals( $fields[3]->label, $actual['data']['submitGfForm']['entry']['orderSummary']['items'][1]['options'][0]['fieldLabel'] );
 		$this->assertEquals( $fields[3]->choices[0]['value'], $actual['data']['submitGfForm']['entry']['orderSummary']['items'][1]['options'][0]['name'] );
 		$this->assertEquals( $fields[3]->label . ': ' . $fields[3]->choices[0]['value'], $actual['data']['submitGfForm']['entry']['orderSummary']['items'][1]['options'][0]['optionLabel'] );
-		$this->assertEquals( GFCommon::to_number( $fields[3]->choices[0]['price'] ), $actual['data']['submitGfForm']['entry']['orderSummary']['items'][1]['options'][0]['price'] );
+		$this->assertEquals( \GFCommon::to_number( $fields[3]->choices[0]['price'] ), $actual['data']['submitGfForm']['entry']['orderSummary']['items'][1]['options'][0]['price'] );
 
 		$expected_subtotal_two =
 		// The product price.
 		( floatval( preg_replace( '/[^\d\.]/', '', $fields[1]->basePrice ) ) * 2 ) +
 		// The option price.
-		( GFCommon::to_number( $fields[3]->choices[0]['price'] ) * 2 );
+		( \GFCommon::to_number( $fields[3]->choices[0]['price'] ) * 2 );
 
 		$this->assertEquals( $expected_subtotal_two, $actual['data']['submitGfForm']['entry']['orderSummary']['items'][1]['subtotal'] );
 

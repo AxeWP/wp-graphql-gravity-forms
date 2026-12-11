@@ -5,6 +5,8 @@
  * @package .
  */
 
+namespace Tests\WPGraphQL\GF\Integration;
+
 use Tests\WPGraphQL\GF\Helper\GFHelpers\GFHelpers;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 use WPGraphQL\GF\Type\Enum\FormFieldTypeEnum;
@@ -130,7 +132,7 @@ class FormFieldConnectionPageFilterTest extends GFGraphQLTestCase {
 	public function testFilterByPageNumber(): void {
 		$query = $this->getQuery();
 
-		$form     = GFAPI::get_form( $this->form_id );
+		$form     = \GFAPI::get_form( $this->form_id );
 		$wp_query = $form['fields'];
 
 		/**

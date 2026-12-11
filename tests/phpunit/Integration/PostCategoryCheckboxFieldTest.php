@@ -5,6 +5,8 @@
  * @package Tests\WPGraphQL\GF
  */
 
+namespace Tests\WPGraphQL\GF\Integration;
+
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
 /**
@@ -131,7 +133,7 @@ class PostCategoryCheckboxFieldTest extends FormFieldTestCase implements FormFie
 	public function field_value() {
 		foreach ( $this->fields as $field ) {
 			if ( 'post_category' === $field->type ) {
-				GFCommon::add_categories_as_choices( $field, '' );
+				\GFCommon::add_categories_as_choices( $field, '' );
 			}
 		}
 
@@ -252,7 +254,7 @@ class PostCategoryCheckboxFieldTest extends FormFieldTestCase implements FormFie
 	public function updated_field_value() {
 		foreach ( $this->fields as $field ) {
 			if ( 'post_category' === $field->type ) {
-				GFCommon::add_categories_as_choices( $field, '' );
+				\GFCommon::add_categories_as_choices( $field, '' );
 			}
 		}
 

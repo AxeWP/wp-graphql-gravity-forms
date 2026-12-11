@@ -5,6 +5,8 @@
  * @package .
  */
 
+namespace Tests\WPGraphQL\GF\Integration;
+
 use GraphQLRelay\Relay;
 use Tests\WPGraphQL\GF\Helper\GFHelpers\GFHelpers;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
@@ -61,7 +63,7 @@ class FormQueriesTest extends GFGraphQLTestCase {
 	 */
 	public function testFormQuery(): void {
 		$global_id        = Relay::toGlobalId( FormsLoader::$name, $this->form_id );
-		$form             = GFAPI::get_form( $this->form_id );
+		$form             = \GFAPI::get_form( $this->form_id );
 		$confirmation_key = key( $form['confirmations'] );
 
 		$query = $this->get_form_query();

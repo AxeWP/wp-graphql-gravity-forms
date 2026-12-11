@@ -5,11 +5,15 @@
  * @package Tests\WPGraphQL\GF
  */
 
+namespace Tests\WPGraphQL\GF\Integration;
+
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
 
 /**
  * Class -SignatureFieldTest.
+ *
+ * @requires function GFSignature::get_instance
  */
 #[\PHPUnit\Framework\Attributes\RequiresMethod( 'GFSignature', 'get_instance' )]
 class SignatureFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {

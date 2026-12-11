@@ -5,6 +5,8 @@
  * @package .
  */
 
+namespace Tests\WPGraphQL\GF\Integration;
+
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 
 /**
@@ -116,7 +118,7 @@ class EntryConnectionQueriesTest extends GFGraphQLTestCase {
 
 		$this->assertSame( count( $entry_ids ), $response['data']['gfForms']['nodes'][0]['entries']['count'] );
 
-		GFAPI::update_entry_property( $entry_ids[0], 'status', 'trash' );
+		\GFAPI::update_entry_property( $entry_ids[0], 'status', 'trash' );
 
 		$variables = [
 			'status' => 'TRASH',
@@ -185,7 +187,7 @@ class EntryConnectionQueriesTest extends GFGraphQLTestCase {
 		wp_set_current_user( $this->admin->ID );
 
 		// Trash one entry.
-		GFAPI::update_entry_property( $this->entry_ids[0], 'status', 'trash' );
+		\GFAPI::update_entry_property( $this->entry_ids[0], 'status', 'trash' );
 
 		$query = '
 			query testStatusFilter( $status: EntryStatusEnum ) {
@@ -293,8 +295,8 @@ class EntryConnectionQueriesTest extends GFGraphQLTestCase {
 		wp_set_current_user( $this->admin->ID );
 
 		// Mark 2 entries as read.
-		GFAPI::update_entry_property( $this->entry_ids[0], 'is_read', 1 );
-		GFAPI::update_entry_property( $this->entry_ids[1], 'is_read', 1 );
+		\GFAPI::update_entry_property( $this->entry_ids[0], 'is_read', 1 );
+		\GFAPI::update_entry_property( $this->entry_ids[1], 'is_read', 1 );
 
 		$query = '
 			query testIsReadFilter( $isRead: Boolean ) {
@@ -344,9 +346,9 @@ class EntryConnectionQueriesTest extends GFGraphQLTestCase {
 		wp_set_current_user( $this->admin->ID );
 
 		// Mark 3 entries as starred.
-		GFAPI::update_entry_property( $this->entry_ids[0], 'is_starred', 1 );
-		GFAPI::update_entry_property( $this->entry_ids[1], 'is_starred', 1 );
-		GFAPI::update_entry_property( $this->entry_ids[2], 'is_starred', 1 );
+		\GFAPI::update_entry_property( $this->entry_ids[0], 'is_starred', 1 );
+		\GFAPI::update_entry_property( $this->entry_ids[1], 'is_starred', 1 );
+		\GFAPI::update_entry_property( $this->entry_ids[2], 'is_starred', 1 );
 
 		$query = '
 			query testIsStarredFilter( $isStarred: Boolean ) {
@@ -396,7 +398,7 @@ class EntryConnectionQueriesTest extends GFGraphQLTestCase {
 		wp_set_current_user( $this->admin->ID );
 
 		// Get the date of the first entry.
-		$first_entry = GFAPI::get_entry( $this->entry_ids[0] );
+		$first_entry = \GFAPI::get_entry( $this->entry_ids[0] );
 		$entry_date  = $first_entry['date_created']; // Format: Y-m-d H:i:s.
 
 		$query = '
@@ -563,8 +565,8 @@ class EntryConnectionQueriesTest extends GFGraphQLTestCase {
 		wp_set_current_user( $this->admin->ID );
 
 		// Mark 1 entry as read and starred.
-		GFAPI::update_entry_property( $this->entry_ids[0], 'is_read', 1 );
-		GFAPI::update_entry_property( $this->entry_ids[0], 'is_starred', 1 );
+		\GFAPI::update_entry_property( $this->entry_ids[0], 'is_read', 1 );
+		\GFAPI::update_entry_property( $this->entry_ids[0], 'is_starred', 1 );
 
 		$query = '
 			query testCombinedFilters( $formIds: [ID], $isRead: Boolean, $isStarred: Boolean ) {

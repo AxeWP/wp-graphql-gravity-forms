@@ -5,6 +5,8 @@
  * @package Tests\WPGraphQL\GF
  */
 
+namespace Tests\WPGraphQL\GF\Integration;
+
 /**
  * Class - ActivationTest
  */

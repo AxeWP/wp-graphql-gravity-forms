@@ -5,6 +5,8 @@
  * @package .
  */
 
+namespace Tests\WPGraphQL\GF\Integration;
+
 use Tests\WPGraphQL\GF\Helper\GFHelpers\GFHelpers;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 use WPGraphQL\GF\Data\Loader\EntriesLoader;
@@ -80,7 +82,7 @@ class DeleteEntryMutationTest extends GFGraphQLTestCase {
 		$this->assertEquals( $this->entry_id, $response['data']['deleteGfEntry']['entry']['databaseId'], 'delete with databaseId mismatch' );
 		$this->assertEquals( GFHelpers::get_enum_for_value( EntryStatusEnum::$type, 'trash' ), $response['data']['deleteGfEntry']['entry']['status'], 'delete with databaseId not sent to trash' );
 
-		$actual_entry = GFAPI::get_entry( $response['data']['deleteGfEntry']['entry']['databaseId'] );
+		$actual_entry = \GFAPI::get_entry( $response['data']['deleteGfEntry']['entry']['databaseId'] );
 
 		$this->assertNotNull( $actual_entry, 'Trashed entry no longer exists' );
 
@@ -93,7 +95,7 @@ class DeleteEntryMutationTest extends GFGraphQLTestCase {
 
 		$this->assertArrayNotHasKey( 'errors', $response );
 
-		$actual_entry = GFAPI::get_entry( $response['data']['deleteGfEntry']['entry']['databaseId'] );
+		$actual_entry = \GFAPI::get_entry( $response['data']['deleteGfEntry']['entry']['databaseId'] );
 
 		$this->assertWPError( $actual_entry, 'force delete failed' );
 	}
@@ -117,7 +119,7 @@ class DeleteEntryMutationTest extends GFGraphQLTestCase {
 		$this->assertEquals( $this->entry_id, $response['data']['deleteGfEntry']['entry']['databaseId'], 'delete with global id databaseId mismatch' );
 		$this->assertEquals( GFHelpers::get_enum_for_value( EntryStatusEnum::$type, 'trash' ), $response['data']['deleteGfEntry']['entry']['status'], 'delete with globalId not sent to trash' );
 
-		$actual_entry = GFAPI::get_entry( $response['data']['deleteGfEntry']['entry']['databaseId'] );
+		$actual_entry = \GFAPI::get_entry( $response['data']['deleteGfEntry']['entry']['databaseId'] );
 
 		$this->assertNotNull( $actual_entry, 'Trashed entry no longer exists' );
 	}

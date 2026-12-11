@@ -54,6 +54,7 @@
 		"phpstan/phpstan": "^2.2",
 		"phpstan/phpstan-deprecation-rules": "^2.0",
 		"phpstan/phpstan-phpunit": "^2.0",
+		"phpunit/phpunit": "^9.6",
 		"szepeviktor/phpstan-wordpress": "^2.0",
 		"wp-graphql/wp-graphql-testcase": "^3.4.0",
 		"wp-phpunit/wp-phpunit": "^7.1",

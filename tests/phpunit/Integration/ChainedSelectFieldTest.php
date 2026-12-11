@@ -5,11 +5,15 @@
  * @package Tests\WPGraphQL\GF
  */
 
+namespace Tests\WPGraphQL\GF\Integration;
+
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
 
 /**
  * Class -ChainedSelectFieldTest
+ *
+ * @requires function GFChainedSelects::get_instance
  */
 #[\PHPUnit\Framework\Attributes\RequiresMethod( 'GFChainedSelects', 'get_instance' )]
 class ChainedSelectFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {

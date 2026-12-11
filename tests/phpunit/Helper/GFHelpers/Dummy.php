@@ -66,15 +66,15 @@ class Dummy {
 	}
 
 	public function mdy() {
-		return( rand( 1, 12 ) . '/' . rand( 1, 30 ) . '/' . rand( 1943, 2010 ) );
+		return( rand( 1, 12 ) . '/' . rand( 1, 28 ) . '/' . rand( 1943, 2010 ) );
 	}
 
 	public function dmy() {
-		return( rand( 1, 30 ) . '/' . rand( 1, 12 ) . '/' . rand( 1943, 2025 ) );
+		return( rand( 1, 28 ) . '/' . rand( 1, 12 ) . '/' . rand( 1943, 2025 ) );
 	}
 
 	public function ymd() {
-		return( rand( 1943, 2025 ) . '-0' . rand( 1, 9 ) . '-' . rand( 11, 30 ) );
+		return( rand( 1943, 2025 ) . '-0' . rand( 1, 9 ) . '-' . rand( 11, 28 ) );
 	}
 
 	public function hm( $s = false ) {

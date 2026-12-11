@@ -5,6 +5,8 @@
  * @package .
  */
 
+namespace Tests\WPGraphQL\GF\Integration;
+
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 
 /**
@@ -100,7 +102,7 @@ class EntryConnectionPaginationTest extends GFGraphQLTestCase {
 
 		$query = $this->getQuery();
 
-		$wp_query = GFAPI::get_entries( 0 );
+		$wp_query = \GFAPI::get_entries( 0 );
 
 		/**
 		 * Test the first two results.
@@ -176,7 +178,7 @@ class EntryConnectionPaginationTest extends GFGraphQLTestCase {
 
 		$query = $this->getQuery();
 
-		$wp_query = GFAPI::get_entries( 0, [], [ 'direction' => 'ASC' ] );
+		$wp_query = \GFAPI::get_entries( 0, [], [ 'direction' => 'ASC' ] );
 
 		/**
 		 * Test the first two results.

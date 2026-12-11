@@ -5,6 +5,8 @@
  * @package Tests\WPGraphQL\GF
  */
 
+namespace Tests\WPGraphQL\GF\Integration;
+
 use Tests\WPGraphQL\GF\Helper\GFHelpers\Dummy;
 use Tests\WPGraphQL\GF\Helper\GFHelpers\GFHelpers;
 use WPGraphQL\GF\Type\Enum\RecaptchaTypeEnum;

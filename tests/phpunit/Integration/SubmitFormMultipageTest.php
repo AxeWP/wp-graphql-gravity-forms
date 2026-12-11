@@ -5,6 +5,8 @@
  * @package Tests\WPGraphQL\GF
  */
 
+namespace Tests\WPGraphQL\GF\Integration;
+
 use Tests\WPGraphQL\GF\Helper\GFHelpers\GFHelpers;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 use WPGraphQL\GF\Type\Enum\FormFieldTypeEnum;
@@ -322,7 +324,7 @@ class SubmitFormMultipageTest extends GFGraphQLTestCase {
 	 * Clears the form field state.
 	 */
 	private function clear_form_field_state(): void {
-		$form = GFAPI::get_form( $this->form_id );
+		$form = \GFAPI::get_form( $this->form_id );
 
 		foreach ( $form['fields'] as $field ) {
 			unset( $field->failed_validation );

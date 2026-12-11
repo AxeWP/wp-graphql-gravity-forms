@@ -5,6 +5,8 @@
  * @package .
  */
 
+namespace Tests\WPGraphQL\GF\Integration;
+
 use WPGraphQL\GF\Utils\Utils;
 
 /**

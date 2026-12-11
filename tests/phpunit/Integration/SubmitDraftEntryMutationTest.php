@@ -5,6 +5,8 @@
  * @package .
  */
 
+namespace Tests\WPGraphQL\GF\Integration;
+
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 
 /**
@@ -80,7 +82,7 @@ class SubmitDraftEntryMutationTest extends GFGraphQLTestCase {
 	}
 
 	public function testSubmitWithUrlConfirmation(): void {
-		$form = GFAPI::get_form( $this->form_id );
+		$form = \GFAPI::get_form( $this->form_id );
 
 		$confirmation_id = array_keys( $form['confirmations'] )[0];
 
@@ -90,7 +92,7 @@ class SubmitDraftEntryMutationTest extends GFGraphQLTestCase {
 		$form['confirmations'][ $confirmation_id ]['url']         = $expected_url;
 		$form['confirmations'][ $confirmation_id ]['queryString'] = 'foo=bar';
 
-		GFAPI::update_form( $form, $this->form_id );
+		\GFAPI::update_form( $form, $this->form_id );
 
 		$query = $this->submit_mutation();
 
@@ -116,7 +118,7 @@ class SubmitDraftEntryMutationTest extends GFGraphQLTestCase {
 	}
 
 	public function testSubmitWithPageConfirmation(): void {
-		$form    = GFAPI::get_form( $this->form_id );
+		$form    = \GFAPI::get_form( $this->form_id );
 		$page_id = $this->factory()->post->create(
 			[
 				'post_type'   => 'page',
@@ -131,7 +133,7 @@ class SubmitDraftEntryMutationTest extends GFGraphQLTestCase {
 		$form['confirmations'][ $confirmation_id ]['pageId']      = $page_id;
 		$form['confirmations'][ $confirmation_id ]['queryString'] = 'foo=bar';
 
-		GFAPI::update_form( $form, $this->form_id );
+		\GFAPI::update_form( $form, $this->form_id );
 
 		$query = $this->submit_mutation();
 

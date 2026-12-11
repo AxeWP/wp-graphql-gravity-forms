@@ -5,6 +5,8 @@
  * @package .
  */
 
+namespace Tests\WPGraphQL\GF\Integration;
+
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 use WPGraphQL\GF\Data\Loader\DraftEntriesLoader;
 
@@ -76,7 +78,7 @@ class DeleteDraftEntryMutationTest extends GFGraphQLTestCase {
 		$this->assertEquals( $this->toRelayId( DraftEntriesLoader::$name, $this->draft_token ), $response['data']['deleteGfDraftEntry']['deletedId'], 'Delete with resume_token id mismatch' );
 		$this->assertEquals( $this->draft_token, $response['data']['deleteGfDraftEntry']['draftEntry']['resumeToken'], 'Delete with resume_token token mismatch' );
 
-		$actual_draft = GFFormsModel::get_draft_submission_values( $response['data']['deleteGfDraftEntry']['draftEntry']['resumeToken'] );
+		$actual_draft = \GFFormsModel::get_draft_submission_values( $response['data']['deleteGfDraftEntry']['draftEntry']['resumeToken'] );
 
 		$this->assertNull( $actual_draft, 'delete with resume_token failed' );
 	}
@@ -99,7 +101,7 @@ class DeleteDraftEntryMutationTest extends GFGraphQLTestCase {
 		$this->assertEquals( $this->toRelayId( DraftEntriesLoader::$name, $this->draft_token ), $response['data']['deleteGfDraftEntry']['deletedId'], 'Delete with id id mismatch' );
 		$this->assertEquals( $this->draft_token, $response['data']['deleteGfDraftEntry']['draftEntry']['resumeToken'], 'Delete with id token mismatch' );
 
-		$actual_draft = GFFormsModel::get_draft_submission_values( $response['data']['deleteGfDraftEntry']['draftEntry']['resumeToken'] );
+		$actual_draft = \GFFormsModel::get_draft_submission_values( $response['data']['deleteGfDraftEntry']['draftEntry']['resumeToken'] );
 
 		$this->assertNull( $actual_draft, 'delete with id failed' );
 	}
