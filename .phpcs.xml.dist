@@ -111,6 +111,10 @@
 	<rule ref="WordPress.PHP.NoSilencedErrors">
 		<exclude-pattern>tests/*</exclude-pattern>
 	</rule>
+	<!-- WordPress isn't loaded in the unit tests. -->
+	<rule ref="WordPress.WP.AlternativeFunctions">
+		<exclude-pattern>tests/*/*</exclude-pattern>
+	</rule>
 	<rule ref="WordPressVIPMinimum.Functions.RestrictedFunctions">
 		<exclude-pattern>tests/*</exclude-pattern>
 	</rule>

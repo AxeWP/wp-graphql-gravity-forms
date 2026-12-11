@@ -65,12 +65,12 @@ class UtilsUtilsTest extends \Codeception\Test\Unit {
 		$actual = Utils::maybe_decode_json( $value );
 		$this->assertEquals( $value, $actual, 'Unable to pass array.' );
 
-		$expected = wp_json_encode( $value );
+		$expected = json_encode( $value );
 		$actual   = Utils::maybe_decode_json( $expected );
 		$this->assertEquals( $value, $actual, 'Unable to convert associative array.' );
 
 		$value    = [ 'someData', 'someOtherData' ];
-		$expected = wp_json_encode( $value );
+		$expected = json_encode( $value );
 		$actual   = Utils::maybe_decode_json( $expected );
 		$this->assertEquals( $value, $actual, 'Unable to convert non-associative array.' );
 
