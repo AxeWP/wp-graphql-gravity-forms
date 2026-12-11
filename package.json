@@ -42,7 +42,7 @@
 		"@wordpress/env": "^12.3.0",
 		"@wordpress/prettier-config": "^5.3.0",
 		"@wordpress/scripts": "^37.3.0",
-		"graphql": "^16.14.2",
+		"graphql": "^17.1.0",
 		"graphql-schema-linter": "^3.0.1",
 		"lefthook": "^2.3.2",
 		"lint-staged": "^17.7.0",
