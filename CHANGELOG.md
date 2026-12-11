@@ -6,6 +6,7 @@
 - chore: Align tooling configs with @axewp/plugin-infra.
 - tests: Migrate tests from Codeception to PHPUnit.
 - ci: adopt @axewp/plugin-infra GitHub workflow conventions.
+- fix: resolve `TextAreaField.size` from the Gravity Forms 3 `textareaHeight`. H/t @jmotes, @rickey29
 
 ## [v0.13.4]
 
