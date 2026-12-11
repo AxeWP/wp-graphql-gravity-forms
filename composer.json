@@ -40,9 +40,7 @@
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"Tests\\WPGraphQL\\GF\\Factory\\": "tests/_support/Factory",
-			"Tests\\WPGraphQL\\GF\\Helper\\": "tests/_support/Helper",
-			"Tests\\WPGraphQL\\GF\\TestCase\\": "tests/_support/TestCase"
+			"Tests\\WPGraphQL\\GF\\": "tests/phpunit/"
 		}
 	},
 	"require": {
@@ -50,20 +48,22 @@
 		"yahnis-elsts/plugin-update-checker": "^5.2.0"
 	},
 	"require-dev": {
-		"axepress/wp-graphql-cs": "^2.0.0",
-		"axepress/wp-graphql-stubs": "^2.3.0",
-		"codeception/module-rest": "^2.0",
-		"lucatume/wp-browser": "^3.7.0",
-		"phpstan/extension-installer": "^1.1",
-		"phpstan/phpstan": "^2.0",
-		"phpstan/phpstan-deprecation-rules": "^2.0.1",
+		"axepress/wp-graphql-cs": "^2.1.0",
+		"axepress/wp-graphql-stubs": "^2.23.1",
+		"phpstan/extension-installer": "^1.4",
+		"phpstan/phpstan": "^2.2",
+		"phpstan/phpstan-deprecation-rules": "^2.0",
+		"phpstan/phpstan-phpunit": "^2.0",
 		"szepeviktor/phpstan-wordpress": "^2.0",
-		"wp-cli/wp-cli-bundle": "^2.12.0",
-		"wp-graphql/wp-graphql-testcase": "~3.4.0"
+		"wp-graphql/wp-graphql-testcase": "^3.4.0",
+		"wp-phpunit/wp-phpunit": "^7.1",
+		"yoast/phpunit-polyfills": "^4.0"
 	},
 	"scripts": {
 		"lint": "phpcs",
 		"format": "phpcbf",
-		"phpstan": "vendor/bin/phpstan analyse --memory-limit=1G"
+		"phpstan": "phpstan analyse --memory-limit=1G",
+		"test": "phpunit -c phpunit.xml.dist",
+		"test-multisite": "WP_MULTISITE=1 phpunit -c phpunit.xml.dist --no-coverage"
 	}
 }

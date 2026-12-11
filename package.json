@@ -21,19 +21,27 @@
 	],
 	"scripts": {
 		"format": "wp-scripts format . \"**/*.md\"",
-		"lint:php": "wp-env run tests-cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ -- composer run-script lint",
-		"lint:php:fix": "wp-env run tests-cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ -- composer run-script format",
-		"lint:php:stan": "wp-env run tests-cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ -- composer run-script phpstan",
+		"generate:schema": "npm run wp-env:test -- run cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ wp graphql generate-static-schema --output=tests/_output/schema.graphql",
+		"lint:php": "npm run wp-env:test -- run cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ composer run-script lint",
+		"lint:php:fix": "npm run wp-env:test -- run cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ composer run-script format",
+		"lint:php:stan": "npm run wp-env:test -- run cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ composer run-script phpstan",
+		"lint:schema": "graphql-schema-linter --rules arguments-have-descriptions,defined-types-are-used,deprecations-have-a-reason,descriptions-are-capitalized,enum-values-all-caps,enum-values-have-descriptions,fields-have-descriptions,input-object-values-have-descriptions,relay-connection-arguments-spec,types-have-descriptions,types-are-capitalized tests/_output/schema.graphql",
 		"plugin-zip": "wp-scripts plugin-zip",
 		"prepare": "lefthook install",
-		"test:codecept": "wp-env run tests-cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ -- vendor/bin/codecept",
-		"wp-env": "wp-env"
+		"test:php": "npm run wp-env:test -- run cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ vendor/bin/phpunit -c phpunit.xml.dist",
+		"test:php:multisite": "npm run wp-env:test -- run cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/ composer run-script test-multisite",
+		"wp-env": "wp-env",
+		"wp-env:cli": "wp-env run cli --env-cwd=wp-content/plugins/$(basename \"$(pwd)\")/",
+		"wp-env:test": "wp-env --config=.wp-env.test.json"
 	},
 	"devDependencies": {
 		"@axepress/plugin-infra": "^0.4.0",
-		"@wordpress/env": "^10.39.0",
+		"@graphql-inspector/cli": "^7.0.1",
+		"@wordpress/env": "^12.3.0",
 		"@wordpress/prettier-config": "^5.3.0",
 		"@wordpress/scripts": "^37.3.0",
+		"graphql": "^16.14.2",
+		"graphql-schema-linter": "^3.0.1",
 		"lefthook": "^2.3.2",
 		"lint-staged": "^17.7.0",
 		"prettier": "npm:wp-prettier@^3.9.6"

@@ -1,35 +1,48 @@
+# https://phpstan.org/config-reference
+
 parameters:
-		level: 8
-		treatPhpDocTypesAsCertain: false
-		inferPrivatePropertyTypeFromConstructor: true
-		checkExplicitMixedMissingReturn: true
-		checkFunctionNameCase: true
-		checkInternalClassCaseSensitivity: true
-		checkTooWideReturnTypesInProtectedAndPublicMethods: true
-		polluteScopeWithAlwaysIterableForeach: false
-		polluteScopeWithLoopInitialAssignments: false
-		reportAlwaysTrueInLastCondition: true
-		reportStaticMethodSignatures: true
-		reportWrongPhpDocTypeInVarTag: true
-		dynamicConstantNames:
-			- WPGRAPHQL_GF_AUTOLOAD
-		stubFiles:
-			# Simulate added properties
-			- phpstan/class-app-context.php
-			- phpstan/class-gf-quiz.php
-		bootstrapFiles:
-			- phpstan/constants.php
-		paths:
-			- wp-graphql-gravity-forms.php
-			- activation.php
-			- deactivation.php
-			- src/
-		scanDirectories:
-			- tests/_data/plugins/gravityforms/
-			- tests/_data/plugins/gravityformssignature/
-			- tests/_data/plugins/gravityformschainedselects/
-			- tests/_data/plugins/gravityformsquiz/
-			- tests/_data/plugins/wp-gatsby/
-			- tests/_data/plugins/wp-jamstack-deployments/
-		scanFiles:
-			- vendor/axepress/wp-graphql-stubs/wp-graphql-stubs.php
+	# Rules
+	treatPhpDocTypesAsCertain: false
+	inferPrivatePropertyTypeFromConstructor: true
+	checkExplicitMixedMissingReturn: true
+	checkFunctionNameCase: true
+	checkInternalClassCaseSensitivity: true
+	checkTooWideReturnTypesInProtectedAndPublicMethods: true
+	polluteScopeWithAlwaysIterableForeach: false
+	polluteScopeWithLoopInitialAssignments: false
+	reportAlwaysTrueInLastCondition: true
+	reportStaticMethodSignatures: true
+	reportWrongPhpDocTypeInVarTag: true
+
+	# Configuration
+	level: 8
+	# Site owners can define these before the plugin loads, so their values are not fixed.
+	dynamicConstantNames:
+		- WPGRAPHQL_GF_AUTOLOAD
+		- WPGRAPHQL_GF_EXPERIMENTAL_FIELDS
+
+	tmpDir: tests/_output
+	phpVersion:
+		min: 80200
+		max: 80500
+	stubFiles:
+		- tests/phpstan/class-app-context.php
+	bootstrapFiles:
+		- wp-graphql-gravity-forms.php
+	paths:
+		- wp-graphql-gravity-forms.php
+		- activation.php
+		- deactivation.php
+		- src/
+	excludePaths:
+		analyse:
+			- tests/
+			- vendor/
+			- vendor-prefixed (?)
+		analyseAndScan:
+			- node_modules (?)
+	scanDirectories:
+		- tests/_output/plugins/gravityforms/
+	scanFiles:
+		- tests/phpstan/third-party.php
+		- vendor/axepress/wp-graphql-stubs/wp-graphql-stubs.php

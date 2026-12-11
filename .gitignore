@@ -33,6 +33,9 @@ auth.json
 # Test output
 /tests/_output/*
 !/tests/_output/.gitkeep
+!/tests/_output/plugins/
+/tests/_output/plugins/*
+!/tests/_output/plugins/.gitkeep
 schema.graphql
 
 # Local configs

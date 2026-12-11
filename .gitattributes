@@ -3,7 +3,6 @@
 
 # Files and directories to exclude from the generated archive (export-ignore).
 # These will be omitted from GitHub/Packagist ZIP archives to keep packages small.
-/bin export-ignore
 /docker export-ignore
 /docs export-ignore
 /phpstan export-ignore
