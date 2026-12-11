@@ -13,6 +13,7 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Mutation;
 
 use GFAPI;
+use GF_Field;
 use GraphQL\Error\UserError;
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Data\EntryObjectMutation;
@@ -234,7 +235,41 @@ class SubmitForm extends AbstractMutation {
 			$field_value_input->add_value_to_submission( $formatted_values );
 		}
 
+		if ( ! $save_as_draft ) {
+			$formatted_values = self::add_missing_product_values( $formatted_values, $form );
+		}
+
 		return EntryObjectMutation::rename_field_names_for_submission( $formatted_values );
+	}
+
+	/**
+	 * Adds the fixed name and price inputs of any single and hidden product fields that weren't submitted.
+	 *
+	 * The browser always submits these (readonly) inputs, e.g. when only the separate Quantity or Option field is filled out, and Gravity Forms 3.0+ fails state validation when they're missing.
+	 *
+	 * @param array<int|string,mixed> $values The formatted field values.
+	 * @param array<string,mixed>     $form   The form object.
+	 *
+	 * @return array<int|string,mixed>
+	 */
+	private static function add_missing_product_values( array $values, array $form ): array {
+		foreach ( $form['fields'] as $field ) {
+			if ( ! $field instanceof GF_Field || 'product' !== $field->type || ! in_array( $field->get_input_type(), [ 'singleproduct', 'hiddenproduct' ], true ) || empty( $field->inputs[1]['id'] ) ) {
+				continue;
+			}
+
+			$name_input_id  = (string) $field->inputs[0]['id'];
+			$price_input_id = (string) $field->inputs[1]['id'];
+
+			if ( isset( $values[ $name_input_id ] ) || isset( $values[ $price_input_id ] ) ) {
+				continue;
+			}
+
+			$values[ $name_input_id ]  = $field->label;
+			$values[ $price_input_id ] = $field->basePrice;
+		}
+
+		return $values;
 	}
 
 	/**

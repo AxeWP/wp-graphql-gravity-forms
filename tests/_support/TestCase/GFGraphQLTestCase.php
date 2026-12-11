@@ -78,8 +78,7 @@ class GFGraphQLTestCase extends \Tests\WPGraphQL\TestCase\WPGraphQLTestCase {
 	public function tearDown(): void {
 		// Your tear down methods here.
 		wp_delete_user( $this->admin->ID );
-		global $_gf_state, $_gf_uploaded_files;
-		$_gf_state          = [];
+		global $_gf_uploaded_files;
 		$_gf_uploaded_files = [];
 		$_FILES             = [];
 		$_POST              = [];
@@ -87,6 +86,9 @@ class GFGraphQLTestCase extends \Tests\WPGraphQL\TestCase\WPGraphQLTestCase {
 		if ( class_exists( 'GFFormsModel' ) ) {
 			\GFFormsModel::$uploaded_files = [];
 		}
+
+		// Reset the parsed form state, so state validation isn't skipped or reused by later tests.
+		\WPGraphQL\GF\Utils\GFUtils::flush_form_state();
 
 		// Then...
 		parent::tearDown();

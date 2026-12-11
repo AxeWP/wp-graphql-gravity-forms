@@ -12,7 +12,12 @@ use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
 use WPGraphQL\GF\Utils\GFUtils;
 
+/**
+ * Mocks the file upload field, so test uploads pass validation.
+ */
 class FooFileUpload extends \GF_Field_FileUpload {
+	use \Tests\WPGraphQL\GF\Helper\MockFileUploadTrait;
+
 	public function is_invalid_file( $file, $is_new = true ) {
 		// Mock valid upload for test files in /tmp
 		if ( $is_new && isset( $file['tmp_name'] ) && strpos( $file['tmp_name'], '/tmp/img' ) === 0 ) {
@@ -385,6 +390,7 @@ class FileUploadFieldTest extends FormFieldTestCase implements FormFieldTestCase
 
 		$url = ! $this->is_draft ? $this->factory->entry->get_object_by_id( $this->entry_id )[ $form['fields'][0]->id ] : null;
 
+		$expected = [];
 		if ( $this->is_draft ) {
 			$expected[] = $this->expected_field_value( 'fileUploadValues.0', null );
 		} else {
@@ -431,7 +437,7 @@ class FileUploadFieldTest extends FormFieldTestCase implements FormFieldTestCase
 	}
 
 	public function mock_file_upload_field( $field, $properties ) {
-		if ( $field->type !== 'fileupload' || $field instanceof FooFileUpload ) {
+		if ( 'fileupload' !== $field->type || $field instanceof FooFileUpload ) {
 			return $field;
 		}
 

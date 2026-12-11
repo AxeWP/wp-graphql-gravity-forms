@@ -166,12 +166,11 @@ class EntryQueriesTest extends GFGraphQLTestCase {
 	public function testEmptyEntryQuery() {
 		wp_set_current_user( $this->admin->ID );
 
-		$entry_id  = $this->factory->entry->create(
+		$entry_id = $this->factory->entry->create(
 			[ 'form_id' => $this->form_id ]
 		);
-		$global_id = Relay::toGlobalId( EntriesLoader::$name, $entry_id );
-		$entry     = $this->factory->entry->get_object_by_id( $entry_id );
-		$form      = $this->factory->form->get_object_by_id( $this->form_id );
+		$entry    = $this->factory->entry->get_object_by_id( $entry_id );
+		$form     = $this->factory->form->get_object_by_id( $this->form_id );
 
 		$query = $this->get_entry_query();
 

@@ -116,7 +116,7 @@ class EntryConnectionQueriesTest extends GFGraphQLTestCase {
 
 		$this->assertSame( count( $entry_ids ), $response['data']['gfForms']['nodes'][0]['entries']['count'] );
 
-		$result = GFAPI::update_entry_property( $entry_ids[0], 'status', 'trash' );
+		GFAPI::update_entry_property( $entry_ids[0], 'status', 'trash' );
 
 		$variables = [
 			'status' => 'TRASH',

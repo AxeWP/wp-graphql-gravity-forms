@@ -11,6 +11,8 @@ use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
  * Mock class for Post Image field to allow test files.
  */
 class FooPostImage extends \GF_Field_Post_Image {
+	use \Tests\WPGraphQL\GF\Helper\MockFileUploadTrait;
+
 	public function is_invalid_file( $file, $is_new = true ) {
 		// Mock valid upload for test files in /tmp
 		if ( $is_new && isset( $file['tmp_name'] ) && strpos( $file['tmp_name'], '/tmp/img' ) === 0 ) {
@@ -89,18 +91,32 @@ class SubmitFormMutationTest extends GFGraphQLTestCase {
 
 		$actual = $this->graphql( compact( 'query', 'variables' ) );
 
-		$this->assertArrayNotHasKey( 'errors', $actual );
+		/**
+		 * Gravity Forms < 3.0 returns field errors instead of a form-level error.
+		 *
+		 * @todo Remove when Gravity Forms < 3.0 is no longer supported.
+		 */
+		if ( version_compare( \GFForms::$version, '3.0.0', '<' ) ) {
+			$this->assertArrayNotHasKey( 'errors', $actual );
 
-		$this->assertEmpty( $actual['data']['submitGfForm']['confirmation'], 'Confirmation should be empty on failure' );
-		$this->assertEmpty( $actual['data']['submitGfForm']['entry'], 'Entry should be empty o' );
-		$this->assertEmpty( $actual['data']['submitGfForm']['resumeUrl'] );
+			$this->assertEmpty( $actual['data']['submitGfForm']['confirmation'], 'Confirmation should be empty on failure' );
+			$this->assertEmpty( $actual['data']['submitGfForm']['entry'], 'Entry should be empty o' );
+			$this->assertEmpty( $actual['data']['submitGfForm']['resumeUrl'] );
 
-		$this->assertNotEmpty( $actual['data']['submitGfForm']['errors'] );
-		$this->assertCount( 1, $actual['data']['submitGfForm']['errors'] );
-		$this->assertNotEmpty( $actual['data']['submitGfForm']['errors'][0]['id'] );
-		$this->assertNotEmpty( $actual['data']['submitGfForm']['errors'][0]['message'] );
-		$this->assertNotEmpty( $actual['data']['submitGfForm']['errors'][0]['connectedFormField'] );
-		$this->assertEquals( $actual['data']['submitGfForm']['errors'][0]['id'], $actual['data']['submitGfForm']['errors'][0]['connectedFormField']['databaseId'] );
+			$this->assertNotEmpty( $actual['data']['submitGfForm']['errors'] );
+			$this->assertCount( 1, $actual['data']['submitGfForm']['errors'] );
+			$this->assertNotEmpty( $actual['data']['submitGfForm']['errors'][0]['id'] );
+			$this->assertNotEmpty( $actual['data']['submitGfForm']['errors'][0]['message'] );
+			$this->assertNotEmpty( $actual['data']['submitGfForm']['errors'][0]['connectedFormField'] );
+			$this->assertEquals( $actual['data']['submitGfForm']['errors'][0]['id'], $actual['data']['submitGfForm']['errors'][0]['connectedFormField']['databaseId'] );
+
+			return;
+		}
+
+		// The form-level error makes GFAPI::submit_form() return a WP_Error.
+		$this->assertArrayHasKey( 'errors', $actual );
+		$this->assertStringContainsString( 'At least one field must be filled out', $actual['errors'][0]['message'] );
+		$this->assertEmpty( $actual['data']['submitGfForm'] );
 	}
 
 	public function testSubmitForm(): void {
@@ -774,7 +790,7 @@ class SubmitFormMutationTest extends GFGraphQLTestCase {
 	}
 
 	public function mock_post_image_field( $field, $properties ) {
-		if ( $field->type !== 'post_image' || $field instanceof FooPostImage ) {
+		if ( 'post_image' !== $field->type || $field instanceof FooPostImage ) {
 			return $field;
 		}
 

@@ -128,6 +128,9 @@ class PhoneFieldTest extends FormFieldTestCase implements FormFieldTestCaseInter
 				size
 				value
 			}
+			... on GfFieldWithSubLabelPlacementSetting {
+				subLabelPlacement
+			}
 		';
 	}
 

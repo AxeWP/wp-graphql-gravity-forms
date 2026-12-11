@@ -273,7 +273,8 @@ class EntryConnectionPaginationTest extends GFGraphQLTestCase {
 		$second_entry = $expected[1];
 
 		if ( ! empty( $expected[0]['resumeToken'] ) ) {
-			$expected_key = $actual_key = 'resumeToken';
+			$expected_key = 'resumeToken';
+			$actual_key   = 'resumeToken';
 		} else {
 			$expected_key = 'id';
 			$actual_key   = 'databaseId';

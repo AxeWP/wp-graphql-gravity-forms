@@ -65,9 +65,10 @@ class QuantityHiddenFieldTest extends FormFieldTestCase implements FormFieldTest
 		return $this->tester->getPropertyHelper(
 			'QuantityField',
 			[
-				'inputType'    => 'hidden',
-				'productField' => 1,
-				'id'           => 2,
+				'inputType'         => 'hidden',
+				'productField'      => 1,
+				'id'                => 2,
+				'allowsPrepopulate' => true,
 			]
 		);
 	}
@@ -172,6 +173,9 @@ class QuantityHiddenFieldTest extends FormFieldTestCase implements FormFieldTest
 				... on QuantityHiddenField {
 					value
 				}
+			}
+			... on GfFieldWithRulesSetting {
+				isRequired
 			}
 		';
 	}

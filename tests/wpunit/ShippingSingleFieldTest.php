@@ -69,9 +69,11 @@ class ShippingSingleFieldTest extends FormFieldTestCase implements FormFieldTest
 
 	/**
 	 * The value as expected in GraphQL.
+	 *
+	 * Must match the field's configured price, or Gravity Forms state validation rejects the submission.
 	 */
 	public function field_value() {
-		return $this->property_helper->basePrice();
+		return $this->property_helper->values['basePrice'];
 	}
 
 	/**

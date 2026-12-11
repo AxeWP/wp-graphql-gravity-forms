@@ -4,6 +4,7 @@
  *
  * @package Tests\WPGraphQL\GF
  */
+
 namespace Tests\WPGraphQL\GF;
 
 use GFFormsModel;
@@ -11,6 +12,9 @@ use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
 use WPGraphQL\GF\Utils\GFUtils;
 
+/**
+ * Mocks the multiple file upload field, so test uploads pass validation.
+ */
 class FooFileUploadMultiple extends \GF_Field_FileUpload {
 	public function is_invalid_file( $file, $is_new = true ) {
 		// Mock valid upload for test files in /tmp
@@ -78,7 +82,7 @@ class FileUploadMultipleFieldTest extends FormFieldTestCase implements FormField
 	}
 
 	public function mock_file_upload_multiple_field( $field, $properties ) {
-		if ( $field->type !== 'fileupload' || $field instanceof FooFileUploadMultiple ) {
+		if ( 'fileupload' !== $field->type || $field instanceof FooFileUploadMultiple ) {
 			return $field;
 		}
 
@@ -434,6 +438,7 @@ class FileUploadMultipleFieldTest extends FormFieldTestCase implements FormField
 
 		$urls = ! $this->is_draft ? json_decode( $this->factory->entry->get_object_by_id( $this->entry_id )[ $form['fields'][0]->id ] ) : [];
 
+		$expected = [];
 		if ( $this->is_draft ) {
 			$expected[] = $this->expected_field_value( 'fileUploadValues.0', null );
 		} else {

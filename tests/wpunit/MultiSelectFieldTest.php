@@ -83,7 +83,7 @@ class MultiSelectFieldTest extends FormFieldTestCase implements FormFieldTestCas
 	 */
 	public function value() {
 		return [
-			$this->fields[0]['id'] => json_encode( $this->field_value ),
+			$this->fields[0]['id'] => wp_json_encode( $this->field_value ),
 		];
 	}
 

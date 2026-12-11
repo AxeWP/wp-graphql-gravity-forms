@@ -11,6 +11,7 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Data\FieldValueInput;
 
 use GraphQL\Error\UserError;
+use WPGraphQL\GF\Utils\GFUtils;
 use WPGraphQL\GF\Utils\Utils;
 
 /**
@@ -63,6 +64,30 @@ class FileUploadValuesInput extends AbstractFieldValueInput {
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * Multi-file upload fields set an array of per-file messages, so we join them.
+	 *
+	 * @param array{id:int,message:string}[] $errors the array of validation errors.
+	 *
+	 * @param-out array{id:mixed,message:mixed}[] $errors
+	 */
+	public function validate_value( array &$errors ): void {
+		$this->field->validate( $this->value, $this->form );
+
+		if ( empty( $this->field->failed_validation ) ) {
+			return;
+		}
+
+		$message = $this->field->validation_message;
+
+		$errors[] = [
+			'id'      => $this->field->id,
+			'message' => is_array( $message ) ? implode( ' ', $message ) : $message,
+		];
+	}
+
+	/**
+	 * {@inheritDoc}
 	 */
 	public function add_value_to_submission( array &$field_values ): void {
 		if ( empty( $this->entry ) || $this->is_draft || ! empty( $this->field->multipleFields ) ) {
@@ -73,6 +98,6 @@ class FileUploadValuesInput extends AbstractFieldValueInput {
 		/** @var string $value */
 		$value = $this->value;
 
-		$field_values[ $this->field->id ] = $this->field->get_value_save_entry( $value, $this->form, $input_name, $this->entry['id'] ?? null, $this->entry );
+		$field_values[ $this->field->id ] = GFUtils::get_value_save_input( $this->form, $this->field, $value, $input_name, (int) $this->entry['id'], $this->entry );
 	}
 }

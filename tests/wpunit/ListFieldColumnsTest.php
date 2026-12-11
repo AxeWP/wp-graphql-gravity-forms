@@ -138,7 +138,7 @@ class ListFieldColumnsTest extends FormFieldTestCase implements FormFieldTestCas
 		$field_value = $this->field_value;
 
 		return [
-			(string) $this->fields[0]->id => serialize(
+			(string) $this->fields[0]->id => maybe_serialize(
 				[
 					[
 						'firstCol'  => $field_value[0]['values'][0],

@@ -85,7 +85,7 @@ class GFUtilsTest extends GFGraphQLTestCase {
 		// Test Exception.
 		$this->expectException( UserError::class );
 		$this->expectExceptionMessage( 'Unable to retrieve the form for the given ID' );
-		$actual = GFUtils::get_form( $this->form_id + 1 );
+		GFUtils::get_form( $this->form_id + 1 );
 	}
 
 	/**
@@ -93,8 +93,8 @@ class GFUtilsTest extends GFGraphQLTestCase {
 	 */
 	public function testGetForm_trash(): void {
 		// Create Trash Entry.
-		$form_id    = $this->factory->form->create( array_merge( [ 'fields' => $this->fields ], $this->tester->getFormDefaultArgs() ) );
-		$is_updated = \GFFormsModel::trash_form( $form_id );
+		$form_id = $this->factory->form->create( array_merge( [ 'fields' => $this->fields ], $this->tester->getFormDefaultArgs() ) );
+		\GFFormsModel::trash_form( $form_id );
 
 		$expected = $this->factory->form->get_object_by_id( $form_id );
 		$actual   = GFUtils::get_form( $form_id, false );
@@ -103,7 +103,7 @@ class GFUtilsTest extends GFGraphQLTestCase {
 		$this->expectException( UserError::class );
 		$this->expectExceptionMessage( 'The form for the given ID ' . $form_id . ' is inactive or trashed' );
 
-		$actual = GFUtils::get_form( $form_id );
+		GFUtils::get_form( $form_id );
 
 		$this->factory->form->delete( $form_id );
 	}
@@ -221,7 +221,7 @@ class GFUtilsTest extends GFGraphQLTestCase {
 		$this->expectException( UserError::class );
 		$this->expectExceptionMessage( 'The form (ID ' . $this->form_id . ') does not contain a field with the field ID ' . ( $this->fields[0]->id + 1 ) );
 
-		$actual = GFUtils::get_field_by_id( $form, $this->fields[0]->id + 1 );
+		GFUtils::get_field_by_id( $form, $this->fields[0]->id + 1 );
 	}
 
 	/**
@@ -235,7 +235,7 @@ class GFUtilsTest extends GFGraphQLTestCase {
 		$this->expectException( UserError::class );
 		$this->expectExceptionMessage( 'The entry for the given ID ' . ( $this->entry_id + 1 ) . ' was not found' );
 
-		$actual = GFUtils::get_entry( $this->entry_id + 1 );
+		GFUtils::get_entry( $this->entry_id + 1 );
 	}
 
 	/**
@@ -255,7 +255,7 @@ class GFUtilsTest extends GFGraphQLTestCase {
 		$this->expectException( UserError::class );
 		$this->expectExceptionMessage( 'An error occured while trying to update the entry' );
 
-		$updated_entry_id = GFUtils::update_entry( $entry_data, $this->entry_id + 1 );
+		GFUtils::update_entry( $entry_data, $this->entry_id + 1 );
 	}
 
 	/**
@@ -269,7 +269,7 @@ class GFUtilsTest extends GFGraphQLTestCase {
 		$this->expectException( UserError::class );
 		$this->expectExceptionMessage( 'A draft entry with the resume token abcdef could not be found.' );
 
-		$actual = GFUtils::get_draft_entry( 'abcdef' );
+		GFUtils::get_draft_entry( 'abcdef' );
 	}
 
 	/**

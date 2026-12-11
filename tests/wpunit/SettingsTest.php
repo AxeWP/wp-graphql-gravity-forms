@@ -1,9 +1,17 @@
 <?php
+/**
+ * Tests the Gravity Forms settings queries.
+ *
+ * @package Tests\WPGraphQL\GF
+ */
 
 use Tests\WPGraphQL\GF\Helper\GFHelpers\Dummy;
 use Tests\WPGraphQL\GF\Helper\GFHelpers\GFHelpers;
 use WPGraphQL\GF\Type\Enum\RecaptchaTypeEnum;
 
+/**
+ * Class - SettingsTest
+ */
 class SettingsTest extends \Tests\WPGraphQL\TestCase\WPGraphQLTestCase {
 	/**
 	 * @var \WpunitTester

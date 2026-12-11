@@ -1,8 +1,18 @@
 <?php
+/**
+ * Tests plugin activation and deactivation.
+ *
+ * @package wp-graphql-gravity-forms
+ */
 
+/**
+ * Class - ActivationCest
+ */
 class ActivationCest {
 	/**
 	 * Tests activation and deactivation.
+	 *
+	 * @param \AcceptanceTester $I The acceptance tester instance.
 	 */
 	public function testActivation( AcceptanceTester $I ) {
 		$slug = 'wp-graphql-gravity-forms';

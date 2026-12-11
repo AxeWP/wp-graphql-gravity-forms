@@ -1,6 +1,8 @@
 <?php
 /**
  * Tests submitting a form with multiple pages.
+ *
+ * @package Tests\WPGraphQL\GF
  */
 
 use Tests\WPGraphQL\GF\Helper\GFHelpers\GFHelpers;

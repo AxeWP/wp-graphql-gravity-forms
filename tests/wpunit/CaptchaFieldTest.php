@@ -335,7 +335,9 @@ class CaptchaFieldTest extends FormFieldTestCase implements FormFieldTestCaseInt
 	 * @param array $actual_entry .
 	 * @param array $form .
 	 */
-	public function check_saved_values( $actual_entry, $form ): void {}
+	public function check_saved_values( $actual_entry, $form ): void {
+		// Captcha fields have no value to save.
+	}
 
 	/**
 	 * Mock reCAPTCHA response for testing.

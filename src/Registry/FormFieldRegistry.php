@@ -223,7 +223,7 @@ class FormFieldRegistry {
 	 * @return string[]
 	 */
 	public static function get_field_settings( GF_Field $field ): array {
-		$settings = $field->get_form_editor_field_settings();
+		$settings = array_merge( $field->get_form_editor_field_settings(), self::get_legacy_field_settings( $field->type ) );
 
 		// Product inputs are not stored as a setting, so we're going to fake it.
 		if ( 'singleproduct' === $field->type ) {
@@ -234,14 +234,41 @@ class FormFieldRegistry {
 
 		// Bail early if the types are the same.
 		if ( $input_type === $field->type ) {
-			return $settings;
+			return array_values( array_unique( $settings ) );
 		}
 
 		// Get the settings from the inherited field.
 		$inherited_field    = GF_Fields::get( $input_type );
-		$inherited_settings = $inherited_field->get_form_editor_field_settings();
+		$inherited_settings = array_merge(
+			$inherited_field->get_form_editor_field_settings(),
+			self::get_legacy_field_settings( $input_type ),
+		);
 
 		return array_values( array_unique( array_merge( $settings, $inherited_settings ) ) );
+	}
+
+	/**
+	 * Gets the field settings that Gravity Forms 3.0 removed from a field type.
+	 *
+	 * These are still registered so the GraphQL schema stays the same regardless of the Gravity Forms version.
+	 *
+	 * @todo Remove when Gravity Forms < 3.0 is no longer supported.
+	 *
+	 * @param string $field_type The Gravity Forms field type.
+	 *
+	 * @return string[]
+	 */
+	private static function get_legacy_field_settings( string $field_type ): array {
+		$legacy_settings = [
+			'fileupload'        => [ 'prepopulate_field_setting' ],
+			// Replaced by `textarea_height_setting`.
+			'post_content'      => [ 'size_setting' ],
+			'post_custom_field' => [ 'size_setting' ],
+			'post_excerpt'      => [ 'size_setting' ],
+			'textarea'          => [ 'size_setting' ],
+		];
+
+		return $legacy_settings[ $field_type ] ?? [];
 	}
 
 	/**

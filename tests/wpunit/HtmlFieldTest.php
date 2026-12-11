@@ -134,5 +134,7 @@ class HtmlFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterf
 	 * @param array $actual_entry .
 	 * @param array $form .
 	 */
-	public function check_saved_values( $actual_entry, $form ): void {}
+	public function check_saved_values( $actual_entry, $form ): void {
+		// HTML fields have no value to save.
+	}
 }

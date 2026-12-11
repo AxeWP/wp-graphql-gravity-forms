@@ -15,7 +15,7 @@ class FormFieldConnectionQueriesTest extends GFGraphQLTestCase {
 	private $fields;
 
 	/**
-	 * run before each test.
+	 * Run before each test.
 	 */
 	public function setUp(): void {
 		// Before...

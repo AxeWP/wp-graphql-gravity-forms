@@ -99,6 +99,9 @@ class HiddenFieldTest extends FormFieldTestCase implements FormFieldTestCaseInte
 					shouldExport
 				}
 			}
+			... on GfFieldWithRulesSetting {
+				isRequired
+			}
 		';
 	}
 
@@ -160,7 +163,6 @@ class HiddenFieldTest extends FormFieldTestCase implements FormFieldTestCaseInte
 								}
 							}
 						}
-						
 					}
 				}
 			}

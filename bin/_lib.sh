@@ -2,6 +2,9 @@
 
 set +u
 
+# The Gravity Forms release the tests run against. The premium add-ons are still installed with GF_KEY.
+GF_VERSION="${GF_VERSION:-3.2.3.1}"
+
 install_plugins() {
 	# Install GF plugins and Activate.
 	echo "Installing and Activating Gravity Forms + extensions";
@@ -10,9 +13,10 @@ install_plugins() {
 	fi
 	wp plugin activate gravityformscli
 
-	if ! $( wp plugin is-installed gravityforms ); then
-		echo "Installing Gravity Forms..."
-		wp gf install --key=$GF_KEY --quiet
+	# Install the pinned Gravity Forms release from https://github.com/pronamic/gravityforms.
+	if [[ "$( wp plugin get gravityforms --field=version 2>/dev/null )" != "$GF_VERSION" ]]; then
+		echo "Installing Gravity Forms ${GF_VERSION}..."
+		wp plugin install "https://github.com/pronamic/gravityforms/archive/refs/tags/${GF_VERSION}.zip" --force
 	fi
 	wp plugin activate gravityforms
 

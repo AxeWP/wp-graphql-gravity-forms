@@ -126,8 +126,6 @@ class DeleteDraftEntryMutationTest extends GFGraphQLTestCase {
 
 	/**
 	 * Creates the mutation.
-	 *
-	 * @param array $args .
 	 */
 	public function delete_mutation(): string {
 		return '

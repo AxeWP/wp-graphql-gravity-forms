@@ -1,7 +1,15 @@
 <?php
+/**
+ * Tests the GF class.
+ *
+ * @package Tests\WPGraphQL\GF
+ */
 
 use WPGraphQL\GF\GF;
 
+/**
+ * Class - GFTest
+ */
 class GFTest extends \Codeception\TestCase\WPTestCase {
 	/**
 	 * @var \WpunitTester
@@ -26,7 +34,6 @@ class GFTest extends \Codeception\TestCase\WPTestCase {
 		parent::tearDown();
 	}
 
-	// Tests
 	public function testInstance() {
 		$this->instance = new GF();
 

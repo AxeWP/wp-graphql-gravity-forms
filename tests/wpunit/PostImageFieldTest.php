@@ -12,7 +12,12 @@ use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
 use WPGraphQL\GF\Utils\GFUtils;
 
+/**
+ * Mocks the post image field, so test uploads pass validation.
+ */
 class FooPostImage extends \GF_Field_Post_Image {
+	use \Tests\WPGraphQL\GF\Helper\MockFileUploadTrait;
+
 	public function is_invalid_file( $file, $is_new = true ) {
 		// Mock valid upload for test files in /tmp
 		if ( $is_new && isset( $file['tmp_name'] ) && strpos( $file['tmp_name'], '/tmp/img' ) === 0 ) {
@@ -95,6 +100,24 @@ class PostImageFieldTest extends FormFieldTestCase implements FormFieldTestCaseI
 	 * Tests submitting the field values as a draft entry with submitGfForm.
 	 */
 	public function testSubmitDraft(): void {
+		/**
+		 * Gravity Forms < 2.10.5 keeps new (unvalidated) single file uploads when saving a draft, so the post image value is saved.
+		 *
+		 * @todo Remove when Gravity Forms < 2.10.5 is no longer supported.
+		 */
+		if ( ! method_exists( \GFFormDisplay::class, 'sanitize_file_uploads_for_save' ) ) {
+			$this->runTestSubmitDraft();
+			return;
+		}
+
+		// Without the discarded image, the post image value isn't saved.
+		$this->draft_field_value = [
+			'altText'     => 'codecept_field_value_is_null',
+			'caption'     => 'codecept_field_value_is_null',
+			'description' => 'codecept_field_value_is_null',
+			'title'       => 'codecept_field_value_is_null',
+		];
+
 		$this->runTestSubmitDraft();
 	}
 
@@ -428,6 +451,7 @@ class PostImageFieldTest extends FormFieldTestCase implements FormFieldTestCaseI
 			unset( $value['url'] );
 		}
 
+		$expected   = [];
 		$expected[] = $this->expected_field_value(
 			'imageValues',
 			$value
@@ -473,7 +497,7 @@ class PostImageFieldTest extends FormFieldTestCase implements FormFieldTestCaseI
 	}
 
 	public function mock_post_image_field( $field, $properties ) {
-		if ( $field->type !== 'post_image' || $field instanceof FooPostImage ) {
+		if ( 'post_image' !== $field->type || $field instanceof FooPostImage ) {
 			return $field;
 		}
 

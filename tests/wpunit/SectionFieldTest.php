@@ -133,5 +133,7 @@ class SectionFieldTest extends FormFieldTestCase implements FormFieldTestCaseInt
 	 * @param array $actual_entry .
 	 * @param array $form .
 	 */
-	public function check_saved_values( $actual_entry, $form ): void {}
+	public function check_saved_values( $actual_entry, $form ): void {
+		// Section fields have no value to save.
+	}
 }

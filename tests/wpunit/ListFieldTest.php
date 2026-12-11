@@ -109,8 +109,7 @@ class ListFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterf
 	 * The value as expected by Gravity Forms.
 	 */
 	public function value() {
-		$field_value = $this->field_value;
-		return [ $this->fields[0]['id'] => serialize( [ 'first', 'second' ] ) ];
+		return [ $this->fields[0]['id'] => maybe_serialize( [ 'first', 'second' ] ) ];
 	}
 
 	/**
