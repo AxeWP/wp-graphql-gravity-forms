@@ -12,19 +12,19 @@ The `fieldValues` input takes an array of objects containing the `id` of the fie
 
 ## Supported Field Value input types
 
-| Field Value Input Type                                                  | Used for                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Sub-fields                                                                                                  |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `addressValues` _( obj )_                                               | `AddressField`                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `city` <br> `country` <br> `lineTwo` <br> `state` <br> `street` <br> `zip`                                  |
-| `chainedSelectValues` _( [ obj ] )_ <sup>[1](#chainedSelectsNote)</sup> | `ChainedSelectField`                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `inputId` <br> `value`                                                                                      |
-| `checkboxValues` _( [ obj ] )_                                          | `CheckboxField` <br> `QuizField` <sup>[3](#quizNote)</sup>                                                                                                                                                                                                                                                                                                                                                                                                               | `inputId` <br> `value`                                                                                      |
-| `emailValues` _( obj )_                                                 | `EmailField`                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `confirmationValue` <br/> `value`                                                                           |
-| `fileUploadValues` _( [ Upload ] )_<sup>[2](#uploadNote)</sup>          | `FileUploadField`                                                                                                                                                                                                                                                                                                                                                                                                                                                        | See [Submitting File Uploads](#submitting-file-uploads)                                                     |
-| `listValues` _( [ obj ] )_                                              | `ListField`                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `rowValues` _( [ String ] )_                                                                                |
-| `nameValues` _( obj )_                                                  | `NameField`                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `first` <br> `last` <br> `midele` <br> `prefix` <br> `suffix`                                               |
-| `postImageValues` _( obj )_ <sup>[2](#uploadNote)</sup>                 | `PostImageField`                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `altText` <br> `caption` <br> `description` <br> `image` _(Upload)<sup>[2](#uploadNote)</sup>_ <br> `title` |
-| `productValues` _( obj )_ <sup>[3](#productNote)</sup>                  | `ProductField`                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `price` <br> `quantity`                                                                                     |
+| Field Value Input Type                                                  | Used for                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Sub-fields                                                                                                  |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `addressValues` _( obj )_                                               | `AddressField`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `city` <br> `country` <br> `lineTwo` <br> `state` <br> `street` <br> `zip`                                  |
+| `chainedSelectValues` _( [ obj ] )_ <sup>[1](#chainedSelectsNote)</sup> | `ChainedSelectField`                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `inputId` <br> `value`                                                                                      |
+| `checkboxValues` _( [ obj ] )_                                          | `CheckboxField` <br> `QuizField` <sup>[3](#quizNote)</sup>                                                                                                                                                                                                                                                                                                                                                                                                                                         | `inputId` <br> `value`                                                                                      |
+| `emailValues` _( obj )_                                                 | `EmailField`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `confirmationValue` <br/> `value`                                                                           |
+| `fileUploadValues` _( [ Upload ] )_<sup>[2](#uploadNote)</sup>          | `FileUploadField`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | See [Submitting File Uploads](#submitting-file-uploads)                                                     |
+| `listValues` _( [ obj ] )_                                              | `ListField`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `rowValues` _( [ String ] )_                                                                                |
+| `nameValues` _( obj )_                                                  | `NameField`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `first` <br> `last` <br> `midele` <br> `prefix` <br> `suffix`                                               |
+| `postImageValues` _( obj )_ <sup>[2](#uploadNote)</sup>                 | `PostImageField`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `altText` <br> `caption` <br> `description` <br> `image` _(Upload)<sup>[2](#uploadNote)</sup>_ <br> `title` |
+| `productValues` _( obj )_ <sup>[3](#productNote)</sup>                  | `ProductField`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `price` <br> `quantity`                                                                                     |
 | `value` _( string )_                                                    | `CaptchaField` <sup>[4](#captchaNote)</sup><br> `ConsentField`<sup>[5](#consentNote)</sup> <br> `DateField` <br> `HiddenField` <br> `NumberField` <br> `PhoneField` <br> `PostContentField` <br> `PostExcerptField` <br> `PostTitleField` <br> `QuizField` <sup>[6](#quizNote)</sup><br> `RadioField` <sup>[7](#radioNote)</sup><br> `SelectField` <br> `SignatureField` <br> `TextAreaField` <br> `TextField` <br> `TimeField` <br> `WebsiteField` <br> _Also used by default for custom fields._ | n/a                                                                                                         |
-| `values` _( [ string ] )_                                               | `MultiSelectField` <br> `PostCategoryField` <br> `PostCustomField` <br> `PostTagsField`                                                                                                                                                                                                                                                                                                                                                                                  | n/a                                                                                                         |
+| `values` _( [ string ] )_                                               | `MultiSelectField` <br> `PostCategoryField` <br> `PostCustomField` <br> `PostTagsField`                                                                                                                                                                                                                                                                                                                                                                                                            | n/a                                                                                                         |
 
 <a name="chainedSelectNote">1</a>: In order to use `chainedSelectValues` you must install and activate [Gravity Forms Chained Selects](https://www.gravityforms.com/add-ons/chained-selects/).<br>
 <a name="uploadNote">2</a>: In order to use `fileUploadValues` or `postImageValues` , you must install and activate [WPGraphQL Upload](https://github.com/dre1080/wp-graphql-upload). See [Submitting File Uploads](#submitting-file-uploads) below.<br>
@@ -119,7 +119,7 @@ The `fieldValues` input takes an array of objects containing the `id` of the fie
     }
   ) {
     confirmation {
-      type    
+      type
       message # The message HTML - if the confirmation type is a "MESSAGE".
       url     # The redirect URL - if the confirmation type is a "REDIRECT".
     }
@@ -202,6 +202,7 @@ mutation submit( $token: String ) {
 ```
 
 ## Submitting File Uploads
+
 To enable WPGraphQL support for submitting files (via the `fileUploadValues` or `postImageValues` inputs ), you must first install and activate the [WPGraphQL Upload](https://github.com/dre1080/wp-graphql-upload) extension, which will add the `Upload` scalar type to the GraphQL schema.
 
 > [!IMPORTANT]
@@ -211,7 +212,7 @@ To enable WPGraphQL support for submitting files (via the `fileUploadValues` or 
 ### Example Mutation
 
 ```graphql
-mutation submit( $exampleUploads: [ Upload ], $exampleImageUpload: Upload ){ 
+mutation submit( $exampleUploads: [ Upload ], $exampleImageUpload: Upload ){
   submitGfForm(
     input: {
       id: 50
@@ -220,7 +221,7 @@ mutation submit( $exampleUploads: [ Upload ], $exampleImageUpload: Upload ){
         {
           # FileUpload field
           id: 1
-          fileUploadValues: $exampleUploads # An array of Upload objects. 
+          fileUploadValues: $exampleUploads # An array of Upload objects.
         }
         {
           # PostImage field
@@ -257,6 +258,7 @@ While most Product Fields can be submitted with a simple `value` input, some req
 The `productValues` input takes a `price` and a `quantity` field. When the Form Field is configured to have a separate price or quantity field, those respective values become optional and will be overwritten by the latter fields.
 
 ### Example Mutation
+
 ```graphql
 mutation submit {
   submitGfForm(
@@ -267,45 +269,49 @@ mutation submit {
         {
           # Product Calculation field
           id: 1
-          productValues: { # Both are required.
+          productValues: {
+            # Both are required.
             price: 10.00
             quantity: 2
           }
-        },
+        }
         {
           # Hidden Product Field
           id: 2
-          productValues: { # Only the quantity is necessary.
+          productValues: {
+            # Only the quantity is necessary.
             quantity: 2
           }
           # can also be set like this
           value: "2"
-        },
+        }
         {
           # Price Field
           id: 2
-          productValues: { # Only the price is necessary.
+          productValues: {
+            # Only the price is necessary.
             price: 50.00
           }
           # can also be set like this
           value: "50.00"
-        },
+        }
         {
           # Radio / Select Product Field
           id: 2
           # Same as a normal Radio/Select field
           value: "second-choice"
-        },
+        }
         {
           # Single Product field
           id: 1
-          productValues: { # Only the quantity is required.
+          productValues: {
+            # Only the quantity is required.
             price: 10.00
             quantity: 2
           }
           # can also be set like this
           value: "50.00"
-        },
+        }
       ]
     }
   ) {
@@ -335,39 +341,41 @@ Only once the `targetPage` input is greater than the number of pages in the form
 
 ```graphql
 mutation submit {
-	submitGfForm(
-		input: {
-			id: 50
-			fieldValues: [
-				# other form fields would go here.
-				{
-					# Text field value
-					id: 1
-					value: "This is a text field value."
-				}
-			]
-			saveAsDraft: false
-			sourcePage: 1 # The page we are validating
-			targetPage: 2 # The page we want to navigate to.
-		}
-	) {
-		errors {
-			id
-			message
-		}
-		confirmation {
-			message
-		}
-		entry { # Will only be returned if the `targetPage` is greater than the number of pages in the form.
-			databaseId
-		}
-		targetPageNumber # The page number to navigate to. Will be the same as the `sourcePage` if validation fails, and different than the `targetPage` if the `targetPage` is not available.
-		targetPageFormFields { # The form fields for the next page.
-			nodes {
-				databaseId
-				# Other field data
-			}
-		}
-	}
+  submitGfForm(
+    input: {
+      id: 50
+      fieldValues: [
+        # other form fields would go here.
+        {
+          # Text field value
+          id: 1
+          value: "This is a text field value."
+        }
+      ]
+      saveAsDraft: false
+      sourcePage: 1 # The page we are validating
+      targetPage: 2 # The page we want to navigate to.
+    }
+  ) {
+    errors {
+      id
+      message
+    }
+    confirmation {
+      message
+    }
+    entry {
+      # Will only be returned if the `targetPage` is greater than the number of pages in the form.
+      databaseId
+    }
+    targetPageNumber # The page number to navigate to. Will be the same as the `sourcePage` if validation fails, and different than the `targetPage` if the `targetPage` is not available.
+    targetPageFormFields {
+      # The form fields for the next page.
+      nodes {
+        databaseId
+        # Other field data
+      }
+    }
+  }
 }
 ```

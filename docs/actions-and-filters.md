@@ -2,11 +2,11 @@
 
 ## Actions
 
-* [`graphql_gf_init`](#graphql_gf_init)
-* [`graphql_gf_after_register_types`](#graphql_gf_after_register_types)
-* [`graphql_gf_before_register_types`](#graphql_gf_before_register_types)
-* [`graphql_gf_after_register_form_field`](#graphql_gf_after_register_form_field)
-* [`graphql_gf_after_register_form_field_object`](#graphql_gf_after_register_form_field_object)
+- [`graphql_gf_init`](#graphql_gf_init)
+- [`graphql_gf_after_register_types`](#graphql_gf_after_register_types)
+- [`graphql_gf_before_register_types`](#graphql_gf_before_register_types)
+- [`graphql_gf_after_register_form_field`](#graphql_gf_after_register_form_field)
+- [`graphql_gf_after_register_form_field_object`](#graphql_gf_after_register_form_field_object)
 
 ### `graphql_gf_init`
 
@@ -18,7 +18,7 @@ do_action( 'graphql_gf_init', $instance );
 
 #### Parameters
 
-* **`$instance`** _(GF)_ : The plugin instance.
+- **`$instance`** _(GF)_ : The plugin instance.
 
 ### `graphql_gf_after_register_types`
 
@@ -37,6 +37,7 @@ do_action( 'graphql_gf_before_register_types' );
 ```
 
 ### `graphql_gf_after_register_form_field`
+
 #### `gaphql_gf_after_register_form_field_{graphql_type}`
 
 Fires after the Gravity Forms field has been hooked to be registered WPGraphQL schema.
@@ -50,16 +51,17 @@ do_action( 'graphql_gf_after_register_form_field_' . $field->graphql_single_name
 
 #### Parameters
 
-* **`$field`** _(GF_Field)_ : The Gravity Forms field object.
-* **`$field_settings`** _(array)_ : The Gravity Forms field settings.
+- **`$field`** _(GF_Field)_ : The Gravity Forms field object.
+- **`$field_settings`** _(array)_ : The Gravity Forms field settings.
 
 #### Parameters
 
-* **`$field`** _(GF_Field)_ : The Gravity Forms field object.
-* **`$field_settings`** _(array)_ : The Gravity Forms field settings.
-* **`$config`** _(array)_ : The config array as expected by WPGraphQL.
+- **`$field`** _(GF_Field)_ : The Gravity Forms field object.
+- **`$field_settings`** _(array)_ : The Gravity Forms field settings.
+- **`$config`** _(array)_ : The config array as expected by WPGraphQL.
 
 ### `graphql_gf_after_register_form_field_object`
+
 #### `gaphql_gf_after_register_form_field_object_{graphql_type}`
 
 Fires after the Gravity Forms field object has been registered to WPGraphQL schema.
@@ -71,44 +73,44 @@ do_action( 'graphql_gf_after_register_form_field_object_' . $field->graphql_sing
 
 #### Parameters
 
-* **`$field`** _(GF_Field)_ : The Gravity Forms field object.
-* **`$field_settings`** _(array)_ : The Gravity Forms field settings.
-* **`$config`** _(array)_ : The config array as expected by WPGraphQL.
+- **`$field`** _(GF_Field)_ : The Gravity Forms field object.
+- **`$field_settings`** _(array)_ : The Gravity Forms field settings.
+- **`$config`** _(array)_ : The config array as expected by WPGraphQL.
 
 ## Filters
 
-* [`graphql_gf_can_view_draft_entries`](#graphql_gf_can_view_entries)
-* [`graphql_gf_can_view_entries`](#graphql_gf_can_view_entries)
-* [`graphql_gf_entries_connection_query_args`](#graphql_gf_entries_connection_query_args)
-* [`graphql_gf_field_value_input_class`](#graphql_gf_field_value_input_class)
-* [`graphql_gf_field_value_input_args`](#graphql_gf_field_value_input_args)
-* [`graphql_gf_field_value_input_name`](#graphql_gf_field_value_input_name)
-* [`graphql_gf_field_value_input_prepared_value`](#graphql_gf_field_value_input_prepared_value)
-* [`graphql_gf_forms_connection_query_args`](#graphql_gf_forms_connection_query_args)
-* [`graphql_gf_form_field_child_types`](#graphql_gf_form_field_child_types)
-* [`graphql_gf_form_field_name_map`](#graphql_gf_form_fields_name_map)
-* [`graphql_gf_form_field_setting_choice_fields`](#graphql_gf_form_field_setting_choice_fields)
-* [`graphql_gf_form_field_setting_input_fields`](#graphql_gf_form_field_setting_input_fields)
-* [`graphql_gf_form_field_setting_fields`](#graphql_gf_form_field_setting_fields)
-* [`graphql_gf_form_field_settings_with_choices`](#graphql_gf_form_field_settings_with_choices)
-* [`graphql_gf_form_field_settings_with_inputs`](#graphql_gf_form_field_settings_with_inputs)
-* [`graphql_gf_form_field_value_fields`](#graphql_gf_form_fields_value_fields)
-* [`graphql_gf_form_field_values_input_fields`](#graphql_gf_form_field_value_input_fields)
-* [`graphql_gf_form_object`](#graphql_gf_form_object)
-* [`graphql_gf_gatsby_enabled_actions`](#graphql_gf_gatsby_enabled_actions)
-* [`graphql_gf_ignored_field_types`](#graphql_gf_ignored_field_types)
-* [`graphql_gf_registered_connection_classes`](#graphql_gf_registered_{type}_classes)
-* [`graphql_gf_registered_entry_types`](#graphql_gf_registered_entry_types)
-* [`graphql_gf_registered_enum_classes`](#graphql_gf_registered_{type}_classes)
-* [`graphql_gf_registered_form_field_setting_classes`](#graphql_gf_registered_form_field_setting_classes)
-* [`graphql_gf_registered_form_field_setting_input_classes`](#graphql_gf_registered_form_field_setting_input_classes)
-* [`graphql_gf_registered_form_field_setting_choice_classes`](#graphql_gf_registered_form_field_setting_choice_classes)
-* [`graphql_gf_registered_field_classes`](#graphql_gf_registered_{type}_classes)
-* [`graphql_gf_registered_input_classes`](#graphql_gf_registered_{type}_classes)
-* [`graphql_gf_registered_interface_classes`](#graphql_gf_registered_{type}_classes)
-* [`graphql_gf_registered_mutation_classes`](#graphql_gf_registered_{type}_classes)
-* [`graphql_gf_registered_object_classes`](#graphql_gf_registered_{type}_classes)
-* [`graphql_gf_update_repo_url`](#graphql_gf_update_repo_url)
+- [`graphql_gf_can_view_draft_entries`](#graphql_gf_can_view_entries)
+- [`graphql_gf_can_view_entries`](#graphql_gf_can_view_entries)
+- [`graphql_gf_entries_connection_query_args`](#graphql_gf_entries_connection_query_args)
+- [`graphql_gf_field_value_input_class`](#graphql_gf_field_value_input_class)
+- [`graphql_gf_field_value_input_args`](#graphql_gf_field_value_input_args)
+- [`graphql_gf_field_value_input_name`](#graphql_gf_field_value_input_name)
+- [`graphql_gf_field_value_input_prepared_value`](#graphql_gf_field_value_input_prepared_value)
+- [`graphql_gf_forms_connection_query_args`](#graphql_gf_forms_connection_query_args)
+- [`graphql_gf_form_field_child_types`](#graphql_gf_form_field_child_types)
+- [`graphql_gf_form_field_name_map`](#graphql_gf_form_fields_name_map)
+- [`graphql_gf_form_field_setting_choice_fields`](#graphql_gf_form_field_setting_choice_fields)
+- [`graphql_gf_form_field_setting_input_fields`](#graphql_gf_form_field_setting_input_fields)
+- [`graphql_gf_form_field_setting_fields`](#graphql_gf_form_field_setting_fields)
+- [`graphql_gf_form_field_settings_with_choices`](#graphql_gf_form_field_settings_with_choices)
+- [`graphql_gf_form_field_settings_with_inputs`](#graphql_gf_form_field_settings_with_inputs)
+- [`graphql_gf_form_field_value_fields`](#graphql_gf_form_fields_value_fields)
+- [`graphql_gf_form_field_values_input_fields`](#graphql_gf_form_field_value_input_fields)
+- [`graphql_gf_form_object`](#graphql_gf_form_object)
+- [`graphql_gf_gatsby_enabled_actions`](#graphql_gf_gatsby_enabled_actions)
+- [`graphql_gf_ignored_field_types`](#graphql_gf_ignored_field_types)
+- [`graphql_gf_registered_connection_classes`](#graphql_gf_registered_{type}_classes)
+- [`graphql_gf_registered_entry_types`](#graphql_gf_registered_entry_types)
+- [`graphql_gf_registered_enum_classes`](#graphql_gf_registered_{type}_classes)
+- [`graphql_gf_registered_form_field_setting_classes`](#graphql_gf_registered_form_field_setting_classes)
+- [`graphql_gf_registered_form_field_setting_input_classes`](#graphql_gf_registered_form_field_setting_input_classes)
+- [`graphql_gf_registered_form_field_setting_choice_classes`](#graphql_gf_registered_form_field_setting_choice_classes)
+- [`graphql_gf_registered_field_classes`](#graphql_gf_registered_{type}_classes)
+- [`graphql_gf_registered_input_classes`](#graphql_gf_registered_{type}_classes)
+- [`graphql_gf_registered_interface_classes`](#graphql_gf_registered_{type}_classes)
+- [`graphql_gf_registered_mutation_classes`](#graphql_gf_registered_{type}_classes)
+- [`graphql_gf_registered_object_classes`](#graphql_gf_registered_{type}_classes)
+- [`graphql_gf_update_repo_url`](#graphql_gf_update_repo_url)
 
 ### `graphql_gf_can_view_draft_entries`
 
@@ -120,10 +122,10 @@ apply_filters( 'graphql_gf_can_view_draft_entries', bool $can_view_entries, int 
 
 #### Parameters
 
-* **`$can_view_entries`** _(bool)_ : Whether the user can view draft entries. By default this anyone. 
-* **`$form_id`** _(int)_ : The GF form ID being queried by GraphQL.
-* **`$resume_token`** _(string)_ : The draft entry resume token being queried by GraphQL.
-* **`$draft_entry`** _(array)_ : The Gravity Forms draft entry data array.
+- **`$can_view_entries`** _(bool)_ : Whether the user can view draft entries. By default this anyone.
+- **`$form_id`** _(int)_ : The GF form ID being queried by GraphQL.
+- **`$resume_token`** _(string)_ : The draft entry resume token being queried by GraphQL.
+- **`$draft_entry`** _(array)_ : The Gravity Forms draft entry data array.
 
 ### `graphql_gf_can_view_entries`
 
@@ -135,14 +137,14 @@ apply_filters( 'graphql_gf_can_view_entries', bool $can_view_entries, int $form_
 
 #### Parameters
 
-* **`$can_view_entries`** _(bool)_ : Whether the user can view draft entries. By default this is the user who submitted the entry, and any user with the `gravityforms_view_entries` and `gform_full_access` capabilities.
-* **`$form_id`** _(int)_ : The GF form ID being queried by GraphQL.
-* **`$entry_id`** _(string)_ : The entry ID being queried by GraphQL.
-* **`$draft_entry`** _(array)_ : The Gravity Forms entry data array.
+- **`$can_view_entries`** _(bool)_ : Whether the user can view draft entries. By default this is the user who submitted the entry, and any user with the `gravityforms_view_entries` and `gform_full_access` capabilities.
+- **`$form_id`** _(int)_ : The GF form ID being queried by GraphQL.
+- **`$entry_id`** _(string)_ : The entry ID being queried by GraphQL.
+- **`$draft_entry`** _(array)_ : The Gravity Forms entry data array.
 
 ### `graphql_gf_entries_connection_query_args`
 
-Filter the Submitted Entry's  $query_args to allow folks to customize queries programmatically.
+Filter the Submitted Entry's $query_args to allow folks to customize queries programmatically.
 
 ```php
 apply_filters( 'graphql_gf_entries_connection_query_args', array $query_args, \WPGraphQL\GF\Data\Connection\EntriesConnectionResolver $resolver );
@@ -150,8 +152,8 @@ apply_filters( 'graphql_gf_entries_connection_query_args', array $query_args, \W
 
 #### Parameters
 
-* **`$query_args`** _(array<string,mixed>)_ : The query args that will be passed to `GF_Query`.
-* **`$resolver`** _(WPGraphQL\GF\Data\Connection\EntriesConnectionResolver)_ : The resolver object.
+- **`$query_args`** _(array<string,mixed>)_ : The query args that will be passed to `GF_Query`.
+- **`$resolver`** _(WPGraphQL\GF\Data\Connection\EntriesConnectionResolver)_ : The resolver object.
 
 ### `graphql_gf_field_value_input_class`
 
@@ -164,12 +166,12 @@ apply_filters( 'graphql_gf_field_value_input_class', string $input_class, array 
 
 #### Parameters
 
-* **`$input_class`** _(string)_ :  The FieldValueInput class to use. The class must extend AbstractFieldValueInput.
-* **`$args`** _(array)_ : The GraphQL input value name to use. E.g. `checkboxValues`.
-* **`$field`** _(GF_Field)_ : The current Gravity Forms field object.
-* **`$form`** _(array)_ : The current Gravity Forms form object.
-* **`$entry`** _(array|null)_ : The current Gravity Forms entry object. Only set when using update (`gfUpdateEntry`,   `gfUpdateDraftEntry`) mutations.
-* **`$is_draft_mutation`** _(bool)_ : Whether the mutation is handling a Draft Entry, i.e. on `gfUpdateDraftEntry`, or `gfSubmitForm` with `saveAsDraft` is `true`).
+- **`$input_class`** _(string)_ : The FieldValueInput class to use. The class must extend AbstractFieldValueInput.
+- **`$args`** _(array)_ : The GraphQL input value name to use. E.g. `checkboxValues`.
+- **`$field`** _(GF_Field)_ : The current Gravity Forms field object.
+- **`$form`** _(array)_ : The current Gravity Forms form object.
+- **`$entry`** _(array|null)_ : The current Gravity Forms entry object. Only set when using update (`gfUpdateEntry`, `gfUpdateDraftEntry`) mutations.
+- **`$is_draft_mutation`** _(bool)_ : Whether the mutation is handling a Draft Entry, i.e. on `gfUpdateDraftEntry`, or `gfSubmitForm` with `saveAsDraft` is `true`).
 
 ### `graphql_gf_field_value_input_args`
 
@@ -182,12 +184,12 @@ apply_filters( 'graphql_gf_field_value_input_args', array|string $args, GF_Field
 
 #### Parameters
 
-* **`$args`** _(string|array)_ : The input args from the field value input.
-* **`$field`** _(GF_Field)_ : The current Gravity Forms field object.
-* **`$form`** _(array)_ : The current Gravity Forms form object.
-* **`$entry`** _(array|null)_ : The current Gravity Forms entry object. Only set when using update (`gfUpdateEntry`,   `gfUpdateDraftEntry`) mutations.
-* **`$is_draft_mutation`** _(bool)_ : Whether the mutation is handling a Draft Entry, i.e. on `gfUpdateDraftEntry`, or `gfSubmitForm` with `saveAsDraft` is `true`).
-* **`$name`** _(string)_ : The GraphQL input value name to use. E.g. `checkboxValues`.
+- **`$args`** _(string|array)_ : The input args from the field value input.
+- **`$field`** _(GF_Field)_ : The current Gravity Forms field object.
+- **`$form`** _(array)_ : The current Gravity Forms form object.
+- **`$entry`** _(array|null)_ : The current Gravity Forms entry object. Only set when using update (`gfUpdateEntry`, `gfUpdateDraftEntry`) mutations.
+- **`$is_draft_mutation`** _(bool)_ : Whether the mutation is handling a Draft Entry, i.e. on `gfUpdateDraftEntry`, or `gfSubmitForm` with `saveAsDraft` is `true`).
+- **`$name`** _(string)_ : The GraphQL input value name to use. E.g. `checkboxValues`.
 
 ### `graphql_gf_field_value_input_name`
 
@@ -200,11 +202,11 @@ apply_filters( 'graphql_gf_field_value_input_name', string $name, GF_Field $fiel
 
 #### Parameters
 
-* **`$name`** _(string)_ : The GraphQL input value name to use. E.g. `checkboxValues`.
-* **`$field`** _(GF_Field)_ : The current Gravity Forms field object.
-* **`$form`** _(array)_ : The current Gravity Forms form object.
-* **`$entry`** _(array|null)_ : The current Gravity Forms entry object. Only set when using update (`gfUpdateEntry`,   `gfUpdateDraftEntry`) mutations.
-* **`$is_draft_mutation`** _(bool)_ : Whether the mutation is handling a Draft Entry, i.e. on `gfUpdateDraftEntry`, or `gfSubmitForm` with `saveAsDraft` is `true`).
+- **`$name`** _(string)_ : The GraphQL input value name to use. E.g. `checkboxValues`.
+- **`$field`** _(GF_Field)_ : The current Gravity Forms field object.
+- **`$form`** _(array)_ : The current Gravity Forms form object.
+- **`$entry`** _(array|null)_ : The current Gravity Forms entry object. Only set when using update (`gfUpdateEntry`, `gfUpdateDraftEntry`) mutations.
+- **`$is_draft_mutation`** _(bool)_ : Whether the mutation is handling a Draft Entry, i.e. on `gfUpdateDraftEntry`, or `gfSubmitForm` with `saveAsDraft` is `true`).
 
 ### `graphql_gf_field_value_input_prepared_value`
 
@@ -216,13 +218,13 @@ apply_filters( 'graphql_gf_field_value_input_prepared_value', array|string $prep
 
 #### Parameters
 
-* **`$prepared_field_value`** : The field value formatted for use in Gravity Forms submissions.
-* **`$args`** _(string|array)_ : The input args from the field value input.
-* **`$field`** _(GF_Field)_ : The current Gravity Forms field object.
-* **`$form`** _(array)_ : The current Gravity Forms form object.
-* **`$entry`** _(array|null)_ : The current Gravity Forms entry object. Only set when using update (`gfUpdateEntry`,   `gfUpdateDraftEntry`) mutations.
-* **`$is_draft_mutation`** _(bool)_ : Whether the mutation is handling a Draft Entry, i.e. on `gfUpdateDraftEntry`, or `gfSubmitForm` with `saveAsDraft` is `true`).
-* **`$name`** _(string)_ : The GraphQL input value name to use. E.g. `checkboxValues`.
+- **`$prepared_field_value`** : The field value formatted for use in Gravity Forms submissions.
+- **`$args`** _(string|array)_ : The input args from the field value input.
+- **`$field`** _(GF_Field)_ : The current Gravity Forms field object.
+- **`$form`** _(array)_ : The current Gravity Forms form object.
+- **`$entry`** _(array|null)_ : The current Gravity Forms entry object. Only set when using update (`gfUpdateEntry`, `gfUpdateDraftEntry`) mutations.
+- **`$is_draft_mutation`** _(bool)_ : Whether the mutation is handling a Draft Entry, i.e. on `gfUpdateDraftEntry`, or `gfSubmitForm` with `saveAsDraft` is `true`).
+- **`$name`** _(string)_ : The GraphQL input value name to use. E.g. `checkboxValues`.
 
 ### `graphql_gf_forms_connection_query_args`
 
@@ -234,8 +236,8 @@ apply_filters( 'graphql_gf_forms_connection_query_args', array $query_args, \WPG
 
 #### Parameters
 
-* **`$query_args`** _(array<string,mixed>)_ : The query args that will be passed to `GFAPI::get_forms()`.
-* **`$resolver`** _(\WPGraphQL\GF\Data\Connection\FormsConnectionResolver)_ : The resolver object.
+- **`$query_args`** _(array<string,mixed>)_ : The query args that will be passed to `GFAPI::get_forms()`.
+- **`$resolver`** _(\WPGraphQL\GF\Data\Connection\FormsConnectionResolver)_ : The resolver object.
 
 ### `graphql_gf_form_field_child_types`
 
@@ -247,7 +249,7 @@ apply_filters( 'graphql_gf_form_field_child_types', array $child_types, string $
 
 #### Parameters
 
-* **`$child_types`** _(array)_ : An array of GF_Field::$type => GraphQL type names. E.g.:
+- **`$child_types`** _(array)_ : An array of GF_Field::$type => GraphQL type names. E.g.:
 
 ```php
 // For $type = 'quiz'.
@@ -258,14 +260,15 @@ $child_types = [
 ];
 ```
 
-* **`$field_type`** _(string)_ : The 'parent' `GF_Field::$type`. E.g. `quiz`.
+- **`$field_type`** _(string)_ : The 'parent' `GF_Field::$type`. E.g. `quiz`.
 
 #### Parameters
 
-* **`$properties`** _(array)_ : An array of [WPGraphQL field `$config` arrays](https://www.wpgraphql.com/functions/register_graphql_fields/) .
-* **`$field`** _(GF_Field) : The Gravity Forms Field object.
+- **`$properties`** _(array)_ : An array of [WPGraphQL field `$config` arrays](https://www.wpgraphql.com/functions/register_graphql_fields/) .
+- **`$field`** _(GF_Field) : The Gravity Forms Field object.
 
 ### `graphql_gf_form_field_setting_choice_fields`
+
 #### `graphql_gf_form_field_setting_choice_fields_{graphql_type}`
 
 Filter to modify the Form Field Choice GraphQL fields.
@@ -277,13 +280,14 @@ apply_filters( 'graphql_gf_form_field_setting_choice_fields_' . $choice_name, $f
 
 #### Parameters
 
-* **`$fields`** _(array)_ : An array of [WPGraphQL field `$config` arrays](https://www.wpgraphql.com/functions/register_graphql_fields/).
-* **`$choice_name`** _(string)_ : The name of the choice type.
-* **`$field`** _(GF_Field)_ : The Gravity Forms Field object.
-* **`$settings`** _(array)_ : The `form_editor_field_settings()` keys.
-* **`$interfaces`** _(array)_ : The list of interfaces for the GraphQL type.
+- **`$fields`** _(array)_ : An array of [WPGraphQL field `$config` arrays](https://www.wpgraphql.com/functions/register_graphql_fields/).
+- **`$choice_name`** _(string)_ : The name of the choice type.
+- **`$field`** _(GF_Field)_ : The Gravity Forms Field object.
+- **`$settings`** _(array)_ : The `form_editor_field_settings()` keys.
+- **`$interfaces`** _(array)_ : The list of interfaces for the GraphQL type.
 
 ### `graphql_gf_form_field_setting_input_fields`
+
 #### `graphql_gf_form_field_setting_input_fields_{graphql_type}`
 
 Filter to modify the Form Field Input GraphQL fields.
@@ -295,13 +299,14 @@ apply_filters( 'graphql_gf_form_field_setting_input_fields_' . $input_name, $fie
 
 #### Parameters
 
-* **`$fields`** _(array)_ : An array of [WPGraphQL field `$config` arrays](https://www.wpgraphql.com/functions/register_graphql_fields/).
-* **`$input_name`** _(string)_ : The name of the input type.
-* **`$field`** _(GF_Field)_ : The Gravity Forms Field object.
-* **`$settings`** _(array)_ : The `form_editor_field_settings()` keys.
-* **`$interfaces`** _(array)_ : The list of interfaces for the GraphQL type.
+- **`$fields`** _(array)_ : An array of [WPGraphQL field `$config` arrays](https://www.wpgraphql.com/functions/register_graphql_fields/).
+- **`$input_name`** _(string)_ : The name of the input type.
+- **`$field`** _(GF_Field)_ : The Gravity Forms Field object.
+- **`$settings`** _(array)_ : The `form_editor_field_settings()` keys.
+- **`$interfaces`** _(array)_ : The list of interfaces for the GraphQL type.
 
 ### `graphql_gf_form_field_setting_fields`
+
 #### `graphql_gf_form_field_setting_fields_{graphql_type}`
 
 Filter to modify the Form Field Input GraphQL fields.
@@ -313,10 +318,10 @@ apply_filters( 'graphql_gf_form_field_setting_fields_' . $field->graphql_single_
 
 #### Parameters
 
-* **`$fields`** _(array)_ : An array of [WPGraphQL field `$config` arrays](https://www.wpgraphql.com/functions/register_graphql_fields/).
-* **`$field`** _(GF_Field)_ : The Gravity Forms Field object.
-* **`$settings`** _(array)_ : The `form_editor_field_settings()` keys.
-* **`$interfaces`** _(array)_ : The list of interfaces for the GraphQL type.
+- **`$fields`** _(array)_ : An array of [WPGraphQL field `$config` arrays](https://www.wpgraphql.com/functions/register_graphql_fields/).
+- **`$field`** _(GF_Field)_ : The Gravity Forms Field object.
+- **`$settings`** _(array)_ : The `form_editor_field_settings()` keys.
+- **`$interfaces`** _(array)_ : The list of interfaces for the GraphQL type.
 
 ### `graphql_gf_form_field_settings_with_choices`
 
@@ -328,10 +333,10 @@ apply_filters( 'graphql_gf_form_field_settings_with_choices', $settings_with_cho
 
 #### Parameters
 
-* **`$settings_with_choices`** _(array)_ : The Gravity Forms Field settings that should have a `choices` GraphQL Field.
-* **`$field_settings`** _(array)_ : The Gravity Forms field settings.
-* **`$field`** _(array)_ : The Gravity Forms field object.
-* **`$as_interface`** _(array)_ : Whether the choice is a GraphQL interface.
+- **`$settings_with_choices`** _(array)_ : The Gravity Forms Field settings that should have a `choices` GraphQL Field.
+- **`$field_settings`** _(array)_ : The Gravity Forms field settings.
+- **`$field`** _(array)_ : The Gravity Forms field object.
+- **`$as_interface`** _(array)_ : Whether the choice is a GraphQL interface.
 
 ### `graphql_gf_form_field_settings_with_inputs`
 
@@ -343,12 +348,13 @@ apply_filters( 'graphql_gf_form_field_settings_with_inputs', $settings_with_inpu
 
 #### Parameters
 
-* **`$settings_with_inputs`** _(array)_ : The Gravity Forms Field settings that should have an `inputs` GraphQL Field.
-* **`$field_settings`** _(array)_ : The Gravity Forms field settings.
-* **`$field`** _(array)_ : The Gravity Forms field object.
-* **`$as_interface`** _(array)_ : Whether the choice is a GraphQL interface.
+- **`$settings_with_inputs`** _(array)_ : The Gravity Forms Field settings that should have an `inputs` GraphQL Field.
+- **`$field_settings`** _(array)_ : The Gravity Forms field settings.
+- **`$field`** _(array)_ : The Gravity Forms field object.
+- **`$as_interface`** _(array)_ : Whether the choice is a GraphQL interface.
 
 ### `graphql_gf_form_field_value_fields`
+
 #### `graphql_gf_form_field_value_fields_{graphql_type}`
 
 Filter to modify the Form Field Input GraphQL fields.
@@ -360,8 +366,8 @@ apply_filters( 'graphql_gf_form_field_value_fields_' . $field->graphql_single_na
 
 #### Parameters
 
-* **`$fields`** _(array)_ : An array of [WPGraphQL field `$config` arrays](https://www.wpgraphql.com/functions/register_graphql_fields/).
-* **`$field`** _(GF_Field)_ : The Gravity Forms Field object.
+- **`$fields`** _(array)_ : An array of [WPGraphQL field `$config` arrays](https://www.wpgraphql.com/functions/register_graphql_fields/).
+- **`$field`** _(GF_Field)_ : The Gravity Forms Field object.
 
 ### `graphql_gf_form_field_values_input_fields`
 
@@ -374,7 +380,7 @@ apply_filters( 'graphql_gf_form_field_values_input_fields', array $fields );
 
 #### Parameters
 
-* **`$fields`** _(array)_ : An array of [WPGraphQL field `$config` arrays](https://www.wpgraphql.com/functions/register_graphql_fields/) .
+- **`$fields`** _(array)_ : An array of [WPGraphQL field `$config` arrays](https://www.wpgraphql.com/functions/register_graphql_fields/) .
 
 ### `graphql_gf_form_fields_name_map`
 
@@ -386,7 +392,7 @@ apply_filters( 'graphql_gf_form_fields_name_map', array $fields_to_map );
 
 #### Parameters
 
-* **`$fields_to_map`** _(array)_ : An array of GF field types to GraphQL type names. E.g. ` 'fileupload' => 'FileUpload'`.
+- **`$fields_to_map`** _(array)_ : An array of GF field types to GraphQL type names. E.g. ` 'fileupload' => 'FileUpload'`.
 
 ### `graphql_gf_form_object`
 
@@ -398,8 +404,8 @@ apply_filters( 'graphql_gf_form_object', array $form, \WPGraphQL\GF\Data\Connect
 
 #### Parameters
 
-* **`$form`** _(array<string,mixed>)_ : The GF [Form object](https://docs.gravityforms.com/form-object/).
-* **`$resolver`** _(\WPGraphQL\GF\Data\Connection\FormsConnectionResolver)_ : The resolver object.
+- **`$form`** _(array<string,mixed>)_ : The GF [Form object](https://docs.gravityforms.com/form-object/).
+- **`$resolver`** _(\WPGraphQL\GF\Data\Connection\FormsConnectionResolver)_ : The resolver object.
 
 ### `graphql_gf_gatsby_enabled_actions`
 
@@ -411,7 +417,7 @@ apply_filters( 'graphql_gf_gatsby_enabled_actions', array $enabled_actions );
 
 #### Parameters
 
-* **`$enabled`** _(array)_ : An array of the enabled actions for WPGatsby to monitor. Possible array values: `create_form`,  `update_form`,  `delete_form`,  `create_entry`,  `update_entry`.
+- **`$enabled`** _(array)_ : An array of the enabled actions for WPGatsby to monitor. Possible array values: `create_form`, `update_form`, `delete_form`, `create_entry`, `update_entry`.
 
 ### `graphql_gf_ignored_field_types`
 
@@ -423,7 +429,7 @@ apply_filters( 'graphql_gf_ignored_field_types', array $ignored_fields );
 
 #### Parameters
 
-* **`$ignored_fields`** _(array)_ :  An array of `GF_Field::$type` names to be ignored by WPGraphQL.
+- **`$ignored_fields`** _(array)_ : An array of `GF_Field::$type` names to be ignored by WPGraphQL.
 
 ### `graphql_gf_registered_{$type}_classes`
 
@@ -437,10 +443,12 @@ apply_filters( 'graphql_gf_registered_{$type}_classes', array $classes_to_regist
 
 #### Parameters
 
-* **`$classes_to_register`** _(array)_ : Array of PHP classes with GraphQL types to be registered to the schema.
+- **`$classes_to_register`** _(array)_ : Array of PHP classes with GraphQL types to be registered to the schema.
 
 ### `graphql_gf_registered_form_field_setting_classes`
+
 ### `graphql_gf_registered_form_field_setting_choice_classes`
+
 ### `graphql_gf_registered_form_field_setting_input_classes`
 
 Filters the list of PHP classes that register GraphQL Interfaces based on a particular Gravity Forms field setting.
@@ -451,7 +459,7 @@ apply_filters( 'graphql_gf_registered_{$type}_classes', array $classes_to_regist
 
 #### Parameters
 
-* **`$classes_to_register`** _(array<string, class-string>)_ : Array of Gravity Forms setting keys and their PHP class that registers the setting's GraphQL Interface.
+- **`$classes_to_register`** _(array<string, class-string>)_ : Array of Gravity Forms setting keys and their PHP class that registers the setting's GraphQL Interface.
 
 ### `graphql_gf_registered_entry_types`
 
@@ -463,7 +471,7 @@ apply_filters( 'graphql_gf_registered_entry_types', array $entry_types );
 
 #### Parameters
 
-* **`$entry_types`** _(array)_ : An array of Data Loader names => GraphQL Types. E.g: `[ [ 'gf_entry' => 'GfSubmittedEntry ] ]`
+- **`$entry_types`** _(array)_ : An array of Data Loader names => GraphQL Types. E.g: `[ [ 'gf_entry' => 'GfSubmittedEntry ] ]`
 
 ### `graphql_gf_update_repo_url`
 
@@ -477,4 +485,4 @@ apply_filters( 'graphql_gf_update_repo_url', string $repo_link );
 
 #### Parameters
 
-* **`$repo_link`** _(string)_ : The url to the repo, [as required by `plugin-update-checker`](https://github.com/YahnisElsts/plugin-update-checker#github-integration).
+- **`$repo_link`** _(string)_ : The url to the repo, [as required by `plugin-update-checker`](https://github.com/YahnisElsts/plugin-update-checker#github-integration).

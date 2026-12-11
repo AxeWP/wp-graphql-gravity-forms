@@ -92,6 +92,7 @@ add_filter(
 ```
 
 ### Method 3: Registering a GraphQL Interface that represents the Form Field setting.
+
 You can automatically register a unique set of GraphQL fields representing a Form Field setting, that will get applied automatically to any Gravity Forms field that implements the particular setting.
 
 With this method, you can also register specific GraphQL fields directly onto the GraphQL object types that inherit this Interface, which can be particularly useful when creating complex Gravity Forms fields that can have several possible input types.

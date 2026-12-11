@@ -1,64 +1,46 @@
-### WordPress ###
-
-# macOS/IDE
+# macOS/IDE/AI
+.claude/
+.gemini/
 .DS_Store
-Thumbs.db
-
-# IDE Files
 .devcontainer/*
 .devcontainer.json
-.vscode
 .idea
+.vscode
 *.sublime-project
 *.sublime-workspace
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+Thumbs.db
 
 # Log files
 *.log
-/tests/logs
 
 # Dependencies
-/vendor/
 /node_modules/
+/vendor/
+/vendor-prefixed/
 
 # Build output
-build/
-build-module/
-build-types/
 wp-graphql-gravity-forms.zip
 
 # Environment
+auth.json
 .env
 .env.*
 !.env.dist
 
-# AI files
-.gemini/
-.claude/
-AGENTS.md
-GEMINI.md
-CLAUDE.md
-
-# Cache
-.phpunit.result.cache
-
 # Test output
 /tests/_output/*
 !/tests/_output/.gitkeep
-/tests/e2e/artifacts
-tests/*.suite.yml
-c3.php
+schema.graphql
 
-# Configs
+# Local configs
 /phpcs.xml
-/phpunit.xml
 /phpstan.neon
+/phpunit.xml
 
 # WP ENV
 /.wp-env.override.json
-
-# Tests & Coverage
-/coverage/
-
-# TypeScript
-*.tsbuildinfo
+/.wp-env.test.override.json
 

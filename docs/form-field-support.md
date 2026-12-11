@@ -6,7 +6,7 @@ By default, WPGraphQL for Gravity Forms adds basic query support for _all_ Form 
 
 These types inherit the `FormField` interface.
 
-*Note:* As of v0.10.0, [Experimental fields are hidden by default and must be enabled](#experimental-fields). To track implementation status of experimental fields, please review [this github issue](https://github.com/axewp/wp-graphql-gravity-forms/issues/195)
+_Note:_ As of v0.10.0, [Experimental fields are hidden by default and must be enabled](#experimental-fields). To track implementation status of experimental fields, please review [this github issue](https://github.com/axewp/wp-graphql-gravity-forms/issues/195)
 
 ## Form Field properties (GraphQL fields) <a name="form-field-properties" />
 
@@ -14,88 +14,88 @@ GraphQL fields are automatically registered to the type, based on the editor set
 
 Below is a list of supported editor settings:
 
-* `add_icon_url_setting`
-* `address_setting`
-* `admin_label_setting`
-* `autocomplete_setting`
-* `background_color_setting`
-* `base_price_setting`
-* `border_color_setting`
-* `border_style_setting`
-* `border_width_setting`
-* `box_width_setting`
-* `calculation_setting`
-* `captcha_badge_setting`
-* `catcha_bg_setting`
-* `catcha_fg_setting`
-* `catcha_language_setting`
-* `catcha_size_setting`
-* `catcha_theme_setting`
-* `catcha_type_setting`
-* `chained_choices_setting`
-* `chained_selects_alignment_setting`
-* `chained_selects_hide_inactive_setting`
-* `checkbox_label_setting`
-* `choices_setting`
-* `columns_setting`
-* `conditional_logic_field_setting`
-* `conditional_logic_page_setting`
-* `content_setting`
-* `copy_values_option`
-* `credit_card_setting`
-* `css_class_setting`
-* `date_format_setting`
-* `date_input_type_setting`
-* `default_value_setting`
-* `default_value_textarea_setting`
-* `delete_icon_url_setting`
-* `description_setting`
-* `disable_margins_setting`
-* `disable_quantity_setting`
-* `duplicate_setting`
-* `email_confirm_setting`
-* `enable_enhanced_ui_setting`
-* `error_message_setting`
-* `file_extensions_setting`
-* `file_size_setting`
-* `force_ssl_field_setting`
-* `gquiz-setting-choices`
-* `gquiz-setting-randomize-quiz-choices`
-* `gquiz-setting-show-answer-explanation`
-* `input_mask_setting`
-* `label_placement_setting`
-* `label_setting`
-* `maxlen_setting`
-* `maxrows_setting`
-* `multiple_files_setting`
-* `name_setting`
-* `next_button_setting`
-* `number_format_setting`
-* `other_choice_setting`
-* `password_field_setting`
-* `password_setting`
-* `password_strength_setting`
-* `password_visibility_setting`
-* `pen_color_setting`
-* `phone_format_setting`
-* `placeholder_setting`
-* `placeholder_textarea_setting`
-* `post_category_checkbox_setting`
-* `post_category_initial_item_setting`
-* `post_custom_field_setting`
-* `post_image_featured_image`
-* `post_image_setting`
-* `prepopulate_field_setting`
-* `previous_button_setting`
-* `product_field_setting`
-* `range_setting`
-* `rich_text_editor_setting`
-* `rules_setting`
-* `select_all_choices_setting`
-* `size_setting`
-* `single_product_inputs_setting`
-* `sub_label_placement_setting`
-* `time_format_setting`
+- `add_icon_url_setting`
+- `address_setting`
+- `admin_label_setting`
+- `autocomplete_setting`
+- `background_color_setting`
+- `base_price_setting`
+- `border_color_setting`
+- `border_style_setting`
+- `border_width_setting`
+- `box_width_setting`
+- `calculation_setting`
+- `captcha_badge_setting`
+- `catcha_bg_setting`
+- `catcha_fg_setting`
+- `catcha_language_setting`
+- `catcha_size_setting`
+- `catcha_theme_setting`
+- `catcha_type_setting`
+- `chained_choices_setting`
+- `chained_selects_alignment_setting`
+- `chained_selects_hide_inactive_setting`
+- `checkbox_label_setting`
+- `choices_setting`
+- `columns_setting`
+- `conditional_logic_field_setting`
+- `conditional_logic_page_setting`
+- `content_setting`
+- `copy_values_option`
+- `credit_card_setting`
+- `css_class_setting`
+- `date_format_setting`
+- `date_input_type_setting`
+- `default_value_setting`
+- `default_value_textarea_setting`
+- `delete_icon_url_setting`
+- `description_setting`
+- `disable_margins_setting`
+- `disable_quantity_setting`
+- `duplicate_setting`
+- `email_confirm_setting`
+- `enable_enhanced_ui_setting`
+- `error_message_setting`
+- `file_extensions_setting`
+- `file_size_setting`
+- `force_ssl_field_setting`
+- `gquiz-setting-choices`
+- `gquiz-setting-randomize-quiz-choices`
+- `gquiz-setting-show-answer-explanation`
+- `input_mask_setting`
+- `label_placement_setting`
+- `label_setting`
+- `maxlen_setting`
+- `maxrows_setting`
+- `multiple_files_setting`
+- `name_setting`
+- `next_button_setting`
+- `number_format_setting`
+- `other_choice_setting`
+- `password_field_setting`
+- `password_setting`
+- `password_strength_setting`
+- `password_visibility_setting`
+- `pen_color_setting`
+- `phone_format_setting`
+- `placeholder_setting`
+- `placeholder_textarea_setting`
+- `post_category_checkbox_setting`
+- `post_category_initial_item_setting`
+- `post_custom_field_setting`
+- `post_image_featured_image`
+- `post_image_setting`
+- `prepopulate_field_setting`
+- `previous_button_setting`
+- `product_field_setting`
+- `range_setting`
+- `rich_text_editor_setting`
+- `rules_setting`
+- `select_all_choices_setting`
+- `size_setting`
+- `single_product_inputs_setting`
+- `sub_label_placement_setting`
+- `time_format_setting`
 
 Each setting is registered as a GraphQL Interface. Form fields that implement the above settings will have the GraphQL Interfaces and corresponding fields automatically registered to the type.
 
@@ -176,43 +176,43 @@ These core (and a few first-party extension) Form fields are _explicitly_ suppor
 
 Currently supported form fields:
 
-* `AddressField`
-* `CaptchaField`
-* `ChainedSelectField`
-* `CheckboxField`
-* `ConsentField`
-* `DateField`
-* `EmailField`
-* `FileUploadField`
-* `HiddenField`
-* `HtmlField`
-* `ListField`
-* `MultiSelectField`
-* `NameField`
-* `NumberField`
-* `OptionField`
-* `PageField`
-* `PhoneField`
-* `PostCategoryField`
-* `PostContentField`
-* `PostExcerptField`
-* `PostImageField`
-* `PostTagsField`
-* `PostTitleField`
-* `PriceField`
-* `ProductField`
-* `QuantityField`
-* `QuizField`
-* `RadioField`
-* `SectionField`
-* `SelectField`
-* `ShippingField`
-* `SignatureField`
-* `TextAreaField`
-* `TextField`
-* `TimeField`
-* `TotalField`
-* `WebsiteField`
+- `AddressField`
+- `CaptchaField`
+- `ChainedSelectField`
+- `CheckboxField`
+- `ConsentField`
+- `DateField`
+- `EmailField`
+- `FileUploadField`
+- `HiddenField`
+- `HtmlField`
+- `ListField`
+- `MultiSelectField`
+- `NameField`
+- `NumberField`
+- `OptionField`
+- `PageField`
+- `PhoneField`
+- `PostCategoryField`
+- `PostContentField`
+- `PostExcerptField`
+- `PostImageField`
+- `PostTagsField`
+- `PostTitleField`
+- `PriceField`
+- `ProductField`
+- `QuantityField`
+- `QuizField`
+- `RadioField`
+- `SectionField`
+- `SelectField`
+- `ShippingField`
+- `SignatureField`
+- `TextAreaField`
+- `TextField`
+- `TimeField`
+- `TotalField`
+- `WebsiteField`
 
 ### Experimental fields
 
@@ -220,7 +220,7 @@ These _Gravity Forms core-only_ fields are not yet explicitly supported by the p
 
 These forms are hidden **by default**:
 
-* `CreditCardField`
+- `CreditCardField`
 
 To enable these plugins, you can define the `WPGRAPHQL_GF_EXPERIMENTAL_FIELDS` constant to true in wp-config.php[https://wordpress.org/support/article/editing-wp-config-php/].
 
@@ -235,7 +235,7 @@ When a production-level version of this plugin is released, it is expected that 
 
 ## Unsupported Fields
 
-These Form fields - either custom or from extensions - are given basic query support out of the box, depending on their use use of [supported field settings](#form-field-properties), and  support for additional GraphQL fields, input types, and submit/update mutations must be [added manually](recipes/register-custom-form-field.md).
+These Form fields - either custom or from extensions - are given basic query support out of the box, depending on their use use of [supported field settings](#form-field-properties), and support for additional GraphQL fields, input types, and submit/update mutations must be [added manually](recipes/register-custom-form-field.md).
 
 ## Enabling/Disabling Field Support <a name="enable-field-support" />
 
@@ -243,7 +243,7 @@ You can manually enable/disable support for individual Gravity Forms using the `
 
 ```php
 add_filter(
-  'graphql_gf_ignored_field_types', 
+  'graphql_gf_ignored_field_types',
   function( array $ignored_fields ) : array {
 
     // Disable the 'MultiSelect' field.

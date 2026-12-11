@@ -28,6 +28,7 @@ package.json export-ignore
 package-lock.json export-ignore
 /composer.lock export-ignore
 /webpack.config.js export-ignore
+/prettier.config.mjs export-ignore
 
 # Don't include the dotfiles for distribution.
 /.* export-ignore

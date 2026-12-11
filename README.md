@@ -1,12 +1,13 @@
-![alt text](./assets/icon-128x128.png "WPGraphQL for Gravity Forms Logo")
+![alt text](./assets/icon-128x128.png 'WPGraphQL for Gravity Forms Logo')
+
 # WPGraphQL for Gravity Forms
 
 A WordPress plugin that adds <a href="https://wpgraphql.com" target="_blank">WPGraphQL</a> support for <a href="https://gravityforms.com" target="_blank">Gravity Forms</a>.
 
-* [Join the WPGraphQL community on Discord.](https://discord.gg/Hp6fQbqvwe)
-* [Documentation](#documentation)
+- [Join the WPGraphQL community on Discord.](https://discord.gg/Hp6fQbqvwe)
+- [Documentation](#documentation)
 
------
+---
 
 ![Packagist License](https://img.shields.io/packagist/l/harness-software/wp-graphql-gravity-forms?color=green) ![Packagist Version](https://img.shields.io/packagist/v/harness-software/wp-graphql-gravity-forms?label=stable) ![GitHub commits since latest release (by SemVer)](https://img.shields.io/github/commits-since/axewp/wp-graphql-gravity-forms/v0.13.4) ![GitHub forks](https://img.shields.io/github/forks/axewp/wp-graphql-gravity-forms?style=social) ![GitHub Repo stars](https://img.shields.io/github/stars/axewp/wp-graphql-gravity-forms?style=social)<br />
 [![Coverage Status](https://codecov.io/gh/AxeWP/wp-graphql-gravity-forms/graph/badge.svg?token=VIYRD2ZSYR)](https://codecov.io/gh/AxeWP/wp-graphql-gravity-forms) [![WordPress Coding Standards](https://github.com/axewp/wp-graphql-gravity-forms/actions/workflows/phpcs.yml/badge.svg)](https://github.com/axewp/wp-graphql-gravity-forms/actions/workflows/phpcs.yml) [![Code Quality](https://github.com/axewp/wp-graphql-gravity-forms/actions/workflows/phpstan.yml/badge.svg)](https://github.com/axewp/wp-graphql-gravity-forms/actions/workflows/phpstan.yml) [![Schema Linter](https://github.com/axewp/wp-graphql-gravity-forms/actions/workflows/schema-linter.yml/badge.svg)](https://github.com/axewp/wp-graphql-gravity-forms/actions/workflows/schema-linter.yml)
@@ -21,11 +22,11 @@ WPGraphQL for Gravity Forms is an essential tool for those leveraging decoupled 
 
 ## System Requirements
 
-* PHP: 7.4-8.4+
-* WordPress: 6.0+
-* WPGraphQL: 1.26.0+
-* Gravity Forms: 2.7+
-* **Recommended**: [WPGraphQL Upload](https://github.com/dre1080/wp-graphql-upload) - used for [File Upload and Post Image submissions](docs/submitting-forms.md).
+- PHP: 7.4-8.4+
+- WordPress: 6.0+
+- WPGraphQL: 1.26.0+
+- Gravity Forms: 2.7+
+- **Recommended**: [WPGraphQL Upload](https://github.com/dre1080/wp-graphql-upload) - used for [File Upload and Post Image submissions](docs/submitting-forms.md).
 
 ## Quick Install
 
@@ -49,7 +50,7 @@ composer require harness-software/wp-graphql-gravity-forms
 
 As we work [towards a 1.0 Release](https://github.com/axewp/wp-graphql-gravity-forms/issues/179), we will need to introduce numerous breaking changes. We will do our best to group multiple breaking changes together in a single release, to make it easier on developers to keep their projects up-to-date.
 
-Until we hit v1.0, we're using *a modified version* of [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
+Until we hit v1.0, we're using _a modified version_ of [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 v0.x: "Major" releases. These releases introduce new features, and may contain breaking changes to either the PHP API or the GraphQL schema.
 v0.x.y: "Minor" releases. These releases introduce new features and enhancements and address bugs. They do not contain breaking changes.
@@ -67,41 +68,42 @@ Priority support and custom development are available to [our Sponsors](https://
 
 ## Supported Features
 
-* Querying forms and entries.
-* Submitting forms.
-* Updating entries and draft entries.
-* Deleting entries and draft entries.
-* Triggering builds with [WPGatsby](https://wordpress.org/plugins/wp-gatsby/) and [Jamstack Deployments](https://wordpress.org/plugins/wp-jamstack-deployments/)
+- Querying forms and entries.
+- Submitting forms.
+- Updating entries and draft entries.
+- Deleting entries and draft entries.
+- Triggering builds with [WPGatsby](https://wordpress.org/plugins/wp-gatsby/) and [Jamstack Deployments](https://wordpress.org/plugins/wp-jamstack-deployments/)
 
 ## Future Feature Enhancements
 
 [_View all Feature Requests_](https://github.com/axewp/wp-graphql-gravity-forms/issues?q=is%3Aopen+is%3Aissue+label%3A%22type%3A+enhancement+%E2%9A%A1%22%2C%22type%3A+feature+%F0%9F%A6%8B%22%2C%22type%3A+idea+%F0%9F%92%A1%22)
 
-* Add support for [remaining form fields](https://github.com/axewp/wp-graphql-gravity-forms/issues/195)
-* Ability to [query for lists of draft entries](https://github.com/axewp/wp-graphql-gravity-forms/issues/114).
-* Ability to [create, update, and delete an individual Gravity Form](https://github.com/axewp/wp-graphql-gravity-forms/issues/115).
+- Add support for [remaining form fields](https://github.com/axewp/wp-graphql-gravity-forms/issues/195)
+- Ability to [query for lists of draft entries](https://github.com/axewp/wp-graphql-gravity-forms/issues/114).
+- Ability to [create, update, and delete an individual Gravity Form](https://github.com/axewp/wp-graphql-gravity-forms/issues/115).
 
 ## Documentation
 
-* [Supported Gravity Forms form fields](docs/form-field-support.md)
-* [Using Global IDs vs Database IDs](docs/using-global-ids.md)
-* [Querying forms](docs/querying-forms.md)
-* [Querying entries & draft entries](docs/querying-entries.md)
-* [Querying `formFields` and their values](docs/querying-formfields.md)
-* [Submitting forms](docs/submitting-forms.md)
-* [Updating entries & draft entries](docs/updating-entries.md)
-* [Deleting entries & draft entries](docs/deleting-entries.md)
-* [Internationalization & Localization](docs/i18n.md)
-* [Actions & Filters](docs/actions-and-filters.md)
+- [Supported Gravity Forms form fields](docs/form-field-support.md)
+- [Using Global IDs vs Database IDs](docs/using-global-ids.md)
+- [Querying forms](docs/querying-forms.md)
+- [Querying entries & draft entries](docs/querying-entries.md)
+- [Querying `formFields` and their values](docs/querying-formfields.md)
+- [Submitting forms](docs/submitting-forms.md)
+- [Updating entries & draft entries](docs/updating-entries.md)
+- [Deleting entries & draft entries](docs/deleting-entries.md)
+- [Internationalization & Localization](docs/i18n.md)
+- [Actions & Filters](docs/actions-and-filters.md)
 
 ### Recipes
 
-* [Register a Gravity Forms Form to a custom GraphQL field](docs/recipes/register-form-to-custom-field.md)
-* [Register a custom GraphQL connection to Gravity Forms entries](docs/recipes/register-custom-entries-connection.md)
-* [Register a custom Gravity Forms field to the GraphQL schema](docs/recipes/register-custom-form-field.md)
-* [Add GraphQL mutation support for a custom Gravity Forms field](docs/recipes/register-custom-field-value-inputs.md)
+- [Register a Gravity Forms Form to a custom GraphQL field](docs/recipes/register-form-to-custom-field.md)
+- [Register a custom GraphQL connection to Gravity Forms entries](docs/recipes/register-custom-entries-connection.md)
+- [Register a custom Gravity Forms field to the GraphQL schema](docs/recipes/register-custom-form-field.md)
+- [Add GraphQL mutation support for a custom Gravity Forms field](docs/recipes/register-custom-field-value-inputs.md)
 
 ## Sponsors
+
 <div class="sponsor-grid">
   <a href="https://mysafetyhq.com/" target="_blank" rel="sponsored" title="SafetyHQ (previously Harness Software)"><img src="https://avatars.githubusercontent.com/u/50597878?s=150&v=4" alt="SafetyHQ (previously Harness Software)"></a>
 </div>
