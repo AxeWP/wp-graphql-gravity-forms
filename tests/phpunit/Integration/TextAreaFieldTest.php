@@ -103,7 +103,7 @@ class TextAreaFieldTest extends FormFieldTestCase implements FormFieldTestCaseIn
 	}
 
 	/**
-	 * Tests that `size` is only deprecated on the types that have `textareaHeight`.
+	 * Tests that `size` is only deprecated on the types that Gravity Forms 3.0+ stores a `textareaHeight` for.
 	 */
 	public function testSizeDeprecation(): void {
 		$query = '
@@ -125,6 +125,14 @@ class TextAreaFieldTest extends FormFieldTestCase implements FormFieldTestCaseIn
 			'TextField'        => false,
 		];
 
+		// Post Custom Fields only keep `size` for the input types that have the Field Size setting.
+		foreach ( [ 'Checkbox', 'Date', 'Fileupload', 'Hidden', 'List', 'Radio', 'TextArea', 'Time' ] as $input_type ) {
+			$expected[ "PostCustom{$input_type}Field" ] = true;
+		}
+		foreach ( [ 'Email', 'MultiSelect', 'Number', 'Phone', 'Select', 'Text', 'Website' ] as $input_type ) {
+			$expected[ "PostCustom{$input_type}Field" ] = false;
+		}
+
 		foreach ( $expected as $type => $is_deprecated ) {
 			$actual = $this->graphql(
 				[
@@ -140,6 +148,56 @@ class TextAreaFieldTest extends FormFieldTestCase implements FormFieldTestCaseIn
 			$this->assertArrayHasKey( 'size', $fields, $type );
 			$this->assertSame( $is_deprecated, $fields['size'], $type );
 		}
+	}
+
+	/**
+	 * Tests that `size` ignores `textareaHeight` on Post Custom Fields that aren't textareas.
+	 */
+	public function testPostCustomFieldSize(): void {
+		$form_id = $this->factory->form->create(
+			array_merge(
+				[
+					'fields' => [
+						$this->factory->field->create(
+							[
+								'type'           => 'post_custom_field',
+								'id'             => 1,
+								'inputType'      => 'email',
+								'size'           => 'small',
+								'textareaHeight' => 'large',
+							]
+						),
+					],
+				],
+				$this->tester->getFormDefaultArgs()
+			)
+		);
+
+		$query = '
+			query ( $id: ID! ) {
+				gfForm( id: $id, idType: DATABASE_ID ) {
+					formFields {
+						nodes {
+							... on PostCustomEmailField {
+								size
+							}
+						}
+					}
+				}
+			}
+		';
+
+		$actual = $this->graphql(
+			[
+				'query'     => $query,
+				'variables' => [ 'id' => $form_id ],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( 'SMALL', $actual['data']['gfForm']['formFields']['nodes'][0]['size'] );
+
+		$this->factory->form->delete( $form_id );
 	}
 
 	/**

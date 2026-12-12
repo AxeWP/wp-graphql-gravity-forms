@@ -79,6 +79,19 @@ class FieldWithPrepopulateField extends AbstractFieldSetting {
 			'description' => static fn () => __( 'Assigns a name to this field so that it can be populated dynamically via this input name. Only applicable when canPrepopulate is `true`.', 'wp-graphql-gravity-forms' ),
 		];
 
+		/**
+		 * Only Gravity Forms 2.9.18 - 2.10.2 had this setting on File Upload fields.
+		 *
+		 * @todo Remove when Gravity Forms < 3.0 is no longer supported.
+		 */
+		if ( 'fileupload' === $field->type ) {
+			$deprecation_reason = static fn () => __( 'Gravity Forms no longer supports prepopulating File Upload fields. This field will be removed in the next breaking release.', 'wp-graphql-gravity-forms' );
+
+			$fields['canPrepopulate'] = array_merge( self::get_fields()['canPrepopulate'], [ 'deprecationReason' => $deprecation_reason ] );
+
+			$fields['inputName']['deprecationReason'] = $deprecation_reason;
+		}
+
 		return $fields;
 	}
 }
