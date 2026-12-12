@@ -119,6 +119,7 @@ class PostContentFieldTest extends FormFieldTestCase implements FormFieldTestCas
 				}
 				placeholder
 				size
+				textareaHeight
 				value
 			}
 		';

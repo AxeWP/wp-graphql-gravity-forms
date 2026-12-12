@@ -739,6 +739,7 @@ class TestHelper {
 			'maxLength',
 			'placeholder',
 			'size',
+			'textareaHeight',
 			[ 'type' => 'post_content' ],
 		];
 	}
@@ -784,6 +785,7 @@ class TestHelper {
 			'maxLength',
 			'placeholder',
 			'size',
+			'textareaHeight',
 			[ 'type' => 'post_excerpt' ],
 		];
 	}
@@ -1153,6 +1155,7 @@ class TestHelper {
 			'noDuplicates',
 			'placeholder',
 			'size',
+			'textareaHeight',
 			[ 'type' => 'textarea' ],
 			'useRichTextEditor',
 		];

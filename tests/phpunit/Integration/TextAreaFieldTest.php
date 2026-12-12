@@ -22,24 +22,39 @@ class TextAreaFieldTest extends FormFieldTestCase implements FormFieldTestCaseIn
 	}
 
 	/**
-	 * Tests that `size` resolves from `textareaHeight`, which Gravity Forms 3.0+ uses for textarea fields.
+	 * Tests that `size` and `textareaHeight`, which Gravity Forms 3.0+ uses for textarea fields.
 	 *
 	 * @see https://github.com/AxeWP/wp-graphql-gravity-forms/issues/574
+	 *
+	 * @dataProvider textarea_height_provider
+	 *
+	 * @param array<string,string> $stored   The properties stored on the field.
+	 * @param ?string              $expected The expected enum value.
 	 */
-	public function testSizeFromTextareaHeight(): void {
-		$field = $this->factory->field->create(
-			[
-				'type'           => 'textarea',
-				'id'             => 1,
-				'label'          => 'Textarea',
-				'textareaHeight' => 'large',
-			]
-		);
-		unset( $field->size );
+	public function testTextareaHeight( array $stored, ?string $expected ): void {
+		$types  = [ 'textarea', 'post_content', 'post_excerpt' ];
+		$fields = [];
+
+		foreach ( $types as $index => $type ) {
+			$field = $this->factory->field->create(
+				[
+					'type'  => $type,
+					'id'    => $index + 1,
+					'label' => $type,
+				]
+			);
+			unset( $field->size, $field->textareaHeight );
+
+			foreach ( $stored as $key => $value ) {
+				$field->$key = $value;
+			}
+
+			$fields[] = $field;
+		}
 
 		$form_id = $this->factory->form->create(
 			array_merge(
-				[ 'fields' => [ $field ] ],
+				[ 'fields' => $fields ],
 				$this->tester->getFormDefaultArgs()
 			)
 		);
@@ -49,8 +64,11 @@ class TextAreaFieldTest extends FormFieldTestCase implements FormFieldTestCaseIn
 				gfForm( id: $id, idType: DATABASE_ID ) {
 					formFields {
 						nodes {
-							... on TextAreaField {
+							... on GfFieldWithSizeSetting {
 								size
+							}
+							... on GfFieldWithTextareaHeightSetting {
+								textareaHeight
 							}
 						}
 					}
@@ -66,9 +84,82 @@ class TextAreaFieldTest extends FormFieldTestCase implements FormFieldTestCaseIn
 		);
 
 		$this->assertArrayNotHasKey( 'errors', $actual );
-		$this->assertSame( 'LARGE', $actual['data']['gfForm']['formFields']['nodes'][0]['size'] );
+
+		$nodes = $actual['data']['gfForm']['formFields']['nodes'];
+		$this->assertCount( count( $types ), $nodes );
+
+		foreach ( $types as $index => $type ) {
+			$this->assertSame(
+				[
+					'size'           => $expected,
+					'textareaHeight' => $expected,
+				],
+				$nodes[ $index ],
+				$type
+			);
+		}
 
 		$this->factory->form->delete( $form_id );
+	}
+
+	/**
+	 * Tests that `size` is only deprecated on the types that have `textareaHeight`.
+	 */
+	public function testSizeDeprecation(): void {
+		$query = '
+			query ( $name: String! ) {
+				__type( name: $name ) {
+					fields( includeDeprecated: true ) {
+						name
+						isDeprecated
+					}
+				}
+			}
+		';
+
+		$expected = [
+			'TextAreaField'    => true,
+			'PostContentField' => true,
+			'PostExcerptField' => true,
+			'PostCustomField'  => true,
+			'TextField'        => false,
+		];
+
+		foreach ( $expected as $type => $is_deprecated ) {
+			$actual = $this->graphql(
+				[
+					'query'     => $query,
+					'variables' => [ 'name' => $type ],
+				]
+			);
+
+			$this->assertArrayNotHasKey( 'errors', $actual );
+
+			$fields = array_column( $actual['data']['__type']['fields'], 'isDeprecated', 'name' );
+
+			$this->assertArrayHasKey( 'size', $fields, $type );
+			$this->assertSame( $is_deprecated, $fields['size'], $type );
+		}
+	}
+
+	/**
+	 * Data provider for testTextareaHeight().
+	 *
+	 * @return array<string,array{0:array<string,string>,1:?string}>
+	 */
+	public static function textarea_height_provider(): array {
+		return [
+			'height only' => [ [ 'textareaHeight' => 'large' ], 'LARGE' ],
+			'size only'   => [ [ 'size' => 'small' ], 'SMALL' ],
+			'both'        => [
+				[
+					'textareaHeight' => 'large',
+					'size'           => 'small',
+				],
+				'LARGE',
+			],
+			'neither'     => [ [], null ],
+		];
 	}
 
 	/**
@@ -170,6 +261,7 @@ class TextAreaFieldTest extends FormFieldTestCase implements FormFieldTestCaseIn
 				}
 				shouldAllowDuplicates
 				size
+				textareaHeight
 				value
 			}
 		';

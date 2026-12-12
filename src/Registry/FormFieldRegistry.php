@@ -248,7 +248,7 @@ class FormFieldRegistry {
 	}
 
 	/**
-	 * Gets the field settings that Gravity Forms 3.0 removed from a field type.
+	 * Gets the field settings that Gravity Forms 3.0 added to or removed from a field type.
 	 *
 	 * These are still registered so the GraphQL schema stays the same regardless of the Gravity Forms version.
 	 *
@@ -261,11 +261,11 @@ class FormFieldRegistry {
 	private static function get_legacy_field_settings( string $field_type ): array {
 		$legacy_settings = [
 			'fileupload'        => [ 'prepopulate_field_setting' ],
-			// Replaced by `textarea_height_setting`.
-			'post_content'      => [ 'size_setting' ],
-			'post_custom_field' => [ 'size_setting' ],
-			'post_excerpt'      => [ 'size_setting' ],
-			'textarea'          => [ 'size_setting' ],
+			// Gravity Forms 3.0 replaced `size_setting` with `textarea_height_setting`.
+			'post_content'      => [ 'size_setting', 'textarea_height_setting' ],
+			'post_custom_field' => [ 'size_setting', 'textarea_height_setting' ],
+			'post_excerpt'      => [ 'size_setting', 'textarea_height_setting' ],
+			'textarea'          => [ 'size_setting', 'textarea_height_setting' ],
 		];
 
 		return $legacy_settings[ $field_type ] ?? [];
