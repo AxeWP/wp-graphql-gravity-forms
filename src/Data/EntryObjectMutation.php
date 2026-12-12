@@ -243,6 +243,17 @@ class EntryObjectMutation {
 				}
 
 				foreach ( $files_input as $file ) {
+					// The temporary file is missing when the upload failed, e.g. because it was too large.
+					if ( empty( $file['tmp_name'] ) || ! is_readable( $file['tmp_name'] ) ) {
+						throw new UserError(
+							sprintf(
+								// translators: %s: The name of the uploaded file.
+								esc_html__( 'The file could not be uploaded: %s', 'wp-graphql-gravity-forms' ),
+								esc_html( $file['name'] )
+							)
+						);
+					}
+
 					$file_payload = self::get_tmp_file_payload( $field, $file['name'] );
 
 					// Uploads the files to the GF temp directory.
@@ -281,6 +292,9 @@ class EntryObjectMutation {
 		 * @todo Remove when Gravity Forms < 2.9.18 is no longer supported.
 		 */
 		if ( ! method_exists( $field, 'get_tmp_file_details' ) ) {
+			// Sanitize the file name before use.
+			$file_name = sanitize_file_name( $file_name );
+
 			return [
 				'temp_filename'     => 'input_' . $field->id . '_' . \GFCommon::random_str( 16 ) . '_' . $file_name,
 				'uploaded_filename' => $file_name,
