@@ -178,11 +178,10 @@ class SubmitFormMutationTest extends GFGraphQLTestCase {
 			$this->factory->field->create( $this->tester->getPropertyHelper( 'TextField', [ 'id' => 1 ] )->values ),
 			\GF_Fields::create(
 				[
-					'id'         => 2,
-					'type'       => 'repeater',
-					'label'      => 'Attendees',
-					'isRequired' => true,
-					'fields'     => [
+					'id'     => 2,
+					'type'   => 'repeater',
+					'label'  => 'Attendees',
+					'fields' => [
 						[
 							'id'    => 3,
 							'type'  => 'text',
@@ -219,7 +218,16 @@ class SubmitFormMutationTest extends GFGraphQLTestCase {
 			],
 		];
 
+		// Gravity Forms < 3.2 doesn't validate an empty required Repeater field, so fail it with the filter instead.
+		$hook   = 'gform_field_validation_' . $form_id . '_2';
+		$filter = static fn (): array => [
+			'is_valid' => false,
+			'message'  => 'Invalid attendees.',
+		];
+
+		add_filter( $hook, $filter );
 		$actual = $this->graphql( compact( 'query', 'variables' ) );
+		remove_filter( $hook, $filter );
 
 		$this->factory->form->delete( $form_id );
 

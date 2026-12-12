@@ -15,6 +15,7 @@
 - fix: support the Address country codes stored by Gravity Forms 3.0.3+ when reading and submitting `addressValues`.
 - fix: allow submitting US and Canadian Address fields without a `country` on Gravity Forms 3.x.
 - fix: allow `updateGfEntry` to update only the entry meta.
+- fix: add `hasAutocomplete` and `autocompleteAttribute` to `WebsiteField` on Gravity Forms < 2.9.7.
 - fix: allow `multipart/form-data` requests on WPGraphQL 2.5.4+ when WPGraphQL Upload is active.
 - fix: respect `gform_disable_css` in `hasDefaultCss`.
 - fix: ensure draft currency is a string.

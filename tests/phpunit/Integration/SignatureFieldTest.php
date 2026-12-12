@@ -18,6 +18,15 @@ use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
 #[\PHPUnit\Framework\Attributes\RequiresMethod( 'GFSignature', 'get_instance' )]
 class SignatureFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	/**
+	 * {@inheritDoc}
+	 */
+	public function setUp(): void {
+		parent::setUp();
+
+		$this->skip_if_addon_unsupported( \GFSignature::get_instance() );
+	}
+
+	/**
 	 * Tests the field properties and values.
 	 */
 	public function testField(): void {

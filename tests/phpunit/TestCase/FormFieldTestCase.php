@@ -437,6 +437,19 @@ class FormFieldTestCase extends GFGraphQLTestCase {
 		$this->factory->draft_entry->delete( $resume_token );
 	}
 
+	/**
+	 * Skips the test if the add-on doesn't support the installed Gravity Forms version, since it won't register its field.
+	 *
+	 * @param \GFAddOn $addon The add-on instance.
+	 */
+	protected function skip_if_addon_unsupported( \GFAddOn $addon ): void {
+		$requirements = $addon->meets_minimum_requirements();
+
+		if ( ! $requirements['meets_requirements'] ) {
+			$this->markTestSkipped( implode( ' ', $requirements['errors'] ) );
+		}
+	}
+
 	protected function getExpectedFormFieldValues( GF_Field $field ) {
 		$expected = [];
 
