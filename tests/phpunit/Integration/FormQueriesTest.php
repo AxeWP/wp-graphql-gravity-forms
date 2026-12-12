@@ -105,6 +105,418 @@ class FormQueriesTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests the pagination settings of a multi-page form.
+	 *
+	 * @param array<string,mixed> $pagination The pagination settings, as saved by the form editor.
+	 * @param array<string,mixed> $expected   The expected GraphQL response.
+	 *
+	 * @dataProvider paginationProvider
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'paginationProvider' )]
+	public function testFormPagination( array $pagination, array $expected ): void {
+		$page_field = $this->factory->field->create( $this->tester->getPropertyHelper( 'PageField', [ 'id' => 3 ] )->values );
+
+		$this->update_form(
+			[
+				'fields'     => [ $this->fields[0], $page_field, $this->fields[1] ],
+				'pagination' => $pagination,
+			]
+		);
+
+		$query = '
+			query ( $id: ID! ) {
+				gfForm( id: $id, idType: DATABASE_ID ) {
+					pagination {
+						type
+						style
+						backgroundColor
+						color
+						hasProgressbarOnConfirmation
+						progressbarCompletionText
+						pageNames
+					}
+				}
+			}
+		';
+
+		$variables = [ 'id' => $this->form_id ];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( $expected, $actual['data']['gfForm']['pagination'] );
+	}
+
+	/**
+	 * Data provider for testFormPagination().
+	 *
+	 * @return array<string,array{array<string,mixed>,array<string,mixed>}>
+	 */
+	public static function paginationProvider(): array {
+		$pages = [ 'Contact', 'Details' ];
+
+		// The editor only saves the style and progress bar settings for the percentage type.
+		$without_progress_bar = [
+			'backgroundColor'                     => null,
+			'color'                               => null,
+			'display_progressbar_on_confirmation' => null,
+			'progressbar_completion_text'         => null,
+			'pages'                               => $pages,
+		];
+
+		$expected_without_progress_bar = [
+			'style'                        => null,
+			'backgroundColor'              => null,
+			'color'                        => null,
+			'hasProgressbarOnConfirmation' => false,
+			'progressbarCompletionText'    => null,
+			'pageNames'                    => $pages,
+		];
+
+		$cases = [
+			'no progress indicator' => [
+				[ 'type' => 'none' ] + $without_progress_bar,
+				[ 'type' => 'NONE' ] + $expected_without_progress_bar,
+			],
+			'steps'                 => [
+				[ 'type' => 'steps' ] + $without_progress_bar,
+				[ 'type' => 'STEPS' ] + $expected_without_progress_bar,
+			],
+		];
+
+		$styles = [
+			'blue'    => 'BLUE',
+			'gray'    => 'GRAY',
+			'grey'    => 'GREY',
+			'green'   => 'GREEN',
+			'orange'  => 'ORANGE',
+			'red'     => 'RED',
+			'spring'  => 'SPRING',
+			'blues'   => 'BLUES',
+			'rainbow' => 'RAINBOW',
+			'custom'  => 'CUSTOM',
+		];
+
+		foreach ( $styles as $style => $expected_style ) {
+			// Colors are only saved for the custom style.
+			$background_color = 'custom' === $style ? '#c6df9c' : null;
+			$color            = 'custom' === $style ? '#197b30' : null;
+
+			$cases[ "{$style} progress bar" ] = [
+				[
+					'type'                                => 'percentage',
+					'style'                               => $style,
+					'backgroundColor'                     => $background_color,
+					'color'                               => $color,
+					'display_progressbar_on_confirmation' => true,
+					'progressbar_completion_text'         => 'Completed!',
+					'pages'                               => $pages,
+				],
+				[
+					'type'                         => 'PERCENTAGE',
+					'style'                        => $expected_style,
+					'backgroundColor'              => $background_color,
+					'color'                        => $color,
+					'hasProgressbarOnConfirmation' => true,
+					'progressbarCompletionText'    => 'Completed!',
+					'pageNames'                    => $pages,
+				],
+			];
+		}
+
+		return $cases;
+	}
+
+	/**
+	 * Tests that a rule resolves the same everywhere a form uses conditional logic.
+	 *
+	 * @param string  $action_type       The stored action type.
+	 * @param string  $logic_type        The stored logic type.
+	 * @param string  $operator          The stored operator.
+	 * @param ?string $expected_operator The expected GraphQL operator, or null when the enum doesn't support it.
+	 *
+	 * @dataProvider conditionalLogicProvider
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'conditionalLogicProvider' )]
+	public function testFormConditionalLogic( string $action_type, string $logic_type, string $operator, ?string $expected_operator ): void {
+		$rule  = [
+			'fieldId'  => 1,
+			'operator' => $operator,
+			'value'    => '5',
+		];
+		$logic = [
+			'actionType' => $action_type,
+			'logicType'  => $logic_type,
+			'rules'      => [ $rule ],
+		];
+
+		$form = \GFAPI::get_form( $this->form_id );
+
+		$form['fields'][1]->conditionalLogic                        = $logic;
+		$form['button']['conditionalLogic']                         = $logic;
+		$form['confirmations']['5cfec9464e7d7']['conditionalLogic'] = $logic;
+		$form['notifications']['5cfec9464e529']['conditionalLogic'] = $logic;
+		$form['notifications']['5cfec9464e529']['toType']           = 'routing';
+		$form['notifications']['5cfec9464e529']['routing']          = [ $rule + [ 'email' => 'sales@example.com' ] ];
+
+		$this->update_form( $form );
+
+		$query = '
+			query ( $id: ID! ) {
+				gfForm( id: $id, idType: DATABASE_ID ) {
+					confirmations {
+						conditionalLogic { ...Logic }
+					}
+					formFields {
+						nodes {
+							... on GfFieldWithConditionalLogicSetting {
+								conditionalLogic { ...Logic }
+							}
+						}
+					}
+					notifications {
+						conditionalLogic { ...Logic }
+						routing {
+							fieldId
+							operator
+							value
+							email
+						}
+						toType
+					}
+					submitButton {
+						conditionalLogic { ...Logic }
+					}
+				}
+			}
+
+			fragment Logic on ConditionalLogic {
+				actionType
+				logicType
+				rules {
+					fieldId
+					operator
+					value
+				}
+			}
+		';
+
+		$variables = [ 'id' => $this->form_id ];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+
+		$expected = [
+			'actionType' => strtoupper( $action_type ),
+			'logicType'  => strtoupper( $logic_type ),
+			'rules'      => [
+				[
+					'fieldId'  => 1.0,
+					'operator' => $expected_operator,
+					'value'    => '5',
+				],
+			],
+		];
+
+		$actual_form = $actual['data']['gfForm'];
+
+		$this->assertNull( $actual_form['formFields']['nodes'][0]['conditionalLogic'] );
+		$this->assertSame( $expected, $actual_form['formFields']['nodes'][1]['conditionalLogic'] );
+		$this->assertSame( $expected, $actual_form['submitButton']['conditionalLogic'] );
+		$this->assertSame( $expected, $actual_form['confirmations'][0]['conditionalLogic'] );
+		$this->assertSame( $expected, $actual_form['notifications'][0]['conditionalLogic'] );
+		$this->assertSame( 'ROUTING', $actual_form['notifications'][0]['toType'] );
+		$this->assertSame(
+			[
+				[
+					'fieldId'  => 1,
+					'operator' => $expected_operator,
+					'value'    => '5',
+					'email'    => 'sales@example.com',
+				],
+			],
+			$actual_form['notifications'][0]['routing']
+		);
+
+		// Unsupported operators should explain how to add them.
+		$debug_messages = wp_json_encode( array_column( $actual['extensions']['debug'] ?? [], 'message' ) );
+
+		if ( null === $expected_operator ) {
+			$this->assertStringContainsString( 'graphql_FormRuleOperatorEnum_values', $debug_messages );
+		} else {
+			$this->assertStringNotContainsString( 'graphql_FormRuleOperatorEnum_values', $debug_messages );
+		}
+	}
+
+	/**
+	 * Data provider for testFormConditionalLogic().
+	 *
+	 * @return array<string,array{string,string,string,?string}>
+	 */
+	public static function conditionalLogicProvider(): array {
+		return [
+			'show if all: is'                 => [ 'show', 'all', 'is', 'IS' ],
+			'show if any: is not'             => [ 'show', 'any', 'isnot', 'IS_NOT' ],
+			'hide if all: contains'           => [ 'hide', 'all', 'contains', 'CONTAINS' ],
+			'hide if any: starts with'        => [ 'hide', 'any', 'starts_with', 'STARTS_WITH' ],
+			'show if all: ends with'          => [ 'show', 'all', 'ends_with', 'ENDS_WITH' ],
+			'show if any: greater than'       => [ 'show', 'any', '>', 'GREATER_THAN' ],
+			'hide if all: less than'          => [ 'hide', 'all', '<', 'LESS_THAN' ],
+			'hide if any: greater than alias' => [ 'hide', 'any', 'greater_than', 'GREATER_THAN' ],
+			'show if all: less than alias'    => [ 'show', 'all', 'less_than', 'LESS_THAN' ],
+			'show if any: unsupported'        => [ 'show', 'any', '>=', null ],
+		];
+	}
+
+	/**
+	 * Tests a confirmation whose conditional logic checks both entry meta and a field input.
+	 */
+	public function testConfirmationConditionalLogicWithEntryMeta(): void {
+		$form = \GFAPI::get_form( $this->form_id );
+
+		$form['fields'] = [ $this->factory->field->create( $this->tester->getPropertyHelper( 'NameField', [ 'id' => 1 ] )->values ) ];
+
+		$form['confirmations']['5cfec9464e7d7']['conditionalLogic'] = [
+			'actionType' => 'show',
+			'logicType'  => 'all',
+			'rules'      => [
+				[
+					'fieldId'  => 'gquiz_score',
+					'operator' => '>',
+					'value'    => '5',
+				],
+				[
+					'fieldId'  => '1.3',
+					'operator' => 'is',
+					'value'    => 'Jane',
+				],
+			],
+		];
+
+		$this->update_form( $form );
+
+		$query = '
+			query ( $id: ID! ) {
+				gfForm( id: $id, idType: DATABASE_ID ) {
+					confirmations {
+						conditionalLogic {
+							rules {
+								fieldId
+								entryMetaKey
+								operator
+								value
+							}
+						}
+					}
+				}
+			}
+		';
+
+		$variables = [ 'id' => $this->form_id ];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame(
+			[
+				[
+					'fieldId'      => null,
+					'entryMetaKey' => 'gquiz_score',
+					'operator'     => 'GREATER_THAN',
+					'value'        => '5',
+				],
+				[
+					'fieldId'      => 1.3,
+					'entryMetaKey' => null,
+					'operator'     => 'IS',
+					'value'        => 'Jane',
+				],
+			],
+			$actual['data']['gfForm']['confirmations'][0]['conditionalLogic']['rules']
+		);
+	}
+
+	/**
+	 * Tests the form's sub-label placement alongside fields that inherit or override it.
+	 *
+	 * @param string $form_placement The stored form placement.
+	 * @param string $expected       The expected GraphQL form placement.
+	 *
+	 * @dataProvider subLabelPlacementProvider
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'subLabelPlacementProvider' )]
+	public function testFormSubLabelPlacement( string $form_placement, string $expected ): void {
+		// The editor saves an empty string when a field uses the form's setting.
+		$placements = [
+			1 => [ 'NameField', '', 'INHERIT' ],
+			2 => [ 'NameField', 'above', 'ABOVE' ],
+			3 => [ 'AddressField', 'below', 'BELOW' ],
+			4 => [ 'AddressField', 'hidden_label', 'HIDDEN' ],
+		];
+
+		$fields = [];
+		foreach ( $placements as $id => [ $type, $placement ] ) {
+			$field                    = $this->factory->field->create( $this->tester->getPropertyHelper( $type, [ 'id' => $id ] )->values );
+			$field->subLabelPlacement = $placement;
+			$fields[]                 = $field;
+		}
+
+		$this->update_form(
+			[
+				'fields'            => $fields,
+				'subLabelPlacement' => $form_placement,
+			]
+		);
+
+		$query = '
+			query ( $id: ID! ) {
+				gfForm( id: $id, idType: DATABASE_ID ) {
+					subLabelPlacement
+					formFields {
+						nodes {
+							databaseId
+							... on GfFieldWithSubLabelPlacementSetting {
+								subLabelPlacement
+							}
+						}
+					}
+				}
+			}
+		';
+
+		$variables = [ 'id' => $this->form_id ];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( $expected, $actual['data']['gfForm']['subLabelPlacement'] );
+		$this->assertSame(
+			array_map( static fn ( array $placement ): string => $placement[2], $placements ),
+			array_column( $actual['data']['gfForm']['formFields']['nodes'], 'subLabelPlacement', 'databaseId' )
+		);
+	}
+
+	/**
+	 * Data provider for testFormSubLabelPlacement().
+	 *
+	 * @return array<string,array{string,string}>
+	 */
+	public static function subLabelPlacementProvider(): array {
+		return [
+			'above inputs' => [ 'above', 'ABOVE' ],
+			'below inputs' => [ 'below', 'BELOW' ],
+		];
+	}
+
+	/**
+	 * Updates the test form with the given settings.
+	 *
+	 * @param array<string,mixed> $settings The form settings to replace.
+	 */
+	private function update_form( array $settings ): void {
+		$updated = \GFAPI::update_form( array_merge( \GFAPI::get_form( $this->form_id ), $settings ) );
+
+		$this->assertTrue( $updated );
+	}
+
+	/**
 	 * Returns the full form query for reuse.
 	 */
 	private function get_form_query(): string {

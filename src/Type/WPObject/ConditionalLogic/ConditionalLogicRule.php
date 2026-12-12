@@ -38,17 +38,24 @@ class ConditionalLogicRule extends AbstractObject {
 	 */
 	public static function get_fields(): array {
 		return [
-			'fieldId'  => [
+			'fieldId'      => [
 				'type'        => 'Float',
-				'description' => static fn () => __( 'Target field Id. Field that will have it’s value compared with the value property to determine if this rule is a match.', 'wp-graphql-gravity-forms' ),
+				'description' => static fn () => __( 'Target field Id. Field that will have it’s value compared with the value property to determine if this rule is a match. Null if the rule targets entry meta.', 'wp-graphql-gravity-forms' ),
+				'resolve'     => static fn ( $source ) => isset( $source['fieldId'] ) && is_numeric( $source['fieldId'] ) ? (float) $source['fieldId'] : null,
 			],
-			'operator' => [
+			'entryMetaKey' => [
+				'type'        => 'String',
+				'description' => static fn () => __( 'Target entry meta key. Entry meta that will have its value compared with the value property to determine if this rule is a match. Null if the rule targets a field.', 'wp-graphql-gravity-forms' ),
+				'resolve'     => static fn ( $source ) => ! empty( $source['fieldId'] ) && ! is_numeric( $source['fieldId'] ) ? (string) $source['fieldId'] : null,
+			],
+			'operator'     => [
 				'type'        => FormRuleOperatorEnum::$type,
 				'description' => static fn () => __( 'Operator to be used when evaluating this rule.', 'wp-graphql-gravity-forms' ),
+				'resolve'     => static fn ( $source ) => FormRuleOperatorEnum::normalize( $source['operator'] ?? null ),
 			],
-			'value'    => [
+			'value'        => [
 				'type'        => 'String',
-				'description' => static fn () => __( 'The value to compare with field specified by fieldId.', 'wp-graphql-gravity-forms' ),
+				'description' => static fn () => __( 'The value to compare with the field or entry meta specified by fieldId or entryMetaKey.', 'wp-graphql-gravity-forms' ),
 			],
 		];
 	}

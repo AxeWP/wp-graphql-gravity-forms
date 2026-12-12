@@ -10,6 +10,8 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Utils\Utils;
+
 /**
  * Class - FormRuleOperatorEnum
  */
@@ -71,5 +73,23 @@ class FormRuleOperatorEnum extends AbstractEnum {
 				'value'       => self::ENDS_WITH,
 			],
 		];
+	}
+
+	/**
+	 * Normalizes the operator aliases Gravity Forms accepts (e.g. `greater_than`) to the enum values.
+	 *
+	 * @param mixed $operator The stored operator.
+	 */
+	public static function normalize( $operator ): ?string {
+		$aliases = [
+			'greater_than' => self::GREATER_THAN,
+			'less_than'    => self::LESS_THAN,
+		];
+
+		if ( is_string( $operator ) ) {
+			$operator = $aliases[ $operator ] ?? $operator;
+		}
+
+		return Utils::get_supported_enum_value( self::$type, $operator );
 	}
 }
