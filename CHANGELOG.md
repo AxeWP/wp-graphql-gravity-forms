@@ -7,6 +7,8 @@
 - tests: Migrate tests from Codeception to PHPUnit.
 - ci: adopt @axewp/plugin-infra GitHub workflow conventions.
 - fix: sanitize uploaded file names on Gravity Forms < 2.9.18.
+- fix: resolve `TextAreaField.size` from the Gravity Forms 3 `textareaHeight`. H/t @jmotes, @rickey29
+
 ## [v0.13.4]
 
 This _minor_ release adds support for filtering entries by `isRead` and `isStarred` statuses, improves handling of `AddressField` default values, and deprecates the `PhoneField.phoneFormat` field in favor of `PhoneField.phoneFormatType` (with a new `GfPhoneFormat` type incoming).
