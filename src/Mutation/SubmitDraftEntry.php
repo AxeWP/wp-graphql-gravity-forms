@@ -92,10 +92,12 @@ class SubmitDraftEntry extends AbstractMutation {
 
 			$submission['page_number'] = GFUtils::get_last_form_page( $form );
 
+			$field_values = EntryObjectMutation::add_missing_address_countries( $submission['field_values'], $form );
+
 			$result = GFUtils::submit_form(
 				$submission['partial_entry']['form_id'],
-				$submission['field_values'], // $input_values,
-				$submission['field_values'],
+				$field_values, // $input_values,
+				$field_values,
 			);
 
 			if ( ! empty( $result['entry_id'] ) ) {

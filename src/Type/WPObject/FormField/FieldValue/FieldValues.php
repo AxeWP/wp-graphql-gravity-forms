@@ -69,13 +69,19 @@ class FieldValues {
 						return null;
 					}
 
+					// Gravity Forms 3.0.3+ stores the country code instead of the country name.
+					$country   = (string) $gf_entry->entry[ $source->inputs[5]['id'] ];
+					$countries = $source->gfField instanceof \GF_Field_Address ? $source->gfField->get_default_countries() : [];
+					$country   = $countries[ $country ] ?? $country;
+
 					return [
 						'street'  => $gf_entry->entry[ $source->inputs[0]['id'] ] ?: null,
 						'lineTwo' => $gf_entry->entry[ $source->inputs[1]['id'] ] ?: null,
 						'city'    => $gf_entry->entry[ $source->inputs[2]['id'] ] ?: null,
 						'state'   => $gf_entry->entry[ $source->inputs[3]['id'] ] ?: null,
 						'zip'     => $gf_entry->entry[ $source->inputs[4]['id'] ] ?: null,
-						'country' => $gf_entry->entry[ $source->inputs[5]['id'] ] ?: null,
+						// Countries that aren't in the enum (e.g. added with the `gform_countries` filter) can't be serialized.
+						'country' => in_array( $country, $countries, true ) ? $country : null,
 					];
 				},
 			],

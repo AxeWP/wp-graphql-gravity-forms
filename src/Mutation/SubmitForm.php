@@ -250,6 +250,10 @@ class SubmitForm extends AbstractMutation {
 
 		$formatted_values = EntryObjectMutation::rename_field_names_for_submission( $formatted_values );
 
+		if ( ! $save_as_draft ) {
+			$formatted_values = EntryObjectMutation::add_missing_address_countries( $formatted_values, $form );
+		}
+
 		if ( null !== $honeypot_handler && null !== $honeypot_value ) {
 			// GF 2.9.16+ lets the input name be filtered.
 			$input_name = method_exists( $honeypot_handler, 'get_input_name' ) // @phpstan-ignore function.alreadyNarrowedType (Missing before GF 2.9.16.)
