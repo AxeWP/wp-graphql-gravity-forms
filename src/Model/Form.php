@@ -18,6 +18,7 @@ use WPGraphQL\Model\Model;
  * Class - Form
  *
  * @property array<string,mixed>  $confirmations                The confirmations for the form.
+ * @property string               $columnLayout                 How fields fill empty space in a row.
  * @property ?string              $cssClass                     The CSS class for the form.
  * @property ?string              $customRequiredIndicator      The custom required indicator for the form.
  * @property int                  $databaseId                   The database ID of the form.
@@ -49,6 +50,7 @@ use WPGraphQL\Model\Model;
  * @property ?array<string,mixed> $submitButton                 The submit button settings for the form.
  * @property ?string              $title                        The title for the form.
  * @property bool                 $hasValidationSummary         Whether the form has a validation summary.
+ * @property string               $validationPlacement          Where field validation messages are displayed in relation to the field input.
  * @property ?string              $version                      The version for the form.
  *
  * @extends \WPGraphQL\Model\Model<array<string,mixed>>
@@ -103,6 +105,7 @@ class Form extends Model {
 						$this->data['confirmations']
 					);
 				},
+				'columnLayout'                 => fn (): string => ! empty( $this->data['columnLayout'] ) ? $this->data['columnLayout'] : 'fill',
 				'cssClass'                     => fn (): ?string => ! empty( $this->data['cssClass'] ) ? $this->data['cssClass'] : null,
 				'customRequiredIndicator'      => fn (): ?string => ! empty( $this->data['customRequiredIndicator'] ) ? $this->data['customRequiredIndicator'] : null,
 				'databaseId'                   => fn (): int => (int) $this->data['id'],
@@ -248,6 +251,7 @@ class Form extends Model {
 				},
 				'title'                        => fn (): ?string => ! empty( $this->data['title'] ) ? $this->data['title'] : null,
 				'hasValidationSummary'         => fn (): bool => ! empty( $this->data['validationSummary'] ),
+				'validationPlacement'          => fn (): string => ! empty( $this->data['validationPlacement'] ) ? $this->data['validationPlacement'] : 'below',
 				'version'                      => fn (): ?string => ! empty( $this->data['version'] ) ? $this->data['version'] : null,
 			];
 		}

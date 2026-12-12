@@ -90,6 +90,11 @@ class FormField extends AbstractInterface implements TypeWithInterfaces {
 				'type'        => 'Int',
 				'description' => static fn () => __( 'The number of CSS grid columns the field should span.', 'wp-graphql-gravity-forms' ),
 			],
+			'layoutGroupId'              => [
+				'type'        => 'String',
+				'description' => static fn () => __( 'The ID of the layout row the field is in. Fields with the same ID are displayed in the same row.', 'wp-graphql-gravity-forms' ),
+				'resolve'     => static fn ( $source ) => ! empty( $source->layoutGroupId ) ? (string) $source->layoutGroupId : null,
+			],
 			'layoutSpacerGridColumnSpan' => [
 				'type'        => 'Int',
 				'description' => static fn () => __( 'The number of CSS grid columns the spacer field following this one should span.', 'wp-graphql-gravity-forms' ),
