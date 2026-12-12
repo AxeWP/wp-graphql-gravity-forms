@@ -16,7 +16,9 @@ use WPGraphQL\AppContext;
 use WPGraphQL\GF\Data\Factory;
 use WPGraphQL\GF\Interfaces\Field;
 use WPGraphQL\GF\Interfaces\TypeWithInterfaces;
+use WPGraphQL\GF\Type\Enum\CurrencyEnum;
 use WPGraphQL\GF\Type\Enum\EntryStatusEnum;
+use WPGraphQL\GF\Type\Enum\EntryTransactionTypeEnum;
 use WPGraphQL\GF\Type\Enum\SubmittedEntryIdTypeEnum;
 use WPGraphQL\GF\Type\WPInterface\Entry;
 use WPGraphQL\GF\Type\WPObject\AbstractObject;
@@ -73,26 +75,59 @@ class SubmittedEntry extends AbstractObject implements TypeWithInterfaces, Field
 	 */
 	public static function get_fields(): array {
 		return [
-			'isStarred'      => [
+			'currency'        => [
+				'type'        => CurrencyEnum::$type,
+				'description' => static fn () => __( 'The currency of the entry.', 'wp-graphql-gravity-forms' ),
+				'resolve'     => static fn ( $source ) => Utils::get_supported_enum_value( CurrencyEnum::$type, $source->currency ),
+			],
+			'isStarred'       => [
 				'type'        => 'Boolean',
 				'description' => static fn () => __( 'Indicates if the entry has been starred (i.e marked with a star).', 'wp-graphql-gravity-forms' ),
 			],
-			'isRead'         => [
+			'isRead'          => [
 				'type'        => 'Boolean',
 				'description' => static fn () => __( 'Whether the entry has been read.', 'wp-graphql-gravity-forms' ),
 			],
-			'post'           => [
+			'paymentAmount'   => [
+				'type'        => 'Float',
+				'description' => static fn () => __( 'The amount of the payment, set by payment add-ons. Requires the `gravityforms_view_entries` or `gform_full_access` capability.', 'wp-graphql-gravity-forms' ),
+			],
+			'paymentDate'     => [
+				'type'        => 'String',
+				'description' => static fn () => __( 'The date of the payment, in the site timezone. Requires the `gravityforms_view_entries` or `gform_full_access` capability.', 'wp-graphql-gravity-forms' ),
+			],
+			'paymentDateGmt'  => [
+				'type'        => 'String',
+				'description' => static fn () => __( 'The date of the payment, in GMT. Requires the `gravityforms_view_entries` or `gform_full_access` capability.', 'wp-graphql-gravity-forms' ),
+			],
+			'paymentMethod'   => [
+				'type'        => 'String',
+				'description' => static fn () => __( 'The payment method (e.g. the card type), set by payment add-ons. Requires the `gravityforms_view_entries` or `gform_full_access` capability.', 'wp-graphql-gravity-forms' ),
+			],
+			'paymentStatus'   => [
+				'type'        => 'String',
+				'description' => static fn () => __( 'The payment status (e.g. `Paid`, `Authorized`, `Refunded`), set by payment add-ons. The list of statuses can be changed with the `gform_payment_statuses` filter. Requires the `gravityforms_view_entries` or `gform_full_access` capability.', 'wp-graphql-gravity-forms' ),
+			],
+			'post'            => [
 				'type'        => 'Post',
 				'description' => static fn () => __( 'For forms with Post fields, this is the post object that was created.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn ( $source, array $args, AppContext $context ) => ! empty( $source->postDatabaseId ) ? $context->get_loader( 'post' )->load_deferred( $source->postDatabaseId ) : null,
 			],
-			'postDatabaseId' => [
+			'postDatabaseId'  => [
 				'type'        => 'Int',
 				'description' => static fn () => __( 'For forms with Post fields, this property contains the Id of the Post that was created.', 'wp-graphql-gravity-forms' ),
 			],
-			'status'         => [
+			'status'          => [
 				'type'        => EntryStatusEnum::$type,
 				'description' => static fn () => __( 'The current status of the entry.', 'wp-graphql-gravity-forms' ),
+			],
+			'transactionId'   => [
+				'type'        => 'String',
+				'description' => static fn () => __( 'The transaction ID from the payment gateway, set by payment add-ons. Requires the `gravityforms_view_entries` or `gform_full_access` capability.', 'wp-graphql-gravity-forms' ),
+			],
+			'transactionType' => [
+				'type'        => EntryTransactionTypeEnum::$type,
+				'description' => static fn () => __( 'The type of payment transaction, set by payment add-ons. Requires the `gravityforms_view_entries` or `gform_full_access` capability.', 'wp-graphql-gravity-forms' ),
 			],
 		];
 	}

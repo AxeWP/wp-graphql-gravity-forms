@@ -163,6 +163,180 @@ class EntryQueriesTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests the payment properties of an entry.
+	 */
+	public function testEntryPaymentProperties(): void {
+		// Use a timezone with an offset, so the local and GMT dates differ.
+		update_option( 'timezone_string', 'America/New_York' );
+
+		$entry_id = (int) \GFAPI::add_entry(
+			[
+				'form_id'          => $this->form_id,
+				'currency'         => 'EUR',
+				'payment_status'   => 'Paid',
+				'payment_date'     => '2026-01-02 03:04:05',
+				'payment_amount'   => '12.50',
+				'payment_method'   => 'Visa',
+				'transaction_id'   => 'txn_123',
+				'transaction_type' => 2,
+			]
+		);
+
+		$query = '
+			query( $id: ID! ) {
+				gfEntry( id: $id, idType: DATABASE_ID ) {
+					... on GfSubmittedEntry {
+						currency
+						paymentAmount
+						paymentDate
+						paymentDateGmt
+						paymentMethod
+						paymentStatus
+						transactionId
+						transactionType
+					}
+				}
+			}
+		';
+
+		$actual = $this->graphql(
+			[
+				'query'     => $query,
+				'variables' => [ 'id' => $entry_id ],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame(
+			[
+				'currency'        => 'EUR',
+				'paymentAmount'   => 12.5,
+				'paymentDate'     => '2026-01-01 22:04:05',
+				'paymentDateGmt'  => '2026-01-02 03:04:05',
+				'paymentMethod'   => 'Visa',
+				'paymentStatus'   => 'Paid',
+				'transactionId'   => 'txn_123',
+				'transactionType' => 'SUBSCRIPTION',
+			],
+			$actual['data']['gfEntry']
+		);
+
+		\GFAPI::delete_entry( $entry_id );
+	}
+
+	/**
+	 * Tests that payment properties need a Gravity Forms capability, even on entries anyone can view.
+	 */
+	public function testEntryPaymentPropertiesAccess(): void {
+		$entry_id = (int) \GFAPI::add_entry(
+			[
+				'form_id'          => $this->form_id,
+				'currency'         => 'EUR',
+				'payment_status'   => 'Paid',
+				'payment_date'     => '2026-01-02 03:04:05',
+				'payment_amount'   => '12.50',
+				'payment_method'   => 'Visa',
+				'transaction_id'   => 'txn_123',
+				'transaction_type' => 1,
+			]
+		);
+
+		$query     = '
+			query( $id: ID! ) {
+				gfSubmittedEntry( id: $id, idType: DATABASE_ID ) {
+					databaseId
+					currency
+					paymentAmount
+					paymentDate
+					paymentDateGmt
+					paymentMethod
+					paymentStatus
+					transactionId
+					transactionType
+				}
+			}
+		';
+		$variables = [ 'id' => $entry_id ];
+
+		add_filter( 'graphql_gf_can_view_entries', '__return_true' );
+
+		// Logged-out users can view the entry, but not its payment data.
+		wp_set_current_user( 0 );
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame(
+			[
+				'databaseId'      => $entry_id,
+				'currency'        => 'EUR',
+				'paymentAmount'   => null,
+				'paymentDate'     => null,
+				'paymentDateGmt'  => null,
+				'paymentMethod'   => null,
+				'paymentStatus'   => null,
+				'transactionId'   => null,
+				'transactionType' => null,
+			],
+			$actual['data']['gfSubmittedEntry']
+		);
+
+		// Sites can change the capability for a field.
+		$allow_status = static fn ( $capability, $field_name ) => 'paymentStatus' === $field_name ? '' : $capability;
+		add_filter( 'graphql_model_field_capability', $allow_status, 10, 2 );
+		$actual       = $this->graphql( compact( 'query', 'variables' ) );
+		remove_filter( 'graphql_model_field_capability', $allow_status );
+
+		$this->assertSame( 'Paid', $actual['data']['gfSubmittedEntry']['paymentStatus'] );
+		$this->assertNull( $actual['data']['gfSubmittedEntry']['transactionId'] );
+
+		remove_filter( 'graphql_gf_can_view_entries', '__return_true' );
+
+		// Users who can view entries in Gravity Forms can view the payment data.
+		$user = self::factory()->user->create_and_get( [ 'role' => 'subscriber' ] );
+		$user->add_cap( 'gravityforms_view_entries' );
+		wp_set_current_user( $user->ID );
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( 'Paid', $actual['data']['gfSubmittedEntry']['paymentStatus'] );
+		$this->assertSame( 'txn_123', $actual['data']['gfSubmittedEntry']['transactionId'] );
+
+		\GFAPI::delete_entry( $entry_id );
+	}
+
+	/**
+	 * Tests that a stored currency that Gravity Forms no longer supports resolves to null.
+	 */
+	public function testEntryUnsupportedCurrency(): void {
+		$entry_id = (int) \GFAPI::add_entry(
+			[
+				'form_id'  => $this->form_id,
+				'currency' => 'XXX',
+			]
+		);
+
+		$actual = $this->graphql(
+			[
+				'query'     => '
+					query( $id: ID! ) {
+						gfSubmittedEntry( id: $id, idType: DATABASE_ID ) {
+							databaseId
+							currency
+						}
+					}
+				',
+				'variables' => [ 'id' => $entry_id ],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( $entry_id, $actual['data']['gfSubmittedEntry']['databaseId'] );
+		$this->assertNull( $actual['data']['gfSubmittedEntry']['currency'] );
+
+		\GFAPI::delete_entry( $entry_id );
+	}
+
+	/**
 	 * Tests `gfEntry` with no setup variables.
 	 */
 	public function testEmptyEntryQuery() {

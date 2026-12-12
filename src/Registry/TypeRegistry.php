@@ -123,6 +123,7 @@ class TypeRegistry {
 			Enum\DraftEntryIdTypeEnum::class,
 			Enum\EntryIdTypeEnum::class,
 			Enum\EntryStatusEnum::class,
+			Enum\EntryTransactionTypeEnum::class,
 			Enum\EntryTypeEnum::class,
 			Enum\FieldFiltersModeEnum::class,
 			Enum\FieldFiltersOperatorInputEnum::class,
