@@ -11,6 +11,7 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\WPInterface\FieldSetting;
 
 use GF_Field;
+use GF_Fields;
 use WPGraphQL\GF\Type\Enum\FormFieldSizeEnum;
 
 /**
@@ -61,7 +62,7 @@ class FieldWithSize extends AbstractFieldSetting {
 	}
 
 	/**
-	 * Deprecates `size` on the types that also have `textareaHeight`.
+	 * Deprecates `size` on the types that use `textareaHeight` instead.
 	 *
 	 * @todo Remove when Gravity Forms < 3.0 is no longer supported.
 	 *
@@ -73,15 +74,32 @@ class FieldWithSize extends AbstractFieldSetting {
 	 * @return array<string,array<string,mixed>>
 	 */
 	public static function add_fields_to_child_type( array $fields, GF_Field $field, array $settings, array $interfaces ): array {
+		$size = self::get_fields()['size'];
+
+		$size['deprecationReason'] = static fn () => __( 'Gravity Forms 3.0 replaced the Field Size setting with Field Height. Use `textareaHeight` instead.', 'wp-graphql-gravity-forms' );
+
+		// PostCustomField deprecates `size`, so each of its input types needs to set whether it does too.
+		if ( 'post_custom_field' === $field->type && ! empty( $field->inputType ) ) {
+			$input_field = GF_Fields::get( $field->inputType );
+
+			// Only textareas use `textareaHeight`. The other inputs with a Field Size setting still use `size`.
+			if ( 'textarea' !== $field->inputType && $input_field instanceof GF_Field && in_array( self::$field_setting, $input_field->get_form_editor_field_settings(), true ) ) {
+				// WPGraphQL inherits the reason from PostCustomField if this is empty, so it needs to be a callback.
+				$size['deprecationReason'] = static fn () => null;
+				$size['resolve']           = static fn ( $source ): ?string => ! empty( $source->size ) ? $source->size : null;
+			}
+
+			$fields['size'] = $size;
+
+			return $fields;
+		}
+
 		// Bail early.
 		if ( ! in_array( self::$type, $interfaces, true ) || ! in_array( FieldWithTextareaHeight::$type, $interfaces, true ) ) {
 			return $fields;
 		}
 
-		$fields['size'] = array_merge(
-			self::get_fields()['size'],
-			[ 'deprecationReason' => static fn () => __( 'Gravity Forms 3.0 replaced the Field Size setting with Field Height. Use `textareaHeight` instead.', 'wp-graphql-gravity-forms' ) ]
-		);
+		$fields['size'] = $size;
 
 		return $fields;
 	}

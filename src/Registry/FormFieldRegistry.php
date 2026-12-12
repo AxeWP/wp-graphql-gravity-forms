@@ -260,6 +260,7 @@ class FormFieldRegistry {
 	 */
 	private static function get_legacy_field_settings( string $field_type ): array {
 		$legacy_settings = [
+			// Only in Gravity Forms 2.9.18 - 2.10.2.
 			'fileupload'        => [ 'prepopulate_field_setting' ],
 			// Gravity Forms 3.0 replaced `size_setting` with `textarea_height_setting`.
 			'post_content'      => [ 'size_setting', 'textarea_height_setting' ],
