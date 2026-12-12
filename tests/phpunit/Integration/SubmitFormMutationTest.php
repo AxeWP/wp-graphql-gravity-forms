@@ -9,6 +9,7 @@ namespace Tests\WPGraphQL\GF\Integration;
 
 use Tests\WPGraphQL\GF\Helper\FooPostImage;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
+use WPGraphQL\GF\Data\Loader\FormsLoader;
 
 /**
  * Class - SubmitFormMutationTest
@@ -31,6 +32,39 @@ class SubmitFormMutationTest extends GFGraphQLTestCase {
 		remove_filter( 'gform_gf_field_create', [ $this, 'mock_post_image_field' ], 10 );
 
 		parent::tearDown();
+	}
+
+	/**
+	 * Tests submitting a form with its global ID.
+	 */
+	public function testSubmitFormWithGlobalId(): void {
+		$helper  = $this->tester->getPropertyHelper( 'TextField' );
+		$fields  = [ $this->factory->field->create( $helper->values ) ];
+		$form_id = $this->factory->form->create( array_merge( [ 'fields' => $fields ], $this->tester->getFormDefaultArgs() ) );
+
+		$query = $this->submit_mutation();
+
+		$variables = [
+			'input' => [
+				'id'          => $this->toRelayId( FormsLoader::$name, (string) $form_id ),
+				'fieldValues' => [
+					[
+						'id'    => $fields[0]->id,
+						'value' => 'Test',
+					],
+				],
+			],
+		];
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertEmpty( $actual['data']['submitGfForm']['errors'] );
+		$this->assertEquals( $form_id, $actual['data']['submitGfForm']['entry']['form']['databaseId'] );
+
+		// Cleanup.
+		$this->factory->entry->delete( $actual['data']['submitGfForm']['entry']['databaseId'] );
+		$this->factory->form->delete( $form_id );
 	}
 
 	/**
