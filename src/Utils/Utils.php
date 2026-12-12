@@ -160,6 +160,63 @@ class Utils {
 	}
 
 	/**
+	 * Filters out the form fields whose type or input type isn't supported by the schema.
+	 *
+	 * E.g. ignored types, fields from a deactivated add-on, or a Post Custom Field that uses a Consent input.
+	 *
+	 * @param \GF_Field[] $fields The form fields.
+	 *
+	 * @return \GF_Field[] The supported form fields, with their original keys.
+	 */
+	public static function get_supported_form_fields( array $fields ): array {
+		$supported_types = self::get_registered_form_field_types();
+
+		return array_filter(
+			$fields,
+			static function ( \GF_Field $field ) use ( $supported_types ): bool {
+				$type = (string) $field->type;
+
+				if ( isset( $supported_types[ $type ] ) ) {
+					// Fields with child types only resolve if the schema has a type for their input type.
+					$child_types = self::get_possible_form_field_child_types( $type );
+					$input_type  = (string) $field->get_input_type();
+
+					if ( empty( $child_types ) || isset( $child_types[ $input_type ] ) ) {
+						return true;
+					}
+
+					graphql_debug(
+						sprintf(
+							// translators: 1: The form field ID, 2: The Gravity Forms field type, 3: The Gravity Forms input type.
+							__( 'Form field %1$d was skipped, because the schema does not support the "%3$s" input type for "%2$s" Gravity Forms fields. To add support, use the `graphql_gf_form_field_child_types` filter.', 'wp-graphql-gravity-forms' ),
+							$field->id,
+							$type,
+							$input_type
+						)
+					);
+
+					return false;
+				}
+
+				$message = sprintf(
+					// translators: 1: The form field ID, 2: The Gravity Forms field type.
+					__( 'Form field %1$d was skipped, because the "%2$s" Gravity Forms field type is not supported by the schema.', 'wp-graphql-gravity-forms' ),
+					$field->id,
+					$type
+				);
+
+				if ( in_array( $type, self::get_ignored_gf_field_types(), true ) ) {
+					$message .= ' ' . __( 'To enable it, use the `graphql_gf_ignored_field_types` filter.', 'wp-graphql-gravity-forms' );
+				}
+
+				graphql_debug( $message );
+
+				return false;
+			}
+		);
+	}
+
+	/**
 	 * Gets an array of GF entry types paired with their GraphQL type names.
 	 *
 	 * E.g. `[ 'draft_entry' => 'GfDraftEntry' ]`

@@ -19,6 +19,7 @@ use WPGraphQL\GF\Data\Loader\FormFieldsLoader;
 use WPGraphQL\GF\Model\Form;
 use WPGraphQL\GF\Model\FormField;
 use WPGraphQL\GF\Utils\Compat;
+use WPGraphQL\GF\Utils\Utils;
 
 /**
  * Class - FormFieldsConnectionResolver
@@ -187,7 +188,8 @@ class FormFieldsConnectionResolver extends AbstractConnectionResolver {
 	 * {@inheritDoc}
 	 */
 	protected function query( array $query_args ): array {
-		$fields = $this->form_fields;
+		// Connection nodes are non-null, so a single unsupported field would error the whole connection.
+		$fields = Utils::get_supported_form_fields( $this->form_fields );
 
 		// Filter by IDs.
 		if ( ! empty( $query_args['ids'] ) ) {

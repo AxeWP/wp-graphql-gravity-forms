@@ -278,6 +278,133 @@ class FormFieldConnectionQueriesTest extends GFGraphQLTestCase {
 		$this->assertEqualSets( $expected, $actual );
 	}
 
+	/**
+	 * Tests that unsupported fields are skipped, without affecting the fields around them.
+	 *
+	 * @param array<string,mixed> $field           The unsupported field.
+	 * @param string[]            $ignored_types   Additional field types to ignore.
+	 * @param ?string             $expected_filter The filter the debug message should suggest, if any.
+	 *
+	 * @dataProvider unsupportedFieldProvider
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'unsupportedFieldProvider' )]
+	public function testUnsupportedFields( array $field, array $ignored_types, ?string $expected_filter ): void {
+		add_filter( 'graphql_gf_ignored_field_types', static fn ( array $types ): array => array_merge( $types, $ignored_types ) );
+		$this->clearSchema();
+
+		// Place the unsupported field between the supported ones.
+		$form           = \GFAPI::get_form( $this->form_id );
+		$form['fields'] = [
+			$this->fields[0],
+			\GF_Fields::create( $field + [ 'id' => 10 ] ),
+			$this->fields[1],
+			$this->fields[2],
+		];
+		$this->assertTrue( \GFAPI::update_form( $form ) );
+
+		$query  = $this->getQuery();
+		$actual = $this->graphql(
+			[
+				'query'     => $query,
+				'variables' => [ 'formId' => $this->form_id ],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( [ 1, 2, 3 ], array_column( $actual['data']['gfForm']['formFields']['nodes'], 'databaseId' ) );
+
+		// The skipped field should be explained.
+		$debug_messages = wp_json_encode( array_column( $actual['extensions']['debug'] ?? [], 'message' ) );
+
+		$this->assertStringContainsString( 'Form field 10 was skipped', $debug_messages );
+		$this->assertStringContainsString( $field['type'], $debug_messages );
+
+		foreach ( [ 'graphql_gf_ignored_field_types', 'graphql_gf_form_field_child_types' ] as $filter ) {
+			if ( $filter === $expected_filter ) {
+				$this->assertStringContainsString( $filter, $debug_messages );
+			} else {
+				$this->assertStringNotContainsString( $filter, $debug_messages );
+			}
+		}
+
+		// Paginate across the skipped field.
+		$variables = [
+			'formId' => $this->form_id,
+			'first'  => 2,
+		];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( [ 1, 2 ], array_column( $actual['data']['gfForm']['formFields']['nodes'], 'databaseId' ) );
+		$this->assertTrue( $actual['data']['gfForm']['formFields']['pageInfo']['hasNextPage'] );
+
+		$variables['after'] = $actual['data']['gfForm']['formFields']['pageInfo']['endCursor'];
+		$actual             = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( [ 3 ], array_column( $actual['data']['gfForm']['formFields']['nodes'], 'databaseId' ) );
+		$this->assertFalse( $actual['data']['gfForm']['formFields']['pageInfo']['hasNextPage'] );
+	}
+
+	/**
+	 * Data provider for testUnsupportedFields().
+	 *
+	 * @return array<string,array{array<string,mixed>,string[],?string}>
+	 */
+	public static function unsupportedFieldProvider(): array {
+		return [
+			'ignored by default'             => [
+				[
+					'type'   => 'repeater',
+					'label'  => 'Attendees',
+					'fields' => [
+						[
+							'id'    => 11,
+							'type'  => 'text',
+							'label' => 'Name',
+						],
+					],
+				],
+				[],
+				'graphql_gf_ignored_field_types',
+			],
+			'ignored by a filter'            => [
+				[
+					'type'  => 'website',
+					'label' => 'Website',
+				],
+				[ 'website' ],
+				'graphql_gf_ignored_field_types',
+			],
+			'from a deactivated addon'       => [
+				[
+					'type'  => 'my_addon_field',
+					'label' => 'Add-on field',
+				],
+				[],
+				null,
+			],
+			'unsupported custom field input' => [
+				[
+					'type'      => 'post_custom_field',
+					'inputType' => 'consent',
+					'label'     => 'Custom field',
+				],
+				[],
+				'graphql_gf_form_field_child_types',
+			],
+			'unsupported product input'      => [
+				[
+					'type'      => 'product',
+					'inputType' => 'my_addon_input',
+					'label'     => 'Product',
+				],
+				[],
+				'graphql_gf_form_field_child_types',
+			],
+		];
+	}
+
 	public function testIdsWhereArgs() {
 		$form_field_id_four = $this->fields[3]->id;
 		$form_field_id_five = $this->fields[4]->id;
