@@ -29,6 +29,8 @@
 - fix:resolve Gravity Forms types in `node( id: )` queries
 - feat: add `GfSettings.hasBackgroundNotifications` and `GfSettings.isAkismetEnabled`.
 - feat: deprecate `GfSettings.isHtml5Enabled`, which Gravity Forms 2.8+ no longer reads, and `GfSettings.recaptcha`, since Gravity Forms 3.x deprecates its built-in reCAPTCHA in favor of the reCAPTCHA Add-On.
+- feat: add deprecation notices for functionality removed in Gravity Forms < 3.0.3.
+- feat: deprecate `canPrepopulate` and `inputName` on `FileUploadField`, which Gravity Forms no longer supports.
 
 ## [v0.13.4]
 

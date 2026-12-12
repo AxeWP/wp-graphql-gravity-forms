@@ -54,6 +54,25 @@ class FileUploadFieldTest extends FormFieldTestCase implements FormFieldTestCase
 	}
 
 	/**
+	 * Tests that the fields for the setting Gravity Forms removed are deprecated.
+	 */
+	public function testPrepopulateFieldsAreDeprecated(): void {
+		$actual = $this->graphql(
+			[
+				'query' => '{ __type( name: "FileUploadField" ) { fields( includeDeprecated: true ) { name isDeprecated } } }',
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+
+		$is_deprecated = array_column( $actual['data']['__type']['fields'], 'isDeprecated', 'name' );
+
+		$this->assertTrue( $is_deprecated['canPrepopulate'] );
+		$this->assertTrue( $is_deprecated['inputName'] );
+		$this->assertFalse( $is_deprecated['label'] );
+	}
+
+	/**
 	 * Tests submitting the field values as a draft entry with submitGfForm.
 	 */
 	public function testSubmitDraft(): void {
