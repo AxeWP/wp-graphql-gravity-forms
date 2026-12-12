@@ -597,6 +597,12 @@ trait ExpectedFormFields {
 		$properties[] = $this->expectedField( 'subLabelPlacement', GFHelpers::get_enum_for_value( Enum\FormFieldSubLabelPlacementEnum::$type, ! empty( $field->subLabelPlacement ) ? $field->subLabelPlacement : 'inherit' ) );
 	}
 
+	public function textarea_height_setting( GF_Field $field, array &$properties ): void {
+		$height = $field->textareaHeight ?: $field->size;
+
+		$properties[] = $this->expectedField( 'textareaHeight', ! empty( $height ) ? GFHelpers::get_enum_for_value( Enum\FormFieldSizeEnum::$type, $height ) : self::IS_NULL );
+	}
+
 	public function time_format_setting( GF_Field $field, array &$properties ): void {
 		$properties[] = $this->expectedField( 'timeFormat', ! empty( $field->timeFormat ) ? GFHelpers::get_enum_for_value( Enum\TimeFieldFormatEnum::$type, $field->timeFormat ) : self::IS_NULL );
 

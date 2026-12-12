@@ -11,6 +11,7 @@
 - fix: accept global form IDs in `submitGfForm`.
 - fix: return a readable error when an uploaded file is missing from the server. H/t @aku-benj, @mohanrajr18.
 - fix: resolve `TextAreaField.size` from the Gravity Forms 3 `textareaHeight`. H/t @jmotes, @rickey29
+- feat: add `textareaHeight` to `TextAreaField`, `PostContentField`, `PostExcerptField` and `PostCustomField`, and deprecate their `size` field. Props @jmotes
 - fix: support the Address country codes stored by Gravity Forms 3.0.3+ when reading and submitting `addressValues`.
 - fix: allow submitting US and Canadian Address fields without a `country` on Gravity Forms 3.x.
 - fix: allow `updateGfEntry` to update only the entry meta.
