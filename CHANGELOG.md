@@ -21,6 +21,7 @@
 - fix: add the missing `FormPageProgressStyleEnum` (`GRAY`, `SPRING`, `BLUES`, `RAINBOW`), `FormFieldSubLabelPlacementEnum` (`HIDDEN`) and `PhoneFieldFormatEnum` (`FORMATTED`) values, and deprecate `FormPageProgressStyleEnum.GREY` in favor of `GRAY`.
 - fix: support the `greater_than` and `less_than` aliases in conditional logic and notification routing rules.
 - fix: return `null` instead of an error for unsupported rule operators, custom phone format types, and the `fieldId` of conditional logic rules that target entry meta. Unsupported operators and formats log a `graphql_debug()` message with the filter to use to support them.
+- fix:resolve Gravity Forms types in `node( id: )` queries
 
 ## [v0.13.4]
 
