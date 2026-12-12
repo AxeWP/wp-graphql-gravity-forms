@@ -12,6 +12,7 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Mutation;
 
+use GFAPI;
 use GFCommon;
 use GFFormsModel;
 use GraphQL\Error\UserError;
@@ -114,6 +115,8 @@ class UpdateEntry extends AbstractMutation {
 				throw new UserError( esc_html__( 'Sorry, you are not allowed to edit entries.', 'wp-graphql-gravity-forms' ) );
 			}
 
+			$new_status = self::get_status_change( $input, $entry );
+
 			// Prepare the entry data.
 			$form = GFUtils::get_form( (int) $entry['form_id'] );
 
@@ -125,6 +128,11 @@ class UpdateEntry extends AbstractMutation {
 			}
 
 			$updated_entry_id = GFUtils::update_entry( $entry_data );
+
+			if ( null !== $new_status ) {
+				// Use GFAPI to ensure the status change triggers the appropriate Gravity Forms hooks.
+				GFAPI::update_entry_property( $updated_entry_id, 'status', $new_status );
+			}
 
 			self::update_post( $updated_entry_id, $form );
 
@@ -143,6 +151,35 @@ class UpdateEntry extends AbstractMutation {
 		if ( empty( $input['entryMeta'] ) && empty( $input['fieldValues'] ) ) {
 			throw new UserError( esc_html__( 'Mutation not processed. No data provided to update.', 'wp-graphql-gravity-forms' ) );
 		}
+	}
+
+	/**
+	 * Gets the new entry status, if the input changes it.
+	 *
+	 * Mirrors Gravity Forms: trashing or restoring an entry requires the `gravityforms_delete_entries` capability.
+	 *
+	 * @param array<string,mixed>     $input The GraphQL input.
+	 * @param array<int|string,mixed> $entry The entry array.
+	 *
+	 * @throws \GraphQL\Error\UserError If the user can't trash or restore the entry.
+	 */
+	private static function get_status_change( array $input, array $entry ): ?string {
+		if ( empty( $input['entryMeta']['status'] ) ) {
+			return null;
+		}
+
+		$new_status = sanitize_text_field( $input['entryMeta']['status'] );
+		$old_status = (string) ( $entry['status'] ?? '' );
+
+		if ( $new_status === $old_status ) {
+			return null;
+		}
+
+		if ( ( 'trash' === $new_status || 'trash' === $old_status ) && ! GFCommon::current_user_can_any( 'gravityforms_delete_entries' ) ) {
+			throw new UserError( esc_html__( 'Sorry, you are not allowed to trash or restore entries.', 'wp-graphql-gravity-forms' ) );
+		}
+
+		return $new_status;
 	}
 
 	/**
@@ -205,11 +242,6 @@ class UpdateEntry extends AbstractMutation {
 		// Update source url.
 		if ( isset( $input['entryMeta']['sourceUrl'] ) ) {
 			$entry['source_url'] = sanitize_text_field( $input['entryMeta']['sourceUrl'] );
-		}
-
-		// Update status.
-		if ( isset( $input['entryMeta']['status'] ) ) {
-			$entry['status'] = sanitize_text_field( $input['entryMeta']['status'] );
 		}
 
 		// Update user agent.
