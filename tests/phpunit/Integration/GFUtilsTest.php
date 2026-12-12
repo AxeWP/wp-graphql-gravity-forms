@@ -343,8 +343,15 @@ class GFUtilsTest extends GFGraphQLTestCase {
 			'input_' . $form['fields'][0]->id => 'value2',
 		];
 
+		/**
+		 * Gravity Forms < 2.9.25 doesn't give a reason.
+		 *
+		 * @todo Remove when Gravity Forms < 2.9.25 is no longer supported.
+		 */
+		$message = version_compare( \GFForms::$version, '2.9.25', '<' ) ? 'There was an error while processing the form' : 'Submit button is hidden/disabled by conditional logic.';
+
 		$this->expectException( UserError::class );
-		$this->expectExceptionMessage( 'Submit button is hidden/disabled by conditional logic.' );
+		$this->expectExceptionMessage( $message );
 		GFUtils::submit_form( $this->form_id, $input_values, $input_values );
 	}
 

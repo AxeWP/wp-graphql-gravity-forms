@@ -248,7 +248,7 @@ class FormFieldRegistry {
 	}
 
 	/**
-	 * Gets the field settings that Gravity Forms 3.0 added to or removed from a field type.
+	 * Gets the field settings that a field type only has in some of the supported Gravity Forms versions.
 	 *
 	 * These are still registered so the GraphQL schema stays the same regardless of the Gravity Forms version.
 	 *
@@ -266,6 +266,8 @@ class FormFieldRegistry {
 			'post_custom_field' => [ 'size_setting', 'textarea_height_setting' ],
 			'post_excerpt'      => [ 'size_setting', 'textarea_height_setting' ],
 			'textarea'          => [ 'size_setting', 'textarea_height_setting' ],
+			// Added in Gravity Forms 2.9.7.
+			'website'           => [ 'autocomplete_setting' ],
 		];
 
 		return $legacy_settings[ $field_type ] ?? [];

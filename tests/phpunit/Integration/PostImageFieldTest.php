@@ -65,11 +65,11 @@ class PostImageFieldTest extends FormFieldTestCase implements FormFieldTestCaseI
 	 */
 	public function testSubmitDraft(): void {
 		/**
-		 * Gravity Forms < 2.10.5 keeps new (unvalidated) single file uploads when saving a draft, so the post image value is saved.
+		 * Gravity Forms < 3.1.1 keeps new (unvalidated) Post Image uploads when saving a draft, so the post image value is saved.
 		 *
-		 * @todo Remove when Gravity Forms < 2.10.5 is no longer supported.
+		 * @todo Remove when Gravity Forms < 3.1.1 is no longer supported.
 		 */
-		if ( ! method_exists( \GFFormDisplay::class, 'sanitize_file_uploads_for_save' ) ) {
+		if ( version_compare( \GFForms::$version, '3.1.1', '<' ) ) {
 			$this->runTestSubmitDraft();
 			return;
 		}
@@ -89,6 +89,11 @@ class PostImageFieldTest extends FormFieldTestCase implements FormFieldTestCaseI
 	 * Tests submitting the field values as an entry with submitGfForm.
 	 */
 	public function testSubmitForm(): void {
+		// These versions drop files that PHP didn't receive over HTTP, before the mutation can save them.
+		if ( version_compare( \GFForms::$version, '3.1.1', '>=' ) && version_compare( \GFForms::$version, '3.2.2', '<' ) ) {
+			$this->markTestSkipped( 'Image uploads can only be tested over HTTP on Gravity Forms 3.1.1 - 3.2.1.' );
+		}
+
 		$this->runtestSubmitForm();
 	}
 

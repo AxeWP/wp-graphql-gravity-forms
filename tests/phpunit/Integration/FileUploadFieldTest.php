@@ -64,6 +64,11 @@ class FileUploadFieldTest extends FormFieldTestCase implements FormFieldTestCase
 	 * Tests submitting the field values as an entry with submitGfForm.
 	 */
 	public function testSubmitForm(): void {
+		// These versions drop files that PHP didn't receive over HTTP, before the mutation can save them.
+		if ( version_compare( \GFForms::$version, '3.1.1', '>=' ) && version_compare( \GFForms::$version, '3.2.2', '<' ) ) {
+			$this->markTestSkipped( 'File uploads can only be tested over HTTP on Gravity Forms 3.1.1 - 3.2.1.' );
+		}
+
 		$this->runtestSubmitForm();
 	}
 

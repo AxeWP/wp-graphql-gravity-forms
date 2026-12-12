@@ -18,6 +18,15 @@ use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
 #[\PHPUnit\Framework\Attributes\RequiresMethod( 'GFChainedSelects', 'get_instance' )]
 class ChainedSelectFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	/**
+	 * {@inheritDoc}
+	 */
+	public function setUp(): void {
+		parent::setUp();
+
+		$this->skip_if_addon_unsupported( \GFChainedSelects::get_instance() );
+	}
+
+	/**
 	 * Tests the field properties and values.
 	 */
 	public function testField(): void {
