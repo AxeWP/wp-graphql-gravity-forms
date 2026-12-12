@@ -249,6 +249,10 @@ If the honeypot has a value, the result depends on the form's honeypot setting i
 
 To enable WPGraphQL support for submitting files (via the `fileUploadValues` or `postImageValues` inputs ), you must first install and activate the [WPGraphQL Upload](https://github.com/dre1080/wp-graphql-upload) extension, which will add the `Upload` scalar type to the GraphQL schema.
 
+> [!NOTE]
+>
+> File uploads don't work on WPGraphQL v2.1.0 - v2.5.3, which only accept `application/json` requests. Use v2.5.4 or newer.
+
 > [!IMPORTANT]
 >
 > The GraphQL Spec - and many GraphQL clients - does not natively implement support the [`graphql-multipart-request-spec`](https://github.com/jaydenseric/graphql-multipart-request-spec) and may require an additional dependency such as [apollo-upload-client](https://github.com/jaydenseric/apollo-upload-client).
