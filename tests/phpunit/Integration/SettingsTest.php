@@ -63,6 +63,60 @@ class SettingsTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 	// Tests.
 
 	/**
+	 * Tests the background notification and Akismet settings.
+	 */
+	public function testGlobalSettings(): void {
+		update_option( 'gform_enable_async_notifications', '1' );
+
+		$actual = $this->graphql( [ 'query' => '{ gfSettings { hasBackgroundNotifications isAkismetEnabled } }' ] );
+
+		delete_option( 'gform_enable_async_notifications' );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertTrue( $actual['data']['gfSettings']['hasBackgroundNotifications'] );
+		// Akismet isn't installed in the test environment.
+		$this->assertFalse( $actual['data']['gfSettings']['isAkismetEnabled'] );
+
+		update_option( 'gform_enable_async_notifications', '0' );
+
+		$actual = $this->graphql( [ 'query' => '{ gfSettings { hasBackgroundNotifications } }' ] );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertFalse( $actual['data']['gfSettings']['hasBackgroundNotifications'] );
+	}
+
+	/**
+	 * Tests that `isAkismetEnabled` follows the Gravity Forms setting when Akismet is available.
+	 *
+	 * Runs in its own process, since the Akismet stub can't be removed and would enable spam checks in other tests.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+	#[\PHPUnit\Framework\Attributes\PreserveGlobalState( false )]
+	public function testIsAkismetEnabled(): void {
+		$stub = new class() {
+			public static function http_post(): void {}
+		};
+		class_alias( get_class( $stub ), 'Akismet' );
+
+		$query = '{ gfSettings { isAkismetEnabled } }';
+
+		update_option( 'rg_gforms_enable_akismet', '1' );
+		$actual = $this->graphql( [ 'query' => $query ] );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertTrue( $actual['data']['gfSettings']['isAkismetEnabled'] );
+
+		update_option( 'rg_gforms_enable_akismet', '0' );
+		$actual = $this->graphql( [ 'query' => $query ] );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertFalse( $actual['data']['gfSettings']['isAkismetEnabled'] );
+	}
+
+	/**
 	 * Tests that `hasDefaultCss` respects the `gform_disable_css` filter.
 	 */
 	public function testHasDefaultCssFilter(): void {
