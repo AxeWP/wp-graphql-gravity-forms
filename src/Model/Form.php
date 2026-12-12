@@ -99,7 +99,7 @@ class Form extends Model {
 							$confirmation['isDefault'] = ! empty( $confirmation['isDefault'] );
 
 							// Set empty pageIds to null.
-							$confirmation['pageId'] = $confirmation['pageId'] ?: null;
+							$confirmation['pageId'] = ! empty( $confirmation['pageId'] ) ? $confirmation['pageId'] : null;
 							return $confirmation;
 						},
 						$this->data['confirmations']

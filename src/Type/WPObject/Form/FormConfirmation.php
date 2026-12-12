@@ -80,6 +80,11 @@ class FormConfirmation extends AbstractObject implements TypeWithConnections {
 				'type'        => ConditionalLogic::$type,
 				'description' => static fn () => __( 'Controls which form confirmation message should be displayed.', 'wp-graphql-gravity-forms' ),
 			],
+			'event'            => [
+				'type'        => 'String',
+				'description' => static fn () => __( 'The event the confirmation is shown for: `form_submission` (default), `form_saved` and `form_save_email_sent` (Save and Continue), or `spam` (submissions marked as spam, when the form has a spam confirmation).', 'wp-graphql-gravity-forms' ),
+				'resolve'     => static fn ( $source ) => ! empty( $source['event'] ) ? (string) $source['event'] : 'form_submission',
+			],
 			'id'               => [
 				'type'        => 'String',
 				'description' => static fn () => __( 'ID.', 'wp-graphql-gravity-forms' ),

@@ -33,6 +33,8 @@
 - feat: add deprecation notices for functionality removed in Gravity Forms < 3.0.3.
 - feat: deprecate `canPrepopulate` and `inputName` on `FileUploadField`, which Gravity Forms no longer supports.
 - feat: add `GfForm.columnLayout`, `GfForm.validationPlacement` and `FormField.layoutGroupId`.
+- feat: add `FormConfirmation.event` and `FormNotification.cc`.
+- fix: prevent an undefined array key warning for confirmations without a `pageId`.
 
 ## [v0.13.4]
 
