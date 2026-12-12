@@ -7,7 +7,7 @@
 - tests: Migrate tests from Codeception to PHPUnit.
 - ci: adopt @axewp/plugin-infra GitHub workflow conventions.
 - fix: sanitize uploaded file names on Gravity Forms < 2.9.18.
-- fix: return a readable error when an uploaded file is missing from the server.
+- fix: return a readable error when an uploaded file is missing from the server. H/t @aku-benj, @mohanrajr18.
 - fix: resolve `TextAreaField.size` from the Gravity Forms 3 `textareaHeight`. H/t @jmotes, @rickey29
 
 ## [v0.13.4]
