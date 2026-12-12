@@ -98,6 +98,75 @@ class FileUploadMultipleFieldTest extends FormFieldTestCase implements FormField
 	}
 
 	/**
+	 * Tests that files with spaces in their names are saved to the entry.
+	 *
+	 * @see https://github.com/AxeWP/wp-graphql-gravity-forms/issues/446
+	 */
+	public function testSubmitFormWithSpacesInFileNames(): void {
+		$value            = $this->field_value_input();
+		$value[0]['name'] = 'my file 1.png';
+		$value[1]['name'] = 'my other  file 2.png';
+
+		$actual = $this->submit_files( $value );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertEmpty( $actual['data']['submitGfForm']['errors'] );
+
+		$entry_id = $actual['data']['submitGfForm']['entry']['databaseId'];
+		$files    = $actual['data']['submitGfForm']['entry']['formFields']['nodes'][0]['fileUploadValues'];
+
+		$this->assertSame( [ 'my-file-1.png', 'my-other-file-2.png' ], array_column( $files, 'filename' ) );
+
+		$upload_dir = GFUtils::get_gravity_forms_upload_dir( $this->form_id );
+		foreach ( $files as $file ) {
+			$this->assertFileExists( $upload_dir['path'] . '/' . $file['filename'] );
+		}
+
+		GFFormsModel::delete_files( $entry_id, $this->factory->form->get_object_by_id( $this->form_id ) );
+		$this->factory->entry->delete( $entry_id );
+	}
+
+	/**
+	 * Tests that a file missing from the server returns a readable error.
+	 *
+	 * @see https://github.com/AxeWP/wp-graphql-gravity-forms/issues/446
+	 */
+	public function testSubmitFormWithMissingFile(): void {
+		$value                = $this->field_value_input();
+		$value[1]['name']     = 'missing file.png';
+		$value[1]['tmp_name'] = '';
+
+		$actual = $this->submit_files( $value );
+
+		$this->assertSame( 'The file could not be uploaded: missing file.png', $actual['errors'][0]['message'] );
+		$this->assertNull( $actual['data']['submitGfForm'] );
+	}
+
+	/**
+	 * Submits the form with the provided files.
+	 *
+	 * @param array<string,mixed>[] $value The uploaded files.
+	 *
+	 * @return array<string,mixed> The GraphQL response.
+	 */
+	private function submit_files( array $value ): array {
+		global $_gf_uploaded_files;
+		$_gf_uploaded_files = [];
+
+		return $this->graphql(
+			[
+				'query'     => $this->submit_form_mutation(),
+				'variables' => [
+					'draft'   => false,
+					'formId'  => $this->form_id,
+					'fieldId' => $this->field_id,
+					'value'   => $value,
+				],
+			]
+		);
+	}
+
+	/**
 	 * Sets the correct Field Helper.
 	 */
 	public function field_helper() {

@@ -243,6 +243,17 @@ class EntryObjectMutation {
 				}
 
 				foreach ( $files_input as $file ) {
+					// The temporary file is missing when the upload failed, e.g. because it was too large.
+					if ( empty( $file['tmp_name'] ) || ! is_readable( $file['tmp_name'] ) ) {
+						throw new UserError(
+							sprintf(
+								// translators: %s: The name of the uploaded file.
+								esc_html__( 'The file could not be uploaded: %s', 'wp-graphql-gravity-forms' ),
+								esc_html( $file['name'] )
+							)
+						);
+					}
+
 					$file_payload = self::get_tmp_file_payload( $field, $file['name'] );
 
 					// Uploads the files to the GF temp directory.
