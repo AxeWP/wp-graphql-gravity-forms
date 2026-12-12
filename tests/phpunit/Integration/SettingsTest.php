@@ -63,6 +63,21 @@ class SettingsTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 	// Tests.
 
 	/**
+	 * Tests that `hasDefaultCss` respects the `gform_disable_css` filter.
+	 */
+	public function testHasDefaultCssFilter(): void {
+		update_option( 'rg_gforms_disable_css', false );
+		add_filter( 'gform_disable_css', '__return_true' );
+
+		$actual = $this->graphql( [ 'query' => '{ gfSettings { hasDefaultCss } }' ] );
+
+		remove_filter( 'gform_disable_css', '__return_true' );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertFalse( $actual['data']['gfSettings']['hasDefaultCss'] );
+	}
+
+	/**
 	 * Tests GfSettings object.
 	 */
 	public function testSettings() {

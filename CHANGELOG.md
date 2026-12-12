@@ -13,6 +13,8 @@
 - fix: support the Address country codes stored by Gravity Forms 3.0.3+ when reading and submitting `addressValues`.
 - fix: allow submitting US and Canadian Address fields without a `country` on Gravity Forms 3.x.
 - fix: allow `updateGfEntry` to update only the entry meta.
+- fix: respect `gform_disable_css` in `hasDefaultCss`.
+- fix: ensure draft currency is a string.
 - fix: change entry status in `updateGfEntry` through `GFAPI::update_entry_property()`
 - fix: accept honeypot values in the `submitGfForm` mutation, and pass them to Gravity Forms for validation. H/t @ajoliveau
 - fix: skip form fields with unsupported types types in `formFields` and `connectedFormField`.
@@ -20,6 +22,7 @@
 - fix: add the missing `FormPageProgressStyleEnum` (`GRAY`, `SPRING`, `BLUES`, `RAINBOW`), `FormFieldSubLabelPlacementEnum` (`HIDDEN`) and `PhoneFieldFormatEnum` (`FORMATTED`) values, and deprecate `FormPageProgressStyleEnum.GREY` in favor of `GRAY`.
 - fix: support the `greater_than` and `less_than` aliases in conditional logic and notification routing rules.
 - fix: return `null` instead of an error for unsupported rule operators, custom phone format types, and the `fieldId` of conditional logic rules that target entry meta. Unsupported operators and formats log a `graphql_debug()` message with the filter to use to support them.
+- fix:resolve Gravity Forms types in `node( id: )` queries
 
 ## [v0.13.4]
 
