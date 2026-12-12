@@ -36,7 +36,7 @@ use WPGraphQL\Model\Model;
  * @property ?string                  $userAgent           The user agent of the user who created the draft entry.
  *
  * --- Fields specific to the model ---
- * @property ?int                     $currency            The currency of the draft entry.
+ * @property ?string                  $currency            The currency code of the draft entry.
  * @property string                   $resumeToken         The resume token of the draft entry.
  *
  * @extends \WPGraphQL\Model\Model<array<int|string,mixed>>
@@ -118,7 +118,7 @@ class DraftEntry extends Model {
 				'userAgent'           => fn (): ?string => ! empty( $this->submission['partial_entry']['user_agent'] ) ? $this->submission['partial_entry']['user_agent'] : null,
 
 				// Fields specific to the model.
-				'currency'            => fn (): ?int => ! empty( $this->submission['partial_entry']['currency'] ) ? (int) $this->submission['partial_entry']['currency'] : null,
+				'currency'            => fn (): ?string => ! empty( $this->submission['partial_entry']['currency'] ) ? (string) $this->submission['partial_entry']['currency'] : null,
 				'resumeToken'         => fn (): string => $this->resume_token,
 			];
 		}

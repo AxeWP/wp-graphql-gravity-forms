@@ -62,7 +62,7 @@ class Settings extends AbstractObject implements Field {
 			'hasDefaultCss'           => [
 				'type'        => 'Boolean',
 				'description' => static fn () => __( 'Whether to output Gravity Forms\' default CSS.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static fn (): bool => ! (bool) get_option( 'rg_gforms_disable_css' ),
+				'resolve'     => static fn (): bool => ! (bool) apply_filters( 'gform_disable_css', get_option( 'rg_gforms_disable_css' ) ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Gravity Forms filter.
 			],
 			'hasBackgroundUpdates'    => [
 				'type'        => 'Boolean',
