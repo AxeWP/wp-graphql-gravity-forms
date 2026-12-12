@@ -74,7 +74,7 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 		return [
 			'entries'    => [
 				'toType'           => Entry::$type,
-				'connectionArgs'   => EntriesConnection::get_filtered_connection_args( [ 'status', 'dateFilters', 'fieldFilters', 'fieldFiltersMode', 'orderby' ] ),
+				'connectionArgs'   => EntriesConnection::get_filtered_connection_args( [ 'status', 'statusIn', 'dateFilters', 'fieldFilters', 'fieldFiltersMode', 'orderby' ] ),
 				'connectionFields' => [
 					'count' => [
 						'type'        => 'Int',

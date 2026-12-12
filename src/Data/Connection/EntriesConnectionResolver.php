@@ -13,7 +13,13 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Data\Connection;
 
 use GFAPI;
+use GF_Field;
 use GF_Query;
+use GF_Query_Call;
+use GF_Query_Column;
+use GF_Query_Condition;
+use GF_Query_Literal;
+use GF_Query_Series;
 use GraphQL\Error\UserError;
 use WPGraphQL\Data\Connection\AbstractConnectionResolver;
 use WPGraphQL\GF\Data\Loader\EntriesLoader;
@@ -40,9 +46,14 @@ class EntriesConnectionResolver extends AbstractConnectionResolver {
 	 */
 	private const OPERATORS_TO_LIMIT = [
 		FieldFiltersOperatorInputEnum::CONTAINS,
+		FieldFiltersOperatorInputEnum::GREATER_THAN,
+		FieldFiltersOperatorInputEnum::GREATER_THAN_OR_EQUAL,
 		FieldFiltersOperatorInputEnum::IS,
 		FieldFiltersOperatorInputEnum::IS_NOT,
+		FieldFiltersOperatorInputEnum::LESS_THAN,
+		FieldFiltersOperatorInputEnum::LESS_THAN_OR_EQUAL,
 		FieldFiltersOperatorInputEnum::LIKE,
+		FieldFiltersOperatorInputEnum::NOT_LIKE,
 	];
 
 	/**
@@ -97,7 +108,59 @@ class EntriesConnectionResolver extends AbstractConnectionResolver {
 		$sorting         = $query_args['sorting'] ?? null;
 		$paging          = $query_args['paging'] ?? null;
 
-		return new GF_Query( $form_ids, $search_criteria, $sorting, $paging );
+		$form_id       = absint( is_array( $form_ids ) ? reset( $form_ids ) : $form_ids );
+		$field_filters = $search_criteria['field_filters'] ?? [];
+		$list_filters  = $this->get_number_field_list_filters( $field_filters, $form_id );
+
+		if ( empty( $list_filters ) ) {
+			return new GF_Query( $form_ids, $search_criteria, $sorting, $paging );
+		}
+
+		// GF_Query compares Number fields numerically, but drops the values of `IN` and `NOT IN` filters. Build those conditions here.
+		$conditions = array_map(
+			static fn ( array $filter ) => new GF_Query_Condition(
+				GF_Query_Call::CAST( new GF_Query_Column( $filter['key'], $form_id ), GF_Query::TYPE_DECIMAL ),
+				strtoupper( $filter['operator'] ),
+				new GF_Query_Series( array_map( static fn ( $value ) => new GF_Query_Literal( $value ), $filter['value'] ) )
+			),
+			array_values( $list_filters )
+		);
+
+		// The remaining filters need to be combined with these conditions before the status and dates are applied.
+		$other_filters = new GF_Query( $form_ids, [ 'field_filters' => array_diff_key( $field_filters, $list_filters ) ] );
+		$conditions[]  = $other_filters->_introspect()['where'];
+
+		unset( $search_criteria['field_filters'] );
+		$query = new GF_Query( $form_ids, $search_criteria, $sorting, $paging );
+
+		$filters_condition = FieldFiltersModeEnum::ANY === ( $field_filters['mode'] ?? FieldFiltersModeEnum::ALL )
+			? GF_Query_Condition::_or( ...$conditions )
+			: GF_Query_Condition::_and( ...$conditions );
+
+		return $query->where( GF_Query_Condition::_and( $query->_introspect()['where'], $filters_condition ) );
+	}
+
+	/**
+	 * Gets the `IN` and `NOT IN` filters on Number fields.
+	 *
+	 * @param array<int|string,mixed> $field_filters The field filters from the search criteria.
+	 * @param int                     $form_id       The form ID used to look up the fields.
+	 *
+	 * @return array<int|string,array<string,mixed>>
+	 */
+	private function get_number_field_list_filters( array $field_filters, int $form_id ): array {
+		return array_filter(
+			$field_filters,
+			static function ( $filter ) use ( $form_id ): bool {
+				if ( empty( $filter['key'] ) || empty( $form_id ) || ! is_array( $filter['value'] ?? null ) ) {
+					return false;
+				}
+
+				$field = GFAPI::get_field( $form_id, $filter['key'] );
+
+				return $field instanceof GF_Field && 'number' === $field->get_input_type();
+			}
+		);
 	}
 
 	/**
@@ -329,10 +392,22 @@ class EntriesConnectionResolver extends AbstractConnectionResolver {
 	private function apply_status_to_search_criteria( array $search_criteria ): array {
 		$args = $this->get_args();
 
+		// `statusIn` takes precedence over `status`.
+		if ( ! empty( $args['where']['statusIn'] ) ) {
+			// Including `ALL` is the same as not filtering by status.
+			if ( in_array( EntryStatusEnum::ALL, $args['where']['statusIn'], true ) ) {
+				return $search_criteria;
+			}
+
+			$search_criteria['status'] = $args['where']['statusIn'];
+
+			return $search_criteria;
+		}
+
 		$status = $args['where']['status'] ?? EntryStatusEnum::ACTIVE; // Default to active entries.
 
 		// For all entries, don't add a 'status' value to search criteria.
-		if ( 'ALL' === $status ) {
+		if ( EntryStatusEnum::ALL === $status ) {
 			return $search_criteria;
 		}
 
@@ -382,7 +457,9 @@ class EntriesConnectionResolver extends AbstractConnectionResolver {
 			throw new UserError( esc_html__( 'Every field filter must have one value field.', 'wp-graphql-gravity-forms' ) );
 		}
 
-		$field_filter_values = array_map( 'sanitize_text_field', $field_filter[ $value_fields[0] ] );
+		// `sanitize_text_field()` would strip wildcards that look like URL-encoded characters, such as `%de`. GF_Query escapes the values.
+		$has_wildcards       = in_array( $operator, [ FieldFiltersOperatorInputEnum::LIKE, FieldFiltersOperatorInputEnum::NOT_LIKE ], true );
+		$field_filter_values = array_map( $has_wildcards ? 'strval' : 'sanitize_text_field', $field_filter[ $value_fields[0] ] );
 
 		if ( $this->should_field_filter_be_limited_to_single_value( $operator ) ) {
 			if ( 1 !== count( $field_filter_values ) ) {

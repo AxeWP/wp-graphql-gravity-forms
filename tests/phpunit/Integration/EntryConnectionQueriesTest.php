@@ -222,6 +222,13 @@ class EntryConnectionQueriesTest extends GFGraphQLTestCase {
 
 		$this->assertArrayNotHasKey( 'errors', $actual );
 		$this->assertCount( 1, $actual['data']['gfEntries']['nodes'] );
+
+		// Test without filtering by status.
+		$variables = [ 'status' => 'ALL' ];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertCount( 6, $actual['data']['gfEntries']['nodes'] );
 	}
 
 	/**
@@ -502,6 +509,192 @@ class EntryConnectionQueriesTest extends GFGraphQLTestCase {
 
 		$this->assertArrayNotHasKey( 'errors', $actual );
 		$this->assertCount( 0, $actual['data']['gfEntries']['nodes'] );
+
+		// Test filtering by field value (like). `%de` also looks like a URL-encoded character.
+		\GFAPI::update_entry_field( $this->entry_ids[0], $field_id, 'Another value' );
+
+		$variables = [
+			'fieldFilters' => [
+				[
+					'key'          => $field_id,
+					'operator'     => 'LIKE',
+					'stringValues' => [ '%default Text%' ],
+				],
+			],
+		];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertCount( 5, $actual['data']['gfEntries']['nodes'] );
+
+		// Test filtering by field value (not like).
+		$variables['fieldFilters'][0]['operator'] = 'NOT_LIKE';
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( [ $this->entry_ids[0] ], array_column( $actual['data']['gfEntries']['nodes'], 'databaseId' ) );
+	}
+
+	/**
+	 * Tests `fieldFilters` on Number fields, which are compared numerically.
+	 */
+	public function testEntriesQueryWithNumberFieldFilters(): void {
+		$helper  = $this->tester->getPropertyHelper( 'NumberField' );
+		$field   = $this->factory->field->create( $helper->values );
+		$form_id = $this->factory->form->create(
+			array_merge(
+				[ 'fields' => [ $field ] ],
+				$this->tester->getFormDefaultArgs()
+			)
+		);
+
+		$entry_ids = [];
+		foreach ( [ 2, 10, 30, 40 ] as $value ) {
+			$entry_ids[ $value ] = $this->factory->entry->create(
+				[
+					'form_id'    => $form_id,
+					'created_by' => $this->admin->ID,
+					$field['id'] => $value,
+				]
+			);
+		}
+
+		// Trashed entries should never match.
+		\GFAPI::update_entry_property( $entry_ids[40], 'status', 'trash' );
+
+		$query = '
+			query testNumberFieldFilters( $formIds: [ID], $fieldFilters: [EntriesFieldFiltersInput], $mode: FieldFiltersModeEnum ) {
+				gfEntries( where: { formIds: $formIds, fieldFilters: $fieldFilters, fieldFiltersMode: $mode } ) {
+					nodes {
+						... on GfSubmittedEntry {
+							databaseId
+						}
+					}
+				}
+			}
+		';
+
+		$number_filter = static fn ( string $operator, array $values ) => [
+			'key'       => (string) $field['id'],
+			'operator'  => $operator,
+			'intValues' => $values,
+		];
+		$first_entry   = [
+			'key'       => 'id',
+			'intValues' => [ $entry_ids[2] ],
+		];
+
+		// The comparison operators would match different entries if the values were compared as text.
+		$cases = [
+			'GREATER_THAN'          => [ [ $number_filter( 'GREATER_THAN', [ 9 ] ) ], 'ALL', [ 10, 30 ] ],
+			'GREATER_THAN_OR_EQUAL' => [ [ $number_filter( 'GREATER_THAN_OR_EQUAL', [ 10 ] ) ], 'ALL', [ 10, 30 ] ],
+			'LESS_THAN'             => [ [ $number_filter( 'LESS_THAN', [ 9 ] ) ], 'ALL', [ 2 ] ],
+			'LESS_THAN_OR_EQUAL'    => [ [ $number_filter( 'LESS_THAN_OR_EQUAL', [ 10 ] ) ], 'ALL', [ 2, 10 ] ],
+			'IN'                    => [ [ $number_filter( 'IN', [ 10, 40 ] ) ], 'ALL', [ 10 ] ],
+			'NOT_IN'                => [ [ $number_filter( 'NOT_IN', [ 10, 40 ] ) ], 'ALL', [ 2, 30 ] ],
+			'IN and another filter' => [ [ $number_filter( 'IN', [ 10, 40 ] ), $first_entry ], 'ALL', [] ],
+			'IN or another filter'  => [ [ $number_filter( 'IN', [ 10, 40 ] ), $first_entry ], 'ANY', [ 2, 10 ] ],
+		];
+
+		foreach ( $cases as $label => [ $field_filters, $mode, $expected ] ) {
+			$variables = [
+				'formIds'      => [ $form_id ],
+				'fieldFilters' => $field_filters,
+				'mode'         => $mode,
+			];
+
+			$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+			$this->assertArrayNotHasKey( 'errors', $actual, $label );
+
+			$matches = array_column( $actual['data']['gfEntries']['nodes'], 'databaseId' );
+			$this->assertSame( $expected, array_keys( array_intersect( $entry_ids, $matches ) ), $label );
+		}
+
+		// Comparison operators only accept a single value.
+		$variables = [
+			'formIds'      => [ $form_id ],
+			'fieldFilters' => [ $number_filter( 'GREATER_THAN', [ 1, 2 ] ) ],
+		];
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayHasKey( 'errors', $actual );
+		$this->assertStringContainsString( 'requires passing only a single value', $actual['errors'][0]['message'] );
+
+		$this->factory->entry->delete( $entry_ids );
+		$this->factory->form->delete( $form_id );
+	}
+
+	/**
+	 * Tests `GfForm.entries` with the `statusIn` connection arg.
+	 */
+	public function testFormEntriesWithStatusInFilter(): void {
+		\GFAPI::update_entry_property( $this->entry_ids[0], 'status', 'trash' );
+		\GFAPI::update_entry_property( $this->entry_ids[1], 'status', 'spam' );
+
+		$actual = $this->graphql(
+			[
+				'query'     => '
+					query( $id: ID! ) {
+						gfForm( id: $id, idType: DATABASE_ID ) {
+							entries( where: { statusIn: [ SPAM, TRASH ] } ) {
+								count
+							}
+						}
+					}
+				',
+				'variables' => [ 'id' => $this->form_id ],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( 2, $actual['data']['gfForm']['entries']['count'] );
+	}
+
+	/**
+	 * Tests `gfEntries` with the `statusIn` connection arg.
+	 */
+	public function testEntriesQueryWithStatusInFilter(): void {
+		wp_set_current_user( $this->admin->ID );
+
+		\GFAPI::update_entry_property( $this->entry_ids[0], 'status', 'trash' );
+		\GFAPI::update_entry_property( $this->entry_ids[1], 'status', 'spam' );
+
+		$query = '
+			query testStatusInFilter( $status: EntryStatusEnum, $statusIn: [EntryStatusEnum!] ) {
+				gfEntries( where: { status: $status, statusIn: $statusIn } ) {
+					nodes {
+						... on GfSubmittedEntry {
+							databaseId
+						}
+					}
+				}
+			}
+		';
+
+		$cases = [
+			'trash and spam'   => [ [ 'statusIn' => [ 'TRASH', 'SPAM' ] ], 2 ],
+			'single status'    => [ [ 'statusIn' => [ 'SPAM' ] ], 1 ],
+			'active and trash' => [ [ 'statusIn' => [ 'ACTIVE', 'TRASH' ] ], 5 ],
+			'includes ALL'     => [ [ 'statusIn' => [ 'SPAM', 'ALL' ] ], 6 ],
+			'takes precedence' => [
+				[
+					'status'   => 'ACTIVE',
+					'statusIn' => [ 'TRASH' ],
+				],
+				1,
+			],
+			'empty falls back' => [ [ 'statusIn' => [] ], 4 ],
+		];
+
+		foreach ( $cases as $label => [ $variables, $expected ] ) {
+			$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+			$this->assertArrayNotHasKey( 'errors', $actual, $label );
+			$this->assertCount( $expected, $actual['data']['gfEntries']['nodes'], $label );
+		}
 	}
 
 	/**
