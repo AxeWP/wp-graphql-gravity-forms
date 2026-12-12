@@ -201,6 +201,50 @@ mutation submit( $token: String ) {
 }
 ```
 
+## Honeypot Validation
+
+If a form has the Gravity Forms honeypot enabled (`GfForm.hasHoneypot`), you can render your own hidden honeypot input and submit its value with the other `fieldValues`. Gravity Forms then validates it as it would on a regular form.
+
+The field's `id` is calculated as **the highest field ID on the form + 1**, including any fields nested inside a Repeater. For example, if the highest field ID is `12`, the honeypot's `id` is `13`.
+
+```graphql
+mutation submit($honeypot: String) {
+  submitGfForm(
+    input: {
+      id: 50
+      fieldValues: [
+        # other form fields would go here.
+        {
+          # Honeypot
+          id: 13
+          value: $honeypot # Empty, unless it was filled out by a bot.
+        }
+      ]
+    }
+  ) {
+    errors {
+      id
+      message
+    }
+    confirmation {
+      message
+    }
+    entry {
+      databaseId
+    }
+  }
+}
+```
+
+If the honeypot has a value, the result depends on the form's honeypot setting in Gravity Forms:
+
+- **Create an entry and mark it as spam**: the entry is created with the `SPAM` status.
+- **Do not create an entry**: the mutation returns a `confirmation`, but `entry` is `null`.
+
+> [!NOTE]
+>
+> Adding a field to the form changes the honeypot's `id`, so calculate it from the form's current fields instead of hardcoding it.
+
 ## Submitting File Uploads
 
 To enable WPGraphQL support for submitting files (via the `fileUploadValues` or `postImageValues` inputs ), you must first install and activate the [WPGraphQL Upload](https://github.com/dre1080/wp-graphql-upload) extension, which will add the `Upload` scalar type to the GraphQL schema.
