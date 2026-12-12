@@ -223,13 +223,6 @@ class Entry extends AbstractInterface implements TypeWithConnections, TypeWithIn
 					];
 				},
 			],
-			/**
-			 * @todo
-			 *
-			 * Add support for these pricing properties that are only relevant
-			 * when a Gravity Forms payment gateway add-on is being used:
-			 * https://docs.gravityforms.com/entry-object/#pricing-properties
-			 */
 		];
 	}
 

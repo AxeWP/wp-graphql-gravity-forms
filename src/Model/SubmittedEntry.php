@@ -36,18 +36,20 @@ use WPGraphQL\Model\Model;
  * @property ?string                  $userAgent           The user agent of the user who created the entry.
  *
  * --- Fields specific to the model ---
+ * @property ?string                  $currency            The currency code of the entry.
  * @property ?int                     $databaseId          The database ID of the entry.
  * @property bool                     $isFulfilled         Whether the entry has been fulfilled.
  * @property bool                     $isStarred           Whether the entry has been starred.
  * @property bool                     $isRead              Whether the entry has been read.
  * @property ?float                   $paymentAmount       The payment amount of the entry.
- * @property ?string                  $paymentDate         The payment date of the entry.
+ * @property ?string                  $paymentDate         The payment date of the entry, in the site timezone.
+ * @property ?string                  $paymentDateGmt      The payment date of the entry, in GMT.
  * @property ?string                  $paymentMethod       The payment method of the entry.
  * @property ?string                  $paymentStatus       The payment status of the entry.
  * @property ?int                     $postDatabaseId      The database ID of the post the entry is associated with.
  * @property ?string                  $status              The status of the entry.
  * @property ?string                  $transactionId       The transaction ID of the entry.
- * @property ?string                  $transactionType     The transaction type of the entry.
+ * @property ?int                     $transactionType     The transaction type of the entry.
  *
  * @extends \WPGraphQL\Model\Model<array<int|string,mixed>>
  */
@@ -98,6 +100,9 @@ class SubmittedEntry extends Model {
 	 */
 	protected function init(): void {
 		if ( empty( $this->fields ) ) {
+			// Payment data needs a Gravity Forms capability, even if `graphql_gf_can_view_entries` makes the entry public.
+			$payment_capability = current_user_can( 'gform_full_access' ) ? 'gform_full_access' : 'gravityforms_view_entries';
+
 			$this->fields = [
 				// Interface fields.
 				'createdByDatabaseId' => fn (): ?int => ! empty( $this->data['created_by'] ) ? (int) $this->data['created_by'] : null,
@@ -122,14 +127,37 @@ class SubmittedEntry extends Model {
 				'isFulfilled'         => fn (): bool => ! empty( $this->data['is_fulfilled'] ),
 				'isStarred'           => fn (): bool => ! empty( $this->data['is_starred'] ),
 				'isRead'              => fn (): bool => ! empty( $this->data['is_read'] ),
-				'paymentAmount'       => fn (): ?float => isset( $this->data['payment_amount'] ) ? (float) $this->data['payment_amount'] : null,
-				'paymentDate'         => fn (): ?string => ! empty( $this->data['payment_date'] ) ? $this->data['payment_date'] : null,
-				'paymentMethod'       => fn (): ?string => ! empty( $this->data['payment_method'] ) ? $this->data['payment_method'] : null,
-				'paymentStatus'       => fn (): ?string => ! empty( $this->data['payment_status'] ) ? $this->data['payment_status'] : null,
+				'currency'            => fn (): ?string => ! empty( $this->data['currency'] ) ? $this->data['currency'] : null,
+				'paymentAmount'       => [
+					'callback'   => fn (): ?float => isset( $this->data['payment_amount'] ) ? (float) $this->data['payment_amount'] : null,
+					'capability' => $payment_capability,
+				],
+				'paymentDate'         => [
+					'callback'   => fn (): ?string => ! empty( $this->data['payment_date'] ) ? get_date_from_gmt( $this->data['payment_date'] ) : null,
+					'capability' => $payment_capability,
+				],
+				'paymentDateGmt'      => [
+					'callback'   => fn (): ?string => ! empty( $this->data['payment_date'] ) ? $this->data['payment_date'] : null,
+					'capability' => $payment_capability,
+				],
+				'paymentMethod'       => [
+					'callback'   => fn (): ?string => ! empty( $this->data['payment_method'] ) ? $this->data['payment_method'] : null,
+					'capability' => $payment_capability,
+				],
+				'paymentStatus'       => [
+					'callback'   => fn (): ?string => ! empty( $this->data['payment_status'] ) ? $this->data['payment_status'] : null,
+					'capability' => $payment_capability,
+				],
 				'postDatabaseId'      => fn (): ?int => ! empty( $this->data['post_id'] ) ? (int) $this->data['post_id'] : null,
 				'status'              => fn (): ?string => ! empty( $this->data['status'] ) ? $this->data['status'] : null,
-				'transactionId'       => fn (): ?string => ! empty( $this->data['transaction_id'] ) ? $this->data['transaction_id'] : null,
-				'transactionType'     => fn (): ?string => ! empty( $this->data['transaction_type'] ) ? $this->data['transaction_type'] : null,
+				'transactionId'       => [
+					'callback'   => fn (): ?string => ! empty( $this->data['transaction_id'] ) ? $this->data['transaction_id'] : null,
+					'capability' => $payment_capability,
+				],
+				'transactionType'     => [
+					'callback'   => fn (): ?int => ! empty( $this->data['transaction_type'] ) ? (int) $this->data['transaction_type'] : null,
+					'capability' => $payment_capability,
+				],
 			];
 		}
 	}
