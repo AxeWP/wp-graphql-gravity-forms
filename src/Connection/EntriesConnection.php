@@ -60,7 +60,7 @@ class EntriesConnection extends AbstractConnection {
 					'fromType'       => 'RootQuery',
 					'toType'         => SubmittedEntry::$type,
 					'fromFieldName'  => 'gfSubmittedEntries',
-					'connectionArgs' => self::get_filtered_connection_args( [ 'formIds', 'dateFilters', 'fieldFilters', 'fieldFiltersMode', 'isRead', 'isStarred', 'orderby', 'status' ] ),
+					'connectionArgs' => self::get_filtered_connection_args( [ 'formIds', 'dateFilters', 'fieldFilters', 'fieldFiltersMode', 'isRead', 'isStarred', 'orderby', 'status', 'statusIn' ] ),
 					'resolve'        => static function ( $root, array $args, AppContext $context, ResolveInfo $info ) {
 						return Factory::resolve_entries_connection( $root, $args, $context, $info );
 					},
@@ -108,7 +108,11 @@ class EntriesConnection extends AbstractConnection {
 			],
 			'status'           => [
 				'type'        => EntryStatusEnum::$type,
-				'description' => static fn () => __( 'Entry status. Default is "ACTIVE".', 'wp-graphql-gravity-forms' ),
+				'description' => static fn () => __( 'Entry status. Default is "ACTIVE". Ignored if `statusIn` is set.', 'wp-graphql-gravity-forms' ),
+			],
+			'statusIn'         => [
+				'type'        => [ 'list_of' => [ 'non_null' => EntryStatusEnum::$type ] ],
+				'description' => static fn () => __( 'Limit results to entries with one of these statuses. Takes precedence over `status`.', 'wp-graphql-gravity-forms' ),
 			],
 		];
 	}

@@ -35,6 +35,11 @@
 - feat: add `GfForm.columnLayout`, `GfForm.validationPlacement` and `FormField.layoutGroupId`.
 - feat: add `FormConfirmation.event` and `FormNotification.cc`.
 - fix: prevent an undefined array key warning for confirmations without a `pageId`.
+- feat: add the `GREATER_THAN`, `GREATER_THAN_OR_EQUAL`, `LESS_THAN`, `LESS_THAN_OR_EQUAL` and `NOT_LIKE` operators to `FieldFiltersOperatorEnum`.
+- feat: add the `statusIn` filter to `gfEntries`, `gfSubmittedEntries` and `GfForm.entries`.
+- fix: return entries of every status when filtering entries by `status: ALL`.
+- fix: respect the values of `IN` and `NOT_IN` field filters on Number fields.
+- fix: preserve `%` wildcards in `LIKE` field filters when they are followed by characters that look URL-encoded, such as `%default%`.
 
 ## [v0.13.4]
 

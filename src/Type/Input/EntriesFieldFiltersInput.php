@@ -42,7 +42,7 @@ class EntriesFieldFiltersInput extends AbstractInput {
 			],
 			'operator'     => [
 				'type'        => FieldFiltersOperatorInputEnum::$type,
-				'description' => static fn () => __( 'The operator to use for filtering.', 'wp-graphql-gravity-forms' ),
+				'description' => static fn () => __( 'The operator to use for filtering. The greater than and less than operators compare Number fields numerically if the form is known, and other form fields as text.', 'wp-graphql-gravity-forms' ),
 			],
 			// @todo - Is there a cleaner way to do this? Values can be any of these types.
 			'stringValues' => [

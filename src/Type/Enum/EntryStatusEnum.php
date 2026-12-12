@@ -23,6 +23,7 @@ class EntryStatusEnum extends AbstractEnum {
 
 	// Individual elements.
 	public const ACTIVE = 'active';
+	public const ALL    = 'ALL';
 	public const SPAM   = 'spam';
 	public const TRASH  = 'trash';
 
@@ -52,7 +53,7 @@ class EntryStatusEnum extends AbstractEnum {
 			],
 			'ALL'    => [
 				'description' => static fn () => __( 'All entries.', 'wp-graphql-gravity-forms' ),
-				'value'       => null,
+				'value'       => self::ALL,
 			],
 		];
 	}

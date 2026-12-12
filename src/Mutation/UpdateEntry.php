@@ -19,6 +19,7 @@ use GraphQL\Error\UserError;
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Data\EntryObjectMutation;
 use WPGraphQL\GF\Data\Factory;
+use WPGraphQL\GF\Type\Enum\EntryStatusEnum;
 use WPGraphQL\GF\Type\Input\FormFieldValuesInput;
 use WPGraphQL\GF\Type\Input\UpdateEntryMetaInput;
 use WPGraphQL\GF\Type\WPObject\Entry\SubmittedEntry;
@@ -164,7 +165,8 @@ class UpdateEntry extends AbstractMutation {
 	 * @throws \GraphQL\Error\UserError If the user can't trash or restore the entry.
 	 */
 	private static function get_status_change( array $input, array $entry ): ?string {
-		if ( empty( $input['entryMeta']['status'] ) ) {
+		// `ALL` is only meant for filtering, and isn't a status an entry can have.
+		if ( empty( $input['entryMeta']['status'] ) || EntryStatusEnum::ALL === $input['entryMeta']['status'] ) {
 			return null;
 		}
 

@@ -157,6 +157,24 @@ class UpdateEntryMutationTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests that `ALL` isn't saved as the entry status.
+	 */
+	public function testUpdateEntryStatusIgnoresAll(): void {
+		$actual = $this->graphql(
+			[
+				'query'     => $this->update_mutation(),
+				'variables' => [
+					'id'        => $this->entry_id,
+					'entryMeta' => [ 'status' => 'ALL' ],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( 'active', \GFAPI::get_entry( $this->entry_id )['status'] );
+	}
+
+	/**
 	 * Tests that trashing an entry requires the delete capability.
 	 */
 	public function testTrashEntryRequiresDeleteCapability(): void {
