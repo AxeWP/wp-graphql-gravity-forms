@@ -23,6 +23,9 @@ use WPGraphQL\GF\Data\Loader\EntriesLoader;
 use WPGraphQL\GF\Data\Loader\FormFieldsLoader;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
 use WPGraphQL\GF\Model;
+use WPGraphQL\GF\Type\WPObject\Entry\DraftEntry;
+use WPGraphQL\GF\Type\WPObject\Entry\SubmittedEntry;
+use WPGraphQL\GF\Type\WPObject\Form\Form;
 
 /**
  * Class - Factory
@@ -45,7 +48,7 @@ class Factory {
 	}
 
 	/**
-	 * Resolves Relay node for Gravity Forms types.
+	 * Resolves the GraphQL type name for Gravity Forms nodes.
 	 *
 	 * @param mixed $type     Node type.
 	 * @param mixed $node     Node object.
@@ -55,13 +58,13 @@ class Factory {
 	public static function resolve_node_type( $type, $node ) {
 		switch ( true ) {
 			case is_a( $node, Model\Form::class ):
-				$type = Model\Form::class;
+				$type = Form::$type;
 				break;
 			case is_a( $node, Model\SubmittedEntry::class ):
-				$type = Model\SubmittedEntry::class;
+				$type = SubmittedEntry::$type;
 				break;
 			case is_a( $node, Model\DraftEntry::class ):
-				$type = Model\DraftEntry::class;
+				$type = DraftEntry::$type;
 				break;
 		}
 
