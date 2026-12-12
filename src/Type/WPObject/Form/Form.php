@@ -139,6 +139,10 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 	 */
 	public static function get_fields(): array {
 		return [
+			'columnLayout'                 => [
+				'type'        => Enum\FormColumnLayoutEnum::$type,
+				'description' => static fn () => __( 'How fields fill empty space in a row when other fields in the row are hidden by conditional logic. Added in Gravity Forms 3.2.', 'wp-graphql-gravity-forms' ),
+			],
 			'confirmations'                => [
 				'type'        => [ 'list_of' => FormConfirmation::$type ],
 				'description' => static fn () => __( 'Contains the form confirmation settings such as confirmation text or redirect URL.', 'wp-graphql-gravity-forms' ),
@@ -250,6 +254,10 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 			'title'                        => [
 				'type'        => 'String',
 				'description' => static fn () => __( 'Form title.', 'wp-graphql-gravity-forms' ),
+			],
+			'validationPlacement'          => [
+				'type'        => Enum\FormValidationPlacementEnum::$type,
+				'description' => static fn () => __( 'Where field validation messages are displayed in relation to the field input.', 'wp-graphql-gravity-forms' ),
 			],
 			'version'                      => [
 				'type'        => 'String',
