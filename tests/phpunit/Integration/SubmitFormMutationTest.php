@@ -762,6 +762,227 @@ class SubmitFormMutationTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Data provider for honeypot submissions.
+	 *
+	 * @return array<string,array{0:string,1:string,2:?string}>
+	 */
+	public static function honeypotProvider(): array {
+		return [
+			'empty honeypot'         => [ 'spam', '', 'active' ],
+			'filled honeypot, spam'  => [ 'spam', 'I am a bot', 'spam' ],
+			'filled honeypot, abort' => [ 'abort', 'I am a bot', null ],
+		];
+	}
+
+	/**
+	 * Tests submitting a value for the honeypot field (#438).
+	 *
+	 * @param string  $action          The form's honeypot action.
+	 * @param string  $honeypot_value  The value submitted for the honeypot.
+	 * @param ?string $expected_status The expected entry status, or null when no entry should be created.
+	 *
+	 * @dataProvider honeypotProvider
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'honeypotProvider' )]
+	public function testSubmitWithHoneypot( string $action, string $honeypot_value, ?string $expected_status ): void {
+		$form        = $this->create_honeypot_form( $action );
+		$form_id     = $form['id'];
+		$field_id    = $form['fields'][0]->id;
+		$honeypot_id = (int) \GFFormsModel::get_next_field_id( $form['fields'] );
+
+		$query     = $this->honeypot_mutation();
+		$variables = [ 'input' => $this->honeypot_input( $form, $honeypot_value ) ];
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertEmpty( $actual['data']['submitGfForm']['errors'] );
+		$this->assertNotEmpty( $actual['data']['submitGfForm']['confirmation'] );
+
+		if ( null === $expected_status ) {
+			$this->assertEmpty( $actual['data']['submitGfForm']['entry'] );
+			$this->assertSame( 0, \GFAPI::count_entries( $form_id ) );
+		} else {
+			$entry_id = $actual['data']['submitGfForm']['entry']['databaseId'];
+			$entry    = \GFAPI::get_entry( $entry_id );
+
+			$this->assertSame( $expected_status, $entry['status'] );
+			$this->assertSame( 'Test', $entry[ $field_id ] );
+			$this->assertArrayNotHasKey( (string) $honeypot_id, $entry );
+
+			$this->factory->entry->delete( $entry_id );
+		}
+
+		$this->factory->form->delete( $form_id );
+	}
+
+	/**
+	 * Tests that a submission aborted by the honeypot doesn't affect later submissions in the same request.
+	 */
+	public function testSubmitAfterHoneypotAbort(): void {
+		$form = $this->create_honeypot_form( 'abort' );
+
+		$query = '
+			mutation SubmitForms( $bot:SubmitGfFormInput!, $human:SubmitGfFormInput! ) {
+				bot: submitGfForm(input:$bot) {
+					entry {
+						... on GfSubmittedEntry {
+							databaseId
+						}
+					}
+				}
+				human: submitGfForm(input:$human) {
+					entry {
+						... on GfSubmittedEntry {
+							databaseId
+						}
+					}
+				}
+			}
+		';
+
+		$variables = [
+			'bot'   => $this->honeypot_input( $form, 'I am a bot' ),
+			'human' => $this->honeypot_input( $form, '' ),
+		];
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertEmpty( $actual['data']['bot']['entry'] );
+		$this->assertNotEmpty( $actual['data']['human']['entry'] );
+		$this->assertSame( 1, \GFAPI::count_entries( $form['id'] ) );
+
+		$this->factory->entry->delete( $actual['data']['human']['entry']['databaseId'] );
+		$this->factory->form->delete( $form['id'] );
+	}
+
+	/**
+	 * Tests that a filled honeypot prevents a draft from being saved.
+	 */
+	public function testSubmitDraftWithHoneypot(): void {
+		$form = $this->create_honeypot_form( 'abort' );
+
+		$query     = $this->honeypot_mutation();
+		$variables = [ 'input' => $this->honeypot_input( $form, 'I am a bot' ) + [ 'saveAsDraft' => true ] ];
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertEmpty( $actual['data']['submitGfForm']['errors'] );
+		$this->assertNotEmpty( $actual['data']['submitGfForm']['confirmation'] );
+		$this->assertEmpty( $actual['data']['submitGfForm']['entry'] );
+		$this->assertEmpty( $actual['data']['submitGfForm']['resumeUrl'] );
+
+		$this->factory->form->delete( $form['id'] );
+	}
+
+	/**
+	 * Tests submitting a honeypot value when its input name is filtered.
+	 */
+	public function testSubmitWithFilteredHoneypotInputName(): void {
+		if ( ! method_exists( \Gravity_Forms\Gravity_Forms\Honeypot\GF_Honeypot_Handler::class, 'get_input_name' ) ) {
+			$this->markTestSkipped( 'The honeypot input name can only be filtered in Gravity Forms 2.9.16+.' );
+		}
+
+		$form = $this->create_honeypot_form( 'spam' );
+
+		$filter = static fn (): string => 'custom_honeypot';
+		add_filter( 'gform_honeypot_input_name', $filter );
+
+		$query     = $this->honeypot_mutation();
+		$variables = [ 'input' => $this->honeypot_input( $form, 'I am a bot' ) ];
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		remove_filter( 'gform_honeypot_input_name', $filter );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+
+		$entry_id = $actual['data']['submitGfForm']['entry']['databaseId'];
+
+		$this->assertSame( 'spam', \GFAPI::get_entry( $entry_id )['status'] );
+
+		$this->factory->entry->delete( $entry_id );
+		$this->factory->form->delete( $form['id'] );
+	}
+
+	/**
+	 * Creates a form with a text field and the honeypot enabled.
+	 *
+	 * @param string $action The form's honeypot action.
+	 *
+	 * @return array<string,mixed> The form object.
+	 */
+	private function create_honeypot_form( string $action ): array {
+		$helper  = $this->tester->getPropertyHelper( 'TextField' );
+		$form_id = $this->factory->form->create(
+			array_merge(
+				$this->tester->getFormDefaultArgs(),
+				[
+					'fields'         => [ $this->factory->field->create( $helper->values ) ],
+					'enableHoneypot' => true,
+					'honeypotAction' => $action,
+				]
+			)
+		);
+
+		return \GFAPI::get_form( $form_id );
+	}
+
+	/**
+	 * Gets the mutation input for a form created with `create_honeypot_form()`.
+	 *
+	 * @param array<string,mixed> $form           The form object.
+	 * @param string              $honeypot_value The value submitted for the honeypot.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function honeypot_input( array $form, string $honeypot_value ): array {
+		return [
+			'id'          => $form['id'],
+			'fieldValues' => [
+				[
+					'id'    => $form['fields'][0]->id,
+					'value' => 'Test',
+				],
+				[
+					'id'    => (int) \GFFormsModel::get_next_field_id( $form['fields'] ),
+					'value' => $honeypot_value,
+				],
+			],
+		];
+	}
+
+	/**
+	 * Gets the mutation used by the honeypot tests.
+	 */
+	private function honeypot_mutation(): string {
+		return '
+			mutation SubmitForm( $input:SubmitGfFormInput! ) {
+				submitGfForm(input:$input) {
+					confirmation {
+						type
+					}
+					entry {
+						... on GfSubmittedEntry {
+							databaseId
+						}
+						... on GfDraftEntry {
+							resumeToken
+						}
+					}
+					errors {
+						id
+						message
+					}
+					resumeUrl
+				}
+			}
+		';
+	}
+
+	/**
 	 * Creates the mutation.
 	 */
 	public function submit_mutation(): string {

@@ -408,11 +408,18 @@ class GFUtils {
 			$source_page,
 		);
 
+		if ( is_array( $submission ) ) {
+			$submission = self::maybe_add_aborted_confirmation( $submission, GFFormDisplay::$submission[ $form_id ] ?? [] );
+		}
+
 		// Cleanup GF state.
 		unset( $_POST );
 		\GFFormsModel::flush_current_lead();
 		\GFFormDisplay::$submission = [];
 		self::flush_form_state();
+
+		// Older GF versions only clear the cached honeypot result after a completed submission, so an aborted one would also abort later submissions of the same form.
+		\GFCache::delete( "honeypot_{$form_id}" );
 
 		// GF 3.0+ caches validation results on the (in-memory cached) field objects, which would leak into later submissions of the same form.
 		\GFFormsModel::flush_current_forms();
@@ -420,6 +427,39 @@ class GFUtils {
 		if ( $submission instanceof \WP_Error ) {
 			throw new UserError( esc_html( $submission->get_error_message() ) );
 		}
+
+		return $submission;
+	}
+
+	/**
+	 * Adds the confirmation to the result of an aborted submission, e.g. when the honeypot is filled and its action is `abort`.
+	 *
+	 * GFAPI::submit_form() only includes it since Gravity Forms 2.9.8. Older versions return an empty list of validation messages instead.
+	 *
+	 * @todo Remove when Gravity Forms < 2.9.8 is no longer supported.
+	 *
+	 * @param array<string,mixed> $submission The result from GFAPI::submit_form().
+	 * @param array<string,mixed> $details    The submission details stored by GFFormDisplay.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function maybe_add_aborted_confirmation( array $submission, array $details ): array {
+		// The confirmation is only generated for submissions that passed field validation.
+		if ( ! empty( $submission['is_valid'] ) || ! empty( $submission['validation_messages'] ) || isset( $submission['confirmation_type'] ) || empty( $details['confirmation_message'] ) ) {
+			return $submission;
+		}
+
+		$confirmation = $details['confirmation_message'];
+		$is_redirect  = is_array( $confirmation ) && isset( $confirmation['redirect'] );
+
+		$submission['confirmation_type']    = $is_redirect ? 'redirect' : 'message';
+		$submission['confirmation_message'] = $is_redirect ? '' : $confirmation;
+
+		if ( $is_redirect ) {
+			$submission['confirmation_redirect'] = $confirmation['redirect'];
+		}
+
+		unset( $submission['validation_messages'] );
 
 		return $submission;
 	}

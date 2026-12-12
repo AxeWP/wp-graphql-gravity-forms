@@ -227,9 +227,18 @@ class SubmitForm extends AbstractMutation {
 	 */
 	private static function prepare_field_values( array $field_values, array $form, bool $save_as_draft ): array {
 		$formatted_values = [];
+		$honeypot_handler = self::get_honeypot_handler( $form );
+		$honeypot_id      = null !== $honeypot_handler ? (int) $honeypot_handler->get_honeypot_field_id( $form ) : null;
+		$honeypot_value   = null;
 
 		// Prepares field values to a format GF can understand.
 		foreach ( $field_values as $values ) {
+			// The honeypot value is passed straight to Gravity Forms.
+			if ( null !== $honeypot_id && $honeypot_id === $values['id'] ) {
+				$honeypot_value = (string) ( $values['value'] ?? '' );
+				continue;
+			}
+
 			$field_value_input = EntryObjectMutation::get_field_value_input( $values, $form, $save_as_draft );
 
 			$field_value_input->add_value_to_submission( $formatted_values );
@@ -239,7 +248,33 @@ class SubmitForm extends AbstractMutation {
 			$formatted_values = self::add_missing_product_values( $formatted_values, $form );
 		}
 
-		return EntryObjectMutation::rename_field_names_for_submission( $formatted_values );
+		$formatted_values = EntryObjectMutation::rename_field_names_for_submission( $formatted_values );
+
+		if ( null !== $honeypot_handler && null !== $honeypot_value ) {
+			// GF 2.9.16+ lets the input name be filtered.
+			$input_name = method_exists( $honeypot_handler, 'get_input_name' ) // @phpstan-ignore function.alreadyNarrowedType (Missing before GF 2.9.16.)
+				? $honeypot_handler->get_input_name( $form )
+				: sprintf( 'input_%d', $honeypot_id );
+
+			$formatted_values[ $input_name ] = $honeypot_value;
+		}
+
+		return $formatted_values;
+	}
+
+	/**
+	 * Gets the Gravity Forms honeypot handler, if the honeypot is enabled for the form.
+	 *
+	 * @param array<string,mixed> $form The form object.
+	 */
+	private static function get_honeypot_handler( array $form ): ?\Gravity_Forms\Gravity_Forms\Honeypot\GF_Honeypot_Handler {
+		if ( empty( $form['enableHoneypot'] ) || ! class_exists( '\Gravity_Forms\Gravity_Forms\Honeypot\GF_Honeypot_Service_Provider' ) ) {
+			return null;
+		}
+
+		$handler = \GFForms::get_service_container()->get( \Gravity_Forms\Gravity_Forms\Honeypot\GF_Honeypot_Service_Provider::GF_HONEYPOT_HANDLER );
+
+		return $handler instanceof \Gravity_Forms\Gravity_Forms\Honeypot\GF_Honeypot_Handler ? $handler : null;
 	}
 
 	/**
