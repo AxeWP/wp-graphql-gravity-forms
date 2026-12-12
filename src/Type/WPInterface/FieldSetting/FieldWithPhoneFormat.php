@@ -41,12 +41,13 @@ class FieldWithPhoneFormat extends AbstractFieldSetting {
 			'phoneFormatType'          => [
 				'type'        => PhoneFieldFormatEnum::$type,
 				'description' => static fn () => __( 'Determines the allowed format for phones. If the phone value does not conform with the specified format, the field will fail validation.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static fn ( FormField $field ) => $field->gfField->phoneFormat,
+				'resolve'     => static fn ( FormField $field ) => PhoneFieldFormatEnum::normalize( $field->gfField->phoneFormat ),
 			],
 			'phoneFormat'              => [
 				'type'              => PhoneFieldFormatEnum::$type,
 				'deprecationReason' => static fn () => __( 'Use `phoneFormatType` instead. The GraphQL type for this field will change in the next breaking release.', 'wp-graphql-gravity-forms' ),
 				'description'       => static fn () => __( 'Determines the allowed format for phones. If the phone value does not conform with the specified format, the field will fail validation.', 'wp-graphql-gravity-forms' ),
+				'resolve'           => static fn ( FormField $field ) => PhoneFieldFormatEnum::normalize( $field->gfField->phoneFormat ),
 			],
 			'_phoneFormatExperimental' => [
 				'type'              => PhoneFormat::$type,

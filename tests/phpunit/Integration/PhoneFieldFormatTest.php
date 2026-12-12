@@ -59,10 +59,21 @@ class PhoneFieldFormatTest extends GFGraphQLTestCase {
 	}
 
 	/**
-	 * Test that the standard phone format returns all properties.
+	 * Tests the built-in phone formats.
+	 *
+	 * @param string                $phone_format The stored phone format.
+	 * @param string                $expected     The expected GraphQL format type.
+	 * @param array<string,?string> $definition   The expected mask, regex, and instruction.
+	 *
+	 * @dataProvider phoneFormatProvider
 	 */
-	public function testStandardPhoneFormat(): void {
-		$this->form_id = $this->create_phone_form( [ 'phoneFormat' => 'standard' ] );
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'phoneFormatProvider' )]
+	public function testPhoneFormat( string $phone_format, string $expected, array $definition ): void {
+		if ( 'formatted' === $phone_format && version_compare( \GFForms::$version, '3.0.0', '<' ) ) {
+			$this->markTestSkipped( 'The formatted phone format requires Gravity Forms 3.0+.' );
+		}
+
+		$this->form_id = $this->create_phone_form( [ 'phoneFormat' => $phone_format ] );
 
 		$query = '
 			query ($id: ID!) {
@@ -73,10 +84,10 @@ class PhoneFieldFormatTest extends GFGraphQLTestCase {
 								phoneFormatType
 								_phoneFormatExperimental {
 									label
+									type
 									mask
 									regex
 									instruction
-									type
 								}
 							}
 						}
@@ -89,63 +100,54 @@ class PhoneFieldFormatTest extends GFGraphQLTestCase {
 		$response  = $this->graphql( compact( 'query', 'variables' ) );
 
 		$this->assertArrayNotHasKey( 'errors', $response );
-		$this->assertEquals( 'STANDARD', $response['data']['gfForm']['formFields']['nodes'][0]['phoneFormatType'] );
 
-		$properties = $response['data']['gfForm']['formFields']['nodes'][0]['_phoneFormatExperimental'];
-		$this->assertNotNull( $properties );
-		$this->assertNotNull( $properties['label'] );
-		$this->assertNotNull( $properties['mask'] );
-		$this->assertNotNull( $properties['regex'] );
-		$this->assertNotNull( $properties['instruction'] );
-		$this->assertEquals( 'STANDARD', $properties['type'] );
+		$field = $response['data']['gfForm']['formFields']['nodes'][0];
+		$this->assertSame( $expected, $field['phoneFormatType'] );
+
+		$properties = $field['_phoneFormatExperimental'];
+		$this->assertNotEmpty( $properties['label'] );
+		unset( $properties['label'] );
+
+		$this->assertSame( [ 'type' => $expected ] + $definition, $properties );
 	}
 
 	/**
-	 * Test that the international phone format returns null for mask, regex, and instruction.
+	 * Data provider for testPhoneFormat().
+	 *
+	 * @return array<string,array{string,string,array<string,?string>}>
 	 */
-	public function testInternationalPhoneFormat(): void {
-		$this->form_id = $this->create_phone_form( [ 'phoneFormat' => 'international' ] );
+	public static function phoneFormatProvider(): array {
+		$without_mask = [
+			'mask'        => null,
+			'regex'       => null,
+			'instruction' => null,
+		];
 
-		$query = '
-			query ($id: ID!) {
-				gfForm(id: $id, idType: DATABASE_ID) {
-					formFields {
-						nodes {
-							... on PhoneField {
-								phoneFormatType
-								_phoneFormatExperimental {
-									label
-									mask
-									regex
-									instruction
-									type
-								}
-							}
-						}
-					}
-				}
-			}
-		';
-
-		$variables = [ 'id' => $this->form_id ];
-		$response  = $this->graphql( compact( 'query', 'variables' ) );
-
-		$this->assertArrayNotHasKey( 'errors', $response );
-		$this->assertEquals( 'INTERNATIONAL', $response['data']['gfForm']['formFields']['nodes'][0]['phoneFormatType'] );
-
-		$properties = $response['data']['gfForm']['formFields']['nodes'][0]['_phoneFormatExperimental'];
-		$this->assertNotNull( $properties );
-		$this->assertNotNull( $properties['label'] );
-		$this->assertNull( $properties['mask'] );
-		$this->assertNull( $properties['regex'] );
-		$this->assertNull( $properties['instruction'] );
-		$this->assertEquals( 'INTERNATIONAL', $properties['type'] );
+		return [
+			'US standard'                => [
+				'standard',
+				'STANDARD',
+				[
+					'mask'        => '(999) 999-9999',
+					'regex'       => '/^\D?(\d{3})\D?\D?(\d{3})\D?(\d{4})$/',
+					'instruction' => '(###) ###-####',
+				],
+			],
+			'international, unformatted' => [ 'international', 'INTERNATIONAL', $without_mask ],
+			'international, formatted'   => [ 'formatted', 'FORMATTED', $without_mask ],
+		];
 	}
 
 	/**
-	 * Test that a custom phone format added via filter is supported.
+	 * Tests a custom phone format, with and without adding it to the enum.
+	 *
+	 * @param bool    $is_in_enum Whether the format is added to the enum.
+	 * @param ?string $expected   The expected GraphQL format type.
+	 *
+	 * @dataProvider customPhoneFormatProvider
 	 */
-	public function testCustomPhoneFormat(): void {
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'customPhoneFormatProvider' )]
+	public function testCustomPhoneFormat( bool $is_in_enum, ?string $expected ): void {
 		$custom_format = [
 			'label'       => 'UK Format',
 			'mask'        => '+44 9999 999999',
@@ -160,6 +162,20 @@ class PhoneFieldFormatTest extends GFGraphQLTestCase {
 				return $formats;
 			}
 		);
+
+		if ( $is_in_enum ) {
+			add_filter(
+				'graphql_PhoneFieldFormatEnum_values',
+				static function ( $values ) {
+					$values['UK'] = [
+						'description' => 'UK phone number format.',
+						'value'       => 'uk',
+					];
+					return $values;
+				}
+			);
+			$this->clearSchema();
+		}
 
 		// Use the property helper but override phoneFormat after creation.
 		$field_helper       = $this->tester->getPropertyHelper( 'PhoneField' );
@@ -179,7 +195,10 @@ class PhoneFieldFormatTest extends GFGraphQLTestCase {
 					formFields {
 						nodes {
 							... on PhoneField {
+								phoneFormatType
+								phoneFormat
 								_phoneFormatExperimental {
+									type
 									label
 									mask
 									regex
@@ -195,15 +214,37 @@ class PhoneFieldFormatTest extends GFGraphQLTestCase {
 		$variables = [ 'id' => $this->form_id ];
 		$response  = $this->graphql( compact( 'query', 'variables' ) );
 
+		// Clean up before asserting, so a failure doesn't affect later tests.
+		remove_all_filters( 'gform_phone_formats' );
+		remove_all_filters( 'graphql_PhoneFieldFormatEnum_values' );
+		$this->clearSchema();
+
 		$this->assertArrayNotHasKey( 'errors', $response );
 
-		$properties = $response['data']['gfForm']['formFields']['nodes'][0]['_phoneFormatExperimental'];
-		$this->assertNotNull( $properties );
-		$this->assertEquals( $custom_format['label'], $properties['label'] );
-		$this->assertEquals( $custom_format['mask'], $properties['mask'] );
-		$this->assertEquals( $custom_format['regex'], $properties['regex'] );
-		$this->assertEquals( $custom_format['instruction'], $properties['instruction'] );
+		$field = $response['data']['gfForm']['formFields']['nodes'][0];
+		$this->assertSame( $expected, $field['phoneFormatType'] );
+		$this->assertSame( $expected, $field['phoneFormat'] );
+		$this->assertSame( [ 'type' => $expected ] + $custom_format, $field['_phoneFormatExperimental'] );
 
-		remove_all_filters( 'gform_phone_formats' );
+		// Unsupported formats should explain how to add them.
+		$debug_messages = wp_json_encode( array_column( $response['extensions']['debug'] ?? [], 'message' ) );
+
+		if ( $is_in_enum ) {
+			$this->assertStringNotContainsString( 'graphql_PhoneFieldFormatEnum_values', $debug_messages );
+		} else {
+			$this->assertStringContainsString( 'graphql_PhoneFieldFormatEnum_values', $debug_messages );
+		}
+	}
+
+	/**
+	 * Data provider for testCustomPhoneFormat().
+	 *
+	 * @return array<string,array{bool,?string}>
+	 */
+	public static function customPhoneFormatProvider(): array {
+		return [
+			'not in the enum'   => [ false, null ],
+			'added to the enum' => [ true, 'UK' ],
+		];
 	}
 }

@@ -14,6 +14,7 @@ namespace WPGraphQL\GF\Utils;
 
 use GF_Fields;
 use GraphQL\Error\UserError;
+use GraphQL\Type\Definition\EnumType;
 use GraphQLRelay\Relay;
 use WPGraphQL\GF\Data\Loader\DraftEntriesLoader;
 use WPGraphQL\GF\Data\Loader\EntriesLoader;
@@ -383,6 +384,38 @@ class Utils {
 		}
 
 		return absint( $id_parts['id'] );
+	}
+
+	/**
+	 * Gets a stored value if the GraphQL enum supports it, or null if it doesn't.
+	 *
+	 * Checks the registered enum, so values added with the `graphql_{$type_name}_values` filter are supported.
+	 *
+	 * @param string $type_name The GraphQL enum type name.
+	 * @param mixed  $value     The stored value.
+	 */
+	public static function get_supported_enum_value( string $type_name, $value ): ?string {
+		if ( ! is_string( $value ) || '' === $value ) {
+			return null;
+		}
+
+		$type = \WPGraphQL::get_type_registry()->get_type( $type_name );
+
+		if ( $type instanceof EnumType && in_array( $value, array_column( $type->getValues(), 'value' ), true ) ) {
+			return $value;
+		}
+
+		graphql_debug(
+			sprintf(
+				// translators: 1: The stored value, 2: The GraphQL enum type name, 3: The filter name.
+				__( 'The value "%1$s" is not supported by `%2$s`, so it was resolved to null. To support it, register it to the WPGraphQL enum with `add_filter( \'%3$s\', ... )`.', 'wp-graphql-gravity-forms' ),
+				$value,
+				$type_name,
+				'graphql_' . $type_name . '_values'
+			)
+		);
+
+		return null;
 	}
 
 	/**

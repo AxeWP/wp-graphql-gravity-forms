@@ -25,6 +25,7 @@ class FormFieldSubLabelPlacementEnum extends AbstractEnum {
 	public const ABOVE   = 'above';
 	public const BELOW   = 'below';
 	public const INHERIT = 'inherit';
+	public const HIDDEN  = 'hidden_label';
 
 	/**
 	 * {@inheritDoc}
@@ -45,6 +46,10 @@ class FormFieldSubLabelPlacementEnum extends AbstractEnum {
 			'BELOW'   => [
 				'description' => static fn () => __( 'The sub-label is displayed below the sub-field input.', 'wp-graphql-gravity-forms' ),
 				'value'       => self::BELOW,
+			],
+			'HIDDEN'  => [
+				'description' => static fn () => __( 'The sub-label is hidden.', 'wp-graphql-gravity-forms' ),
+				'value'       => self::HIDDEN,
 			],
 			'INHERIT' => [
 				'description' => static fn () => __( 'Field label is inherited from the form defaults.', 'wp-graphql-gravity-forms' ),

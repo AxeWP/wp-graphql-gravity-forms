@@ -46,6 +46,7 @@ class FormNotificationRouting extends AbstractObject {
 			'operator' => [
 				'type'        => FormRuleOperatorEnum::$type,
 				'description' => static fn () => __( 'Operator to be used when evaluating this rule.', 'wp-graphql-gravity-forms' ),
+				'resolve'     => static fn ( $source ) => FormRuleOperatorEnum::normalize( $source['operator'] ?? null ),
 			],
 			'value'    => [
 				'type'        => 'String',
