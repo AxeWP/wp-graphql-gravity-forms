@@ -136,6 +136,71 @@ class SubmitFormMutationTest extends GFGraphQLTestCase {
 		$this->factory->form->delete( $form_id );
 	}
 
+	/**
+	 * Tests that a validation error on an unsupported field is still returned, without its connected field.
+	 */
+	public function testSubmitFormWithUnsupportedFieldError(): void {
+		$fields = [
+			$this->factory->field->create( $this->tester->getPropertyHelper( 'TextField', [ 'id' => 1 ] )->values ),
+			\GF_Fields::create(
+				[
+					'id'         => 2,
+					'type'       => 'repeater',
+					'label'      => 'Attendees',
+					'isRequired' => true,
+					'fields'     => [
+						[
+							'id'    => 3,
+							'type'  => 'text',
+							'label' => 'Name',
+						],
+					],
+				]
+			),
+		];
+
+		$form_id = $this->factory->form->create( array_merge( [ 'fields' => $fields ], $this->tester->getFormDefaultArgs() ) );
+
+		$query     = '
+			mutation ( $input: SubmitGfFormInput! ) {
+				submitGfForm( input: $input ) {
+					errors {
+						id
+						connectedFormField {
+							databaseId
+						}
+					}
+				}
+			}
+		';
+		$variables = [
+			'input' => [
+				'id'          => $form_id,
+				'fieldValues' => [
+					[
+						'id'    => 1,
+						'value' => 'Test',
+					],
+				],
+			],
+		];
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->factory->form->delete( $form_id );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertEquals(
+			[
+				[
+					'id'                 => 2,
+					'connectedFormField' => null,
+				],
+			],
+			$actual['data']['submitGfForm']['errors']
+		);
+	}
+
 	public function testSubmitWithUrlConfirmation(): void {
 		// Create Form.
 		$helper = $this->tester->getPropertyHelper( 'TextField' );

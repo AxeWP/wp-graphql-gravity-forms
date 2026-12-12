@@ -17,6 +17,7 @@ use WPGraphQL;
 use WPGraphQL\Data\Loader\AbstractDataLoader;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
 use WPGraphQL\GF\Model\FormField;
+use WPGraphQL\GF\Utils\Utils;
 
 /**
  * Class - FormFieldsLoader
@@ -142,6 +143,12 @@ class FormFieldsLoader extends AbstractDataLoader {
 					$form_field = $field;
 					break;
 				}
+			}
+
+			// Missing and unsupported fields can't be resolved to a GraphQL type.
+			if ( null === $form_field || empty( Utils::get_supported_form_fields( [ $form_field ] ) ) ) {
+				$loaded_fields[ $key ] = null;
+				continue;
 			}
 
 			$loaded_fields[ $key ] = [
