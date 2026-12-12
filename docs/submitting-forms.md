@@ -65,7 +65,7 @@ The `fieldValues` input takes an array of objects containing the `id` of the fie
             city: "Washington"
             state: "DC"
             zip: "20500"
-            country: "USA"
+            country: US
           }
         }
         {

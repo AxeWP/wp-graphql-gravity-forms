@@ -7,10 +7,8 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
-use Tests\WPGraphQL\GF\Helper\GFHelpers\GFHelpers;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
-use WPGraphQL\GF\Type\Enum\AddressFieldCountryEnum;
 
 /**
  * Class -AddressFieldTest
@@ -49,6 +47,208 @@ class AddressFieldTest extends FormFieldTestCase implements FormFieldTestCaseInt
 	 */
 	public function testUpdateDraft(): void {
 		$this->runTestUpdateDraft();
+	}
+
+	/**
+	 * Tests that country codes stored by Gravity Forms 3.0.3+ resolve, along with entries that store the country name.
+	 */
+	public function testCountryCodeValue(): void {
+		$query = '
+			query( $id: ID! ) {
+				gfEntry( id: $id, idType: DATABASE_ID ) {
+					formFields {
+						nodes {
+							... on AddressField {
+								addressValues {
+									country
+								}
+							}
+						}
+					}
+				}
+			}
+		';
+
+		$cases = [
+			'US'            => 'US',
+			'United States' => 'US',
+			'Atlantis'      => null,
+		];
+
+		foreach ( $cases as $stored => $expected ) {
+			$entry_id = \GFAPI::add_entry(
+				[
+					'form_id'                           => $this->form_id,
+					$this->fields[0]['inputs'][0]['id'] => '1 Main St.',
+					$this->fields[0]['inputs'][5]['id'] => $stored,
+				]
+			);
+
+			$actual = $this->graphql(
+				[
+					'query'     => $query,
+					'variables' => [ 'id' => $entry_id ],
+				]
+			);
+
+			$this->assertArrayNotHasKey( 'errors', $actual, $stored );
+			$address = $actual['data']['gfEntry']['formFields']['nodes'][0]['addressValues'];
+			$this->assertSame( $expected, $address['country'], $stored );
+
+			\GFAPI::delete_entry( $entry_id );
+		}
+	}
+
+	/**
+	 * Data provider for submissions to an Address field with a fixed country.
+	 *
+	 * @return array<string,array{0:?array<string,string>,1:bool}>
+	 */
+	public static function fixedCountryProvider(): array {
+		$address = [
+			'street' => '123 Main St.',
+			'city'   => 'Rochester Hills',
+			'state'  => 'Michigan',
+			'zip'    => '48306',
+		];
+
+		return [
+			'with country'           => [ $address + [ 'country' => 'US' ], false ],
+			'without country'        => [ $address, false ],
+			'without address'        => [ null, false ],
+			'draft, with country'    => [ $address + [ 'country' => 'US' ], true ],
+			'draft, without country' => [ $address, true ],
+			'draft, without address' => [ null, true ],
+		];
+	}
+
+	/**
+	 * Tests that the country passes Gravity Forms state validation, which the form editor enables by default.
+	 *
+	 * @param ?array<string,string> $address  The submitted address, or null to leave it out.
+	 * @param bool                  $is_draft Whether to submit the entry from a draft.
+	 *
+	 * @dataProvider fixedCountryProvider
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'fixedCountryProvider' )]
+	public function testSubmitFixedCountry( ?array $address, bool $is_draft ): void {
+		$field = $this->factory->field->create(
+			array_merge(
+				$this->property_helper->values,
+				[
+					'addressType'       => 'us',
+					'allowsPrepopulate' => false,
+					'defaultCountry'    => '',
+					'defaultState'      => '',
+					'validateState'     => true,
+				]
+			)
+		);
+
+		// The factory generates random defaults for the inputs, which would be used as the expected state.
+		$field['inputs'] = array_map(
+			static function ( array $input ): array {
+				unset( $input['defaultValue'], $input['isHidden'] );
+				return $input;
+			},
+			$field['inputs']
+		);
+
+		$text_field = $this->factory->field->create( array_merge( $this->tester->getPropertyHelper( 'TextField' )->values, [ 'id' => 50 ] ) );
+		$form_id    = $this->factory->form->create( array_merge( $this->tester->getFormDefaultArgs(), [ 'fields' => [ $field, $text_field ] ] ) );
+
+		$field_values = [
+			[
+				'id'    => 50,
+				'value' => 'Test',
+			],
+		];
+
+		if ( null !== $address ) {
+			$field_values[] = [
+				'id'            => $field['id'],
+				'addressValues' => $address,
+			];
+		}
+
+		$actual = $this->graphql(
+			[
+				'query'     => '
+					mutation( $input: SubmitGfFormInput! ) {
+						submitGfForm( input: $input ) {
+							errors {
+								id
+								message
+							}
+							entry {
+								... on GfSubmittedEntry {
+									databaseId
+								}
+								... on GfDraftEntry {
+									resumeToken
+								}
+							}
+						}
+					}
+				',
+				'variables' => [
+					'input' => [
+						'id'          => $form_id,
+						'saveAsDraft' => $is_draft,
+						'fieldValues' => $field_values,
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertEmpty( $actual['data']['submitGfForm']['errors'] );
+
+		$submitted = $actual['data']['submitGfForm'];
+
+		if ( $is_draft ) {
+			$actual = $this->graphql(
+				[
+					'query'     => '
+						mutation( $id: ID! ) {
+							submitGfDraftEntry( input: { id: $id, idType: RESUME_TOKEN } ) {
+								errors {
+									id
+									message
+								}
+								entry {
+									databaseId
+								}
+							}
+						}
+					',
+					'variables' => [ 'id' => $submitted['entry']['resumeToken'] ],
+				]
+			);
+
+			$this->assertArrayNotHasKey( 'errors', $actual );
+			$this->assertEmpty( $actual['data']['submitGfDraftEntry']['errors'] );
+
+			$submitted = $actual['data']['submitGfDraftEntry'];
+		}
+
+		$entry_id = $submitted['entry']['databaseId'];
+		$entry    = \GFAPI::get_entry( $entry_id );
+
+		// Gravity Forms < 3.0 doesn't require the country, so it's only stored if it was submitted.
+		$is_stored = isset( $address['country'] ) || method_exists( \GF_Field_Address::class, 'get_selected_address_type' );
+
+		$this->assertSame( $is_stored ? $this->stored_country() : '', $entry[ $field['inputs'][5]['id'] ] );
+
+		$this->factory->entry->delete( $entry_id );
+		$this->factory->form->delete( $form_id );
+	}
+
+	/**
+	 * Gets the country as stored by Gravity Forms. Versions before 3.0.3 store the country name instead of the code.
+	 */
+	private function stored_country(): string {
+		return method_exists( \GF_Field_Address::class, 'get_country_name' ) ? 'US' : 'United States';
 	}
 
 	/**
@@ -354,6 +554,6 @@ class AddressFieldTest extends FormFieldTestCase implements FormFieldTestCaseInt
 		$this->assertEquals( $this->field_value['city'], $actual_entry[ $form['fields'][0]['inputs'][2]['id'] ], 'Submit mutation entry value 3 not equal' );
 		$this->assertEquals( $this->field_value['state'], $actual_entry[ $form['fields'][0]['inputs'][3]['id'] ], 'Submit mutation entry value 4 not equal' );
 		$this->assertEquals( $this->field_value['zip'], $actual_entry[ $form['fields'][0]['inputs'][4]['id'] ], 'Submit mutation entry value 5 not equal' );
-		$this->assertEquals( $this->field_value['country'], GFHelpers::get_enum_for_value( AddressFieldCountryEnum::$type, $actual_entry[ $form['fields'][0]['inputs'][5]['id'] ], 'Submit mutation entry value 6 not equal' ) );
+		$this->assertEquals( $this->stored_country(), $actual_entry[ $form['fields'][0]['inputs'][5]['id'] ], 'Submit mutation entry value 6 not equal' );
 	}
 }

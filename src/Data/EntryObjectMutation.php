@@ -172,6 +172,47 @@ class EntryObjectMutation {
 	}
 
 	/**
+	 * Adds the country of any Address fields with a fixed country (e.g. the US and Canadian address types), if it wasn't submitted.
+	 *
+	 * Gravity Forms submits it in a hidden input, and 3.0+ fails state validation when it's missing.
+	 *
+	 * @param array<string,mixed> $values The field values, keyed by input name.
+	 * @param array<string,mixed> $form   The form object.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function add_missing_address_countries( array $values, array $form ): array {
+		foreach ( $form['fields'] as $field ) {
+			/**
+			 * GF_Field_Address::get_selected_address_type() was added in Gravity Forms 3.0. Older versions don't validate the country.
+			 *
+			 * @todo Remove when Gravity Forms < 3.0 is no longer supported.
+			 */
+			// @phpstan-ignore function.alreadyNarrowedType
+			if ( ! $field instanceof \GF_Field_Address || ! method_exists( $field, 'get_selected_address_type' ) || empty( $field->inputs[5]['id'] ) ) {
+				continue;
+			}
+
+			$country    = $field->get_selected_address_type()['country'] ?? null;
+			$input_name = 'input_' . str_replace( '.', '_', (string) $field->inputs[5]['id'] );
+
+			if ( empty( $country ) || ! empty( $values[ $input_name ] ) ) {
+				continue;
+			}
+
+			/**
+			 * Gravity Forms < 3.0.3 uses the country name instead of the country code.
+			 *
+			 * @todo Remove when Gravity Forms < 3.0.3 is no longer supported.
+			 */
+			// @phpstan-ignore function.alreadyNarrowedType
+			$values[ $input_name ] = method_exists( $field, 'get_country_name' ) ? $field->get_country_code( $country ) : $country;
+		}
+
+		return $values;
+	}
+
+	/**
 	 * Initializes the globals needed for file uploads to work.
 	 * This prevents any notices about missing array keys.
 	 *
