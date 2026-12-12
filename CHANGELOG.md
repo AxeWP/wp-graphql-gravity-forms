@@ -14,6 +14,7 @@
 - fix: allow `updateGfEntry` to update only the entry meta.
 - fix: respect `gform_disable_css` in `hasDefaultCss`.
 - fix: ensure draft currency is a string.
+- fix: change entry status in `updateGfEntry` through `GFAPI::update_entry_property()`
 - fix: accept honeypot values in the `submitGfForm` mutation, and pass them to Gravity Forms for validation. H/t @ajoliveau
 - fix: skip form fields with unsupported types types in `formFields` and `connectedFormField`.
 - feat: add `ConditionalLogicRule.entryMetaKey` for conditional logic rules that target entry meta.
