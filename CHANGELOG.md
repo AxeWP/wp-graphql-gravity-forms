@@ -4,6 +4,7 @@
 
 - feat: Add compatibility with Gravity Forms 3.x.
 - chore: Align tooling configs with @axewp/plugin-infra.
+- chore: Update tested WordPress version to 7.2.
 - tests: Migrate tests from Codeception to PHPUnit.
 - ci: adopt @axewp/plugin-infra GitHub workflow conventions.
 - fix: sanitize uploaded file names on Gravity Forms < 2.9.18.

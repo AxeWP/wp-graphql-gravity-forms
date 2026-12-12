@@ -11,7 +11,7 @@
  * Text Domain: wp-graphql-gravity-forms
  * Domain Path: /languages
  * Requires at least: 6.0
- * Tested up to: 6.9.1
+ * Tested up to: 7.2
  * Requires PHP: 7.4
  * Requires Plugins: wp-graphql
  * Gravity Forms requires at least: 2.7.0
