@@ -110,6 +110,40 @@ class UpdateEntryMutationTest extends GFGraphQLTestCase {
 		$this->assertEquals( $variables['fieldValues'][0]['value'], $response['data']['updateGfEntry']['entry']['formFields']['nodes'][0]['value'], 'Field values dont match' );
 	}
 
+	/**
+	 * Tests updating only the entry meta.
+	 */
+	public function testUpdateEntryMetaOnly(): void {
+		$actual = $this->graphql(
+			[
+				'query'     => $this->update_mutation(),
+				'variables' => [
+					'id'        => $this->entry_id,
+					'entryMeta' => [ 'isStarred' => true ],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertTrue( $actual['data']['updateGfEntry']['entry']['isStarred'] );
+		$this->assertSame( 'This is a default Text entry.', $actual['data']['updateGfEntry']['entry']['formFields']['nodes'][0]['value'] );
+	}
+
+	/**
+	 * Tests that an update with no data errors.
+	 */
+	public function testUpdateEntryWithoutData(): void {
+		$actual = $this->graphql(
+			[
+				'query'     => $this->update_mutation(),
+				'variables' => [ 'id' => $this->entry_id ],
+			]
+		);
+
+		$this->assertArrayHasKey( 'errors', $actual );
+		$this->assertStringContainsString( 'No data provided', $actual['errors'][0]['message'] );
+	}
+
 	public function update_mutation(): string {
 		return '
 			mutation updateGfEntry (

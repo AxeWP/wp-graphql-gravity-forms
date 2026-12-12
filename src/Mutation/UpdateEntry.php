@@ -140,7 +140,7 @@ class UpdateEntry extends AbstractMutation {
 	 * @throws \GraphQL\Error\UserError .
 	 */
 	protected static function check_required_inputs( $input = null ): void {
-		if ( ! empty( $input['entryMeta'] ) && empty( $input['fieldValues'] ) ) {
+		if ( empty( $input['entryMeta'] ) && empty( $input['fieldValues'] ) ) {
 			throw new UserError( esc_html__( 'Mutation not processed. No data provided to update.', 'wp-graphql-gravity-forms' ) );
 		}
 	}
