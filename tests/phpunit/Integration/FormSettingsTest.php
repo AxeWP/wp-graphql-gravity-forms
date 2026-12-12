@@ -131,4 +131,50 @@ class FormSettingsTest extends GFGraphQLTestCase {
 		$this->assertSame( 'FILL', $actual['columnLayout'] );
 		$this->assertSame( 'BELOW', $actual['validationPlacement'] );
 	}
+
+	/**
+	 * Tests the confirmation event and notification cc.
+	 */
+	public function testConfirmationEventAndNotificationCc(): void {
+		$form_id = $this->create_form(
+			[
+				'confirmations' => [
+					'c1' => [
+						'id'        => 'c1',
+						'name'      => 'Default',
+						'isDefault' => true,
+						'type'      => 'message',
+						'message'   => 'Thanks',
+					],
+					'c2' => [
+						'id'      => 'c2',
+						'name'    => 'Spam',
+						'event'   => 'spam',
+						'type'    => 'message',
+						'message' => 'Spam',
+					],
+				],
+				'notifications' => [
+					'n1' => [
+						'id'      => 'n1',
+						'name'    => 'Admin',
+						'event'   => 'form_submission',
+						'to'      => 'admin@example.com',
+						'toType'  => 'email',
+						'cc'      => 'cc@example.com',
+						'subject' => 'New entry',
+						'message' => '{all_fields}',
+					],
+				],
+			]
+		);
+
+		$actual = $this->query_form( $form_id, 'confirmations { id event } notifications { id cc }' );
+
+		$events = array_column( $actual['confirmations'], 'event', 'id' );
+
+		$this->assertSame( 'form_submission', $events['c1'] );
+		$this->assertSame( 'spam', $events['c2'] );
+		$this->assertSame( 'cc@example.com', $actual['notifications'][0]['cc'] );
+	}
 }

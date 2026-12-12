@@ -43,6 +43,10 @@ class FormNotification extends AbstractObject {
 				'type'        => 'String',
 				'description' => static fn () => __( 'The email or merge tags to be used as the email bcc address.', 'wp-graphql-gravity-forms' ),
 			],
+			'cc'                    => [
+				'type'        => 'String',
+				'description' => static fn () => __( 'The email or merge tags to be used as the email cc address. Only used when the `gform_notification_enable_cc` filter is enabled.', 'wp-graphql-gravity-forms' ),
+			],
 			'conditionalLogic'      => [
 				'type'        => ConditionalLogic::$type,
 				'description' => static fn () => __( 'An associative array containing the conditional logic rules. See the Conditional Logic Object for more details.', 'wp-graphql-gravity-forms' ),
