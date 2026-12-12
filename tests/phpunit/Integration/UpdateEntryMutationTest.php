@@ -130,6 +130,70 @@ class UpdateEntryMutationTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests that status changes go through Gravity Forms.
+	 */
+	public function testUpdateEntryStatus(): void {
+		$changes = [];
+		$hook    = static function ( $entry_id, $new_status, $old_status ) use ( &$changes ) {
+			$changes[] = $old_status . '>' . $new_status;
+		};
+		add_action( 'gform_update_status', $hook, 10, 3 );
+
+		$actual = $this->graphql(
+			[
+				'query'     => $this->update_mutation(),
+				'variables' => [
+					'id'        => $this->entry_id,
+					'entryMeta' => [ 'status' => 'SPAM' ],
+				],
+			]
+		);
+
+		remove_action( 'gform_update_status', $hook, 10 );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( 'SPAM', $actual['data']['updateGfEntry']['entry']['status'] );
+		$this->assertSame( [ 'active>spam' ], $changes );
+	}
+
+	/**
+	 * Tests that trashing an entry requires the delete capability.
+	 */
+	public function testTrashEntryRequiresDeleteCapability(): void {
+		$editor = $this->factory()->user->create_and_get( [ 'role' => 'editor' ] );
+		$editor->add_cap( 'gravityforms_edit_entries' );
+		$editor->add_cap( 'gravityforms_view_entries' );
+		wp_set_current_user( $editor->ID );
+
+		$variables = [
+			'id'        => $this->entry_id,
+			'entryMeta' => [ 'status' => 'TRASH' ],
+		];
+
+		$actual = $this->graphql(
+			[
+				'query'     => $this->update_mutation(),
+				'variables' => $variables,
+			]
+		);
+
+		$this->assertArrayHasKey( 'errors', $actual );
+		$this->assertSame( 'active', \GFAPI::get_entry( $this->entry_id )['status'] );
+
+		wp_get_current_user()->add_cap( 'gravityforms_delete_entries' );
+
+		$actual = $this->graphql(
+			[
+				'query'     => $this->update_mutation(),
+				'variables' => $variables,
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+		$this->assertSame( 'trash', \GFAPI::get_entry( $this->entry_id )['status'] );
+	}
+
+	/**
 	 * Tests that an update with no data errors.
 	 */
 	public function testUpdateEntryWithoutData(): void {
