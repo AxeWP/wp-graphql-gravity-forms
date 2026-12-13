@@ -10,9 +10,7 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Extensions\GFQuiz\Type\WPInterface\FieldChoiceSetting;
 
-use WPGraphQL\AppContext;
 use WPGraphQL\GF\Type\WPInterface\FieldChoiceSetting\AbstractFieldChoiceSetting;
-use WPGraphQL\GF\Utils\Compat;
 
 /**
  * Class - ChoiceWithQuizChoices
@@ -45,17 +43,13 @@ class ChoiceWithQuizChoices extends AbstractFieldChoiceSetting {
 			'weight'        => [
 				'type'        => 'Float',
 				'description' => static fn () => __( 'The weighted score awarded for the choice.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static function ( $source, array $args, AppContext $context ) {
-					$field = Compat::get_app_context( $context, 'gfField' );
-					if ( ! isset( $field ) ) {
-						return null;
+				'resolve'     => static function ( $source ): ?float {
+					// Without weighted scores, a correct choice counts as 1.
+					if ( empty( $source['gf_field']->gquizWeightedScoreEnabled ) ) {
+						return ! empty( $source['gquizIsCorrect'] ) ? 1.0 : 0.0;
 					}
 
-					if ( isset( $field->gquizWeightedScoreEnabled ) && false === $field->gquizWeightedScoreEnabled ) {
-						return isset( $source['gquizIsCorrect'] ) ? (float) $source['gquizIsCorrect'] : 0;
-					}
-
-					return is_numeric( $source['gquizWeight'] ) ? (float) $source['gquizWeight'] : null;
+					return is_numeric( $source['gquizWeight'] ?? null ) ? (float) $source['gquizWeight'] : null;
 				},
 			],
 			'isOtherChoice' => [

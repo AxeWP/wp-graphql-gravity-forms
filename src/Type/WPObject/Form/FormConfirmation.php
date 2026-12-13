@@ -52,6 +52,11 @@ class FormConfirmation extends AbstractObject implements TypeWithConnections {
 				'description' => static fn () => __( 'The page that the browser will be redirected to. Only applicable when type is set to `PAGE`.', 'wp-graphql-gravity-forms' ),
 				'oneToOne'    => true,
 				'resolve'     => static function ( $source, array $args, AppContext $context, ResolveInfo $info ) {
+					// Without an ID, the query would return the latest page.
+					if ( empty( $source['pageId'] ) ) {
+						return null;
+					}
+
 					$page_id = $source['pageId'];
 
 					$resolver = new PostObjectConnectionResolver( $source, $args, $context, $info, 'page' );

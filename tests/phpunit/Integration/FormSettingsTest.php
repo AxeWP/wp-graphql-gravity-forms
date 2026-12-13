@@ -201,4 +201,172 @@ class FormSettingsTest extends GFGraphQLTestCase {
 		$this->assertNull( $actual['scheduling']['endDetails']['date'] );
 		$this->assertNull( $actual['scheduling']['endDetails']['dateGmt'] );
 	}
+
+	/**
+	 * Tests settings that are empty.
+	 */
+	public function testEmptySettings(): void {
+		$this->factory()->post->create(
+			[
+				'post_type'  => 'page',
+				'post_title' => 'Latest page',
+			]
+		);
+
+		$form_id = $this->create_form(
+			[
+				'save'          => [
+					'enabled' => true,
+					'button'  => [ 'text' => '' ],
+				],
+				'confirmations' => [
+					'abc' => [
+						'id'      => 'abc',
+						'name'    => 'Default',
+						'type'    => 'message',
+						'message' => 'Thanks',
+						'pageId'  => '',
+					],
+				],
+			]
+		);
+
+		$actual = $this->query_form( $form_id, 'saveAndContinue { buttonText } confirmations { page { node { title } } }' );
+
+		$this->assertNull( $actual['saveAndContinue']['buttonText'] );
+		$this->assertNull( $actual['confirmations'][0]['page'] );
+	}
+
+	/**
+	 * Tests the field used to identify the user of an entry.
+	 */
+	public function testPersonalDataIdentificationField(): void {
+		$query = 'personalData { dataPolicies { identificationFieldDatabaseId } } formFields { nodes { ... on TextField { personalData { isIdentificationField } } } }';
+
+		$get_args = static fn ( string $field ): array => [
+			'personalData' => [
+				'exportingAndErasing' => [
+					'enabled'             => true,
+					'identificationField' => $field,
+				],
+			],
+		];
+
+		$actual = $this->query_form( $this->create_form( $get_args( '1' ) ), $query );
+		$this->assertSame( 1, $actual['personalData']['dataPolicies']['identificationFieldDatabaseId'] );
+		$this->assertTrue( $actual['formFields']['nodes'][0]['personalData']['isIdentificationField'] );
+
+		// The user that created the entry isn't a form field.
+		$actual = $this->query_form( $this->create_form( $get_args( 'created_by' ) ), $query );
+		$this->assertNull( $actual['personalData']['dataPolicies']['identificationFieldDatabaseId'] );
+		$this->assertFalse( $actual['formFields']['nodes'][0]['personalData']['isIdentificationField'] );
+	}
+
+	/**
+	 * Tests field settings that Gravity Forms stores in different formats.
+	 */
+	public function testFieldSettings(): void {
+		$upload_size = static fn (): int => (int) ( 2.5 * MB_IN_BYTES );
+		add_filter( 'upload_size_limit', $upload_size );
+
+		$form_id = $this->create_form(
+			[
+				'fields' => [
+					[
+						'id'                => 1,
+						'type'              => 'fileupload',
+						'label'             => 'File',
+						'allowedExtensions' => '.jpg, png,',
+					],
+					[
+						'id'     => 2,
+						'type'   => 'name',
+						'label'  => 'Name',
+						'inputs' => array_map(
+							static fn ( string $label, int $index ): array => [
+								'id'                => '2.' . $index,
+								'label'             => $label,
+								'enableChoiceValue' => 2 === $index,
+							],
+							[ 'Prefix', 'First', 'Middle', 'Last', 'Suffix' ],
+							[ 2, 3, 4, 6, 8 ]
+						),
+					],
+				],
+			]
+		);
+
+		$actual = $this->query_form( $form_id, 'formFields { nodes { ... on FileUploadField { maxFileSize allowedExtensions } ... on NameField { inputs { ... on NameInputProperty { hasChoiceValue } } } } }' );
+
+		remove_filter( 'upload_size_limit', $upload_size );
+
+		$nodes = $actual['formFields']['nodes'];
+		$this->assertSame( 2, $nodes[0]['maxFileSize'] );
+		$this->assertSame( [ 'jpg', 'png' ], $nodes[0]['allowedExtensions'] );
+		$this->assertSame( [ true, false, false, false, false ], array_column( $nodes[1]['inputs'], 'hasChoiceValue' ) );
+	}
+
+	/**
+	 * Tests the inputs of Multiple Choice fields that use checkboxes.
+	 */
+	public function testMultipleChoiceInputs(): void {
+		if ( ! class_exists( 'GF_Field_Multiple_Choice' ) ) {
+			$this->markTestSkipped( 'Multiple Choice fields were added in Gravity Forms 2.9.' );
+		}
+
+		$form_id = $this->create_form(
+			[
+				'fields' => [
+					[
+						'id'        => 1,
+						'type'      => 'multi_choice',
+						'inputType' => 'checkbox',
+						'label'     => 'Choices',
+						'choices'   => [
+							[
+								'text'  => 'One',
+								'value' => 'one',
+							],
+						],
+						'inputs'    => [
+							[
+								'id'    => '1.1',
+								'label' => 'One',
+							],
+						],
+					],
+				],
+			]
+		);
+
+		$actual = $this->query_form( $form_id, 'formFields { nodes { ... on MultiChoiceField { inputs { __typename id label } } } }' );
+
+		$this->assertSame(
+			[
+				'__typename' => 'CheckboxInputProperty',
+				'id'         => 1.1,
+				'label'      => 'One',
+			],
+			$actual['formFields']['nodes'][0]['inputs'][0]
+		);
+	}
+
+	/**
+	 * Tests that `gform_pre_render` gets the same arguments as in Gravity Forms.
+	 */
+	public function testPreRenderArguments(): void {
+		$form_id = $this->create_form( [] );
+		$args    = [];
+		$filter  = static function ( $form, $ajax, $field_values, $context ) use ( &$args ) {
+			$args = [ $ajax, $field_values, $context ];
+
+			return $form;
+		};
+
+		add_filter( 'gform_pre_render', $filter, 10, 4 );
+		$this->query_form( $form_id, 'title' );
+		remove_filter( 'gform_pre_render', $filter );
+
+		$this->assertSame( [ false, [], 'form_display' ], $args );
+	}
 }

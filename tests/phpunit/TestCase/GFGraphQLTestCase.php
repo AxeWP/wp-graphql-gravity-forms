@@ -13,6 +13,8 @@ namespace Tests\WPGraphQL\GF\TestCase;
 use Tests\WPGraphQL\GF\Factory\Factory;
 use Tests\WPGraphQL\GF\Helper\GFHelpers\GFHelpers;
 use Tests\WPGraphQL\GF\Helper\TestHelper;
+use WPGraphQL\GF\Registry\FieldChoiceRegistry;
+use WPGraphQL\GF\Registry\FieldInputRegistry;
 use WPGraphQL\GF\Type\Enum;
 
 /**
@@ -95,6 +97,18 @@ class GFGraphQLTestCase extends TestCase {
 
 		// Then...
 		parent::tearDown();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * Also resets the choice and input types, which are only registered once.
+	 */
+	public function clearSchema(): void {
+		parent::clearSchema();
+
+		FieldChoiceRegistry::$registered_types = [];
+		FieldInputRegistry::$registered_types  = [];
 	}
 
 	/**

@@ -244,6 +244,7 @@ class FormField extends Model {
 				return array_map(
 					static function ( $choice ) use ( $data ) {
 						$choice['graphql_type'] = FieldChoiceRegistry::get_type_name( $data );
+						$choice['gf_field']     = $data;
 
 						return $choice;
 					},

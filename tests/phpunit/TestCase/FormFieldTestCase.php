@@ -14,8 +14,6 @@ use GFAPI;
 use GFFormsModel;
 use GF_Field;
 use Tests\WPGraphQL\GF\Helper\GFHelpers\ExpectedFormFields;
-use WPGraphQL\GF\Registry\FieldChoiceRegistry;
-use WPGraphQL\GF\Registry\FieldInputRegistry;
 use WPGraphQL\GF\Registry\FormFieldRegistry;
 
 /**
@@ -94,17 +92,6 @@ class FormFieldTestCase extends GFGraphQLTestCase {
 		}
 
 		$this->clearSchema();
-
-		// Cleanup registry.
-		$field_choice_reflection = new \ReflectionClass( FieldChoiceRegistry::class );
-		$field_choice_property   = $field_choice_reflection->getProperty( 'registered_types' );
-		$field_choice_property->setAccessible( true );
-		$field_choice_property->setValue( null, [] );
-
-		$field_input_reflection = new \ReflectionClass( FieldInputRegistry::class );
-		$field_input_property   = $field_input_reflection->getProperty( 'registered_types' );
-		$field_input_property->setAccessible( true );
-		$field_input_property->setValue( null, [] );
 	}
 
 	/**

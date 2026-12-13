@@ -188,9 +188,13 @@ class Form extends Model {
 					if ( isset( $personal_data['exportingAndErasing'] ) ) {
 						$personal_data['dataPolicies']['canExportAndErase'] = ! empty( $personal_data['exportingAndErasing']['enabled'] );
 
-						$personal_data['dataPolicies']['identificationFieldDatabaseId'] = $personal_data['exportingAndErasing']['identificationField'];
+						// Entries can also be identified by the user that created them, which isn't a form field.
+						$identification_field = $personal_data['exportingAndErasing']['identificationField'] ?? null;
 
-						foreach ( $personal_data['exportingAndErasing']['columns'] as $field => $settings ) {
+						$personal_data['dataPolicies']['identificationField']           = $identification_field;
+						$personal_data['dataPolicies']['identificationFieldDatabaseId'] = is_numeric( $identification_field ) ? (int) $identification_field : null;
+
+						foreach ( $personal_data['exportingAndErasing']['columns'] ?? [] as $field => $settings ) {
 							$personal_data['dataPolicies']['entryData'][] = [
 								'key'          => $field,
 								'shouldExport' => ! empty( $settings['export'] ),

@@ -14,7 +14,9 @@ use GFAPI;
 use GFCommon;
 use GFFormsModel;
 use GFQuiz;
+use GF_Field;
 use WPGraphQL\GF\Interfaces\Field;
+use WPGraphQL\GF\Model\FormField as FormFieldModel;
 use WPGraphQL\GF\Type\WPInterface\Entry;
 use WPGraphQL\GF\Type\WPObject\AbstractObject;
 use WPGraphQL\GF\Type\WPObject\Form\Form;
@@ -170,7 +172,7 @@ class QuizResults extends AbstractObject implements Field {
 		}
 
 		$entry_count = (int) $data['entry_count'];
-		$sum         = ! empty( $data['sum'] ) ? (int) $data['sum'] : 0;
+		$sum         = ! empty( $data['sum'] ) ? (float) $data['sum'] : 0.0;
 		$max_score   = ! empty( $data['score_frequencies'] ) && is_array( $data['score_frequencies'] ) ? max( array_keys( $data['score_frequencies'] ) ) : null;
 		$pass_rate   = $data['pass_rate'] ?? null;
 
@@ -262,7 +264,7 @@ class QuizResults extends AbstractObject implements Field {
 				return [
 					'choiceCounts'   => $choice_counts,
 					'correctCount'   => $totals['correct'],
-					'field'          => $field,
+					'field'          => $field instanceof GF_Field ? new FormFieldModel( $field, $form ) : null,
 					'fieldId'        => $id,
 					'incorrectCount' => $entry_count - $totals['correct'],
 				];
