@@ -46,6 +46,8 @@ class FieldInputRegistry {
 
 		// Search-replace complex field types who's names are overcomplicated.
 		$names_to_map = [
+			'image_choice_checkbox' => 'checkbox',
+			'multi_choice_checkbox' => 'checkbox',
 			'product_singleproduct' => 'ProductSingle',
 		];
 		$input_name   = str_replace( array_keys( $names_to_map ), array_values( $names_to_map ), $input_name );

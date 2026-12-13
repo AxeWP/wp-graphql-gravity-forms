@@ -57,6 +57,12 @@
 - fix: return `0` instead of `null` for form field values, and instead of `1` for the product `quantity`.
 - fix: return `null` for the `productValues` of product choice fields without a selection, and keep the submitted product if its choice was removed from the form.
 - fix: parse product and choice `price`s with the currency format, so decimal commas and negative prices are supported.
+- fix: return the quiz results of entries, the `weight` of quiz choices and the `formField` of quiz `fieldCounts`. Weighted entry scores are rounded, since `score` is an `Int`.
+- fix: keep the decimals of weighted scores in the `sum`, `averageScore` and `averagePercentage` of form quiz results.
+- fix: resolve the `inputs` of Multiple Choice and Image Choice fields with checkboxes.
+- fix: return `null` for a confirmation `page` if none is set, for an empty `saveAndContinue.buttonText`, and for `identificationFieldDatabaseId` if entries are identified by the user.
+- fix: return the correct `isIdentificationField`, `maxFileSize` and `allowedExtensions` for form fields, and `hasChoiceValue` for the inputs of Name fields.
+- fix: pass all the arguments to the `gform_pre_render` filter.
 - tests: Migrate tests from Codeception to PHPUnit.
 
 ## [v0.13.4]

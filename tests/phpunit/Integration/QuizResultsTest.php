@@ -40,9 +40,10 @@ class QuizResultsTest extends GFGraphQLTestCase {
 			array_merge(
 				$this->tester->getPropertyHelper( 'QuizField' )->values,
 				[
-					'id'             => 1,
-					'inputType'      => 'radio',
-					'gquizFieldType' => 'radio',
+					'id'                        => 1,
+					'inputType'                 => 'radio',
+					'gquizFieldType'            => 'radio',
+					'gquizWeightedScoreEnabled' => true,
 				]
 			)
 		);
@@ -105,5 +106,107 @@ class QuizResultsTest extends GFGraphQLTestCase {
 		$this->assertEmpty( $actual['data']['emptyForm']['entries']['quizResults']['entryCount'] );
 
 		$this->factory->form->delete( $empty_form_id );
+	}
+
+	/**
+	 * Tests the weighted totals and the field counts, with the connected form field.
+	 */
+	public function testFormQuizResultsFieldCounts(): void {
+		wp_set_current_user( $this->admin->ID );
+
+		// The second choice is worth 1.4 points.
+		\GFAPI::update_entry_field( $this->entry_id, '1', 'gquiz4dd0fdac4' );
+
+		$query     = 'query( $id: ID! ) { gfForm( id: $id, idType: DATABASE_ID ) { entries { quizResults { sum averageScore averagePercentage fieldCounts { formField { node { databaseId } } } } } } }';
+		$variables = [ 'id' => $this->form_id ];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+
+		$quiz_results = $actual['data']['gfForm']['entries']['quizResults'];
+		$this->assertSame( 1.4, $quiz_results['sum'] );
+		$this->assertSame( 1.4, $quiz_results['averageScore'] );
+		// 1.4 of the 3 points the best choice is worth.
+		$this->assertSame( 47.0, $quiz_results['averagePercentage'] );
+		$this->assertSame( 1, $quiz_results['fieldCounts'][0]['formField']['node']['databaseId'] );
+	}
+
+	/**
+	 * Tests the quiz results of an entry, which Gravity Forms stores as strings.
+	 */
+	public function testEntryQuizResults(): void {
+		wp_set_current_user( $this->admin->ID );
+
+		$query     = 'query( $id: ID! ) { gfEntry( id: $id, idType: DATABASE_ID ) { ... on GfSubmittedEntry { quizResults { score percent grade isPassingScore } } } }';
+		$variables = [ 'id' => $this->entry_id ];
+
+		gform_update_meta( $this->entry_id, 'gquiz_score', '3' );
+		gform_update_meta( $this->entry_id, 'gquiz_percent', '75' );
+		gform_update_meta( $this->entry_id, 'gquiz_grade', 'B' );
+		gform_update_meta( $this->entry_id, 'gquiz_is_pass', '0' );
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+		$this->assertSame(
+			[
+				'score'          => 3,
+				'percent'        => 75,
+				'grade'          => 'B',
+				'isPassingScore' => false,
+			],
+			$actual['data']['gfEntry']['quizResults']
+		);
+	}
+
+	/**
+	 * Tests the choice weights.
+	 */
+	public function testChoiceWeight(): void {
+		$query     = 'query( $id: ID! ) { gfForm( id: $id, idType: DATABASE_ID ) { formFields { nodes { ... on GfFieldWithChoices { choices { ... on GfFieldChoiceWithQuizChoices { weight } } } } } } }';
+		$variables = [ 'id' => $this->form_id ];
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+		$this->assertSame( [ null, 1.4, 3.0 ], array_column( $actual['data']['gfForm']['formFields']['nodes'][0]['choices'], 'weight' ) );
+
+		$form = \GFAPI::get_form( $this->form_id );
+		$form['fields'][0]->gquizWeightedScoreEnabled = false;
+		\GFAPI::update_form( $form );
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+		$this->assertSame( [ 1.0, 0.0, 0.0 ], array_column( $actual['data']['gfForm']['formFields']['nodes'][0]['choices'], 'weight' ) );
+	}
+
+	/**
+	 * Tests the weights of the choices connected to checkbox values.
+	 */
+	public function testConnectedChoiceWeight(): void {
+		wp_set_current_user( $this->admin->ID );
+
+		$form                         = \GFAPI::get_form( $this->form_id );
+		$form['fields'][0]->inputType = 'checkbox';
+		$form['fields'][0]->inputs    = [
+			[
+				'id'    => '1.1',
+				'label' => 'First Choice',
+			],
+			[
+				'id'    => '1.2',
+				'label' => 'Second Choice',
+			],
+			[
+				'id'    => '1.3',
+				'label' => 'Third Choice',
+			],
+		];
+		\GFAPI::update_form( $form );
+
+		$query     = 'query( $id: ID! ) { gfEntry( id: $id, idType: DATABASE_ID ) { formFields { nodes { ... on QuizCheckboxField { checkboxValues { connectedChoice { ... on GfFieldChoiceWithQuizChoices { weight } } } } } } } }';
+		$variables = [ 'id' => $this->entry_id ];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+		$this->assertSame( [ null, 1.4, 3.0 ], array_column( array_column( $actual['data']['gfEntry']['formFields']['nodes'][0]['checkboxValues'], 'connectedChoice' ), 'weight' ) );
 	}
 }

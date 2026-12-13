@@ -550,6 +550,7 @@ class FieldValues {
 
 		$choice                 = $field->choices[ $input_key ] ?? [];
 		$choice['graphql_type'] = $type;
+		$choice['gf_field']     = $field;
 
 		return $choice;
 	}

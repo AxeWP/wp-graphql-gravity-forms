@@ -52,7 +52,7 @@ class FormsLoader extends AbstractDataLoader {
 
 			// Run the form through `gform_pre_render` to support 3rd party plugins like Populate Anything.
 			if ( ! empty( $form ) ) {
-				$form = gf_apply_filters( [ 'gform_pre_render', $form['id'] ], $form );
+				$form = gf_apply_filters( [ 'gform_pre_render', $form['id'] ], $form, false, [], 'form_display' );
 			}
 
 			$loaded_forms[ $key ] = $form ?: null;

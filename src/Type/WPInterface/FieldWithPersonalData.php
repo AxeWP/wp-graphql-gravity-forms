@@ -43,7 +43,7 @@ class FieldWithPersonalData extends AbstractInterface {
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
 					/** @var ?\WPGraphQL\GF\Model\Form $form_model */
 					$form_model = $context->get_loader( FormsLoader::$name )->load( $source->formId );
-					if ( empty( $form_model->personalData['dataPolicies']['identificationFieldDatabaseId'] ) ) {
+					if ( empty( $form_model->personalData['dataPolicies']['identificationField'] ) ) {
 						return null;
 					}
 

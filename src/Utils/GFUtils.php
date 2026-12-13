@@ -62,7 +62,7 @@ class GFUtils {
 		 *
 		 * @see https://docs.gravityforms.com/gform_pre_render/
 		 */
-		$form = gf_apply_filters( [ 'gform_pre_render', $form_id ], $form );
+		$form = gf_apply_filters( [ 'gform_pre_render', $form_id ], $form, false, [], 'form_display' );
 
 		if ( $active_only && ( ! $form['is_active'] || $form['is_trash'] ) ) {
 			throw new UserError(

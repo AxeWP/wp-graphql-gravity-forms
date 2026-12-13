@@ -43,7 +43,7 @@ class FormSaveAndContinue extends AbstractObject {
 			'buttonText'         => [
 				'type'        => 'String',
 				'description' => static fn () => __( 'Contains the save button text.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static fn ( $source ): string => ! empty( $source['button']['text'] ) ? $source['button']['text'] : null,
+				'resolve'     => static fn ( $source ): ?string => ! empty( $source['button']['text'] ) ? $source['button']['text'] : null,
 			],
 		];
 	}

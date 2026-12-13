@@ -58,28 +58,28 @@ class EntryQuizResults extends AbstractObject implements Field {
 				'type'        => 'Int',
 				'description' => static fn () => __( 'The raw quiz score.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $root ): ?int {
-					return $root['gquiz_score'] ?? null;
+					return is_numeric( $root['gquiz_score'] ?? null ) ? (int) round( (float) $root['gquiz_score'] ) : null;
 				},
 			],
 			'percent'        => [
 				'type'        => 'Int',
 				'description' => static fn () => __( 'The quiz score as a percent.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $root ): ?int {
-					return $root['gquiz_percent'] ?? null;
+					return is_numeric( $root['gquiz_percent'] ?? null ) ? (int) round( (float) $root['gquiz_percent'] ) : null;
 				},
 			],
 			'grade'          => [
 				'type'        => 'String',
 				'description' => static fn () => __( 'The quiz score as a letter grade.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $root ): ?string {
-					return $root['gquiz_grade'] ?? null;
+					return ! empty( $root['gquiz_grade'] ) ? (string) $root['gquiz_grade'] : null;
 				},
 			],
 			'isPassingScore' => [
 				'type'        => 'Boolean',
 				'description' => static fn () => __( 'Whether the quiz score meets the assigned passing threshold.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $root ): ?bool {
-					return $root['gquiz_is_pass'] ?? null;
+					return is_numeric( $root['gquiz_is_pass'] ?? null ) ? (bool) $root['gquiz_is_pass'] : null;
 				},
 			],
 		];
