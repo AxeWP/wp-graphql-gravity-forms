@@ -40,6 +40,7 @@
 - fix: ensure draft currency is a string.
 - fix: preserve `%` wildcards in `LIKE` field filters when they are followed by characters that look URL-encoded, such as `%default%`.
 - fix: prevent an undefined array key warning for confirmations without a `pageId`.
+- fix: prevent errors in queries with fragments on form field types, such as `... on OptionField`, when WPGraphQL's Query Analyzer is enabled. WPGraphQL Smart Cache enables it on every site.
 - fix: resolve `TextAreaField.size` from the Gravity Forms 3 `textareaHeight`. H/t @jmotes, @rickey29
 - fix: respect `gform_disable_css` in `hasDefaultCss`.
 - fix: respect the values of `IN` and `NOT_IN` field filters on Number fields.

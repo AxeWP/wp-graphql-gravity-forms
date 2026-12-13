@@ -104,10 +104,7 @@ class OptionRadioFieldTest extends FormFieldTestCase implements FormFieldTestCas
 			}
 		';
 
-		// The analyzer can't find the types that implement `OptionField` in this query.
-		add_filter( 'graphql_should_analyze_queries', '__return_false' );
 		$actual = $this->graphql( compact( 'query' ) );
-		remove_filter( 'graphql_should_analyze_queries', '__return_false' );
 
 		$this->assertArrayNotHasKey( 'errors', $actual );
 
