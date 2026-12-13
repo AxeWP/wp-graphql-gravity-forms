@@ -177,4 +177,28 @@ class FormSettingsTest extends GFGraphQLTestCase {
 		$this->assertSame( 'spam', $events['c2'] );
 		$this->assertSame( 'cc@example.com', $actual['notifications'][0]['cc'] );
 	}
+
+	/**
+	 * Tests that the schedule uses the site's timezone.
+	 */
+	public function testScheduleTimezone(): void {
+		update_option( 'timezone_string', 'America/New_York' );
+
+		$form_id = $this->create_form(
+			[
+				'scheduleForm'        => true,
+				'scheduleStart'       => '03/15/2024',
+				'scheduleStartHour'   => 9,
+				'scheduleStartMinute' => 5,
+				'scheduleStartAmpm'   => 'pm',
+			]
+		);
+
+		$actual = $this->query_form( $form_id, 'scheduling { startDetails { date dateGmt } endDetails { date dateGmt } }' );
+
+		$this->assertSame( '2024-03-15 21:05:00', $actual['scheduling']['startDetails']['date'] );
+		$this->assertSame( '2024-03-16 01:05:00', $actual['scheduling']['startDetails']['dateGmt'] );
+		$this->assertNull( $actual['scheduling']['endDetails']['date'] );
+		$this->assertNull( $actual['scheduling']['endDetails']['dateGmt'] );
+	}
 }

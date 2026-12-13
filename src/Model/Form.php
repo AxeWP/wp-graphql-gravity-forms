@@ -220,20 +220,23 @@ class Form extends Model {
 				'requiredIndicator'            => fn (): ?string => $this->data['requiredIndicator'] ?? null,
 				'saveAndContinue'              => fn (): ?array => ! empty( $this->data['save'] ) ? $this->data['save'] : null,
 				'scheduling'                   => function (): array {
+					$start_date = $this->get_schedule_date( 'scheduleStart' );
+					$end_date   = $this->get_schedule_date( 'scheduleEnd' );
+
 					return [
 						'closedMessage'  => ! empty( $this->data['scheduleMessage'] ) ? $this->data['scheduleMessage'] : null,
 						'hasSchedule'    => ! empty( $this->data['scheduleForm'] ),
 						'pendingMessage' => ! empty( $this->data['schedulePendingMessage'] ) ? $this->data['schedulePendingMessage'] : null,
 						'endDetails'     => [
-							'date'    => ! empty( $this->data['scheduleEnd'] ) ? get_date_from_gmt( $this->data['scheduleEnd'] ) : null,
-							'dateGmt' => ! empty( $this->data['scheduleEnd'] ) ? $this->data['scheduleEnd'] : null,
+							'date'    => $end_date,
+							'dateGmt' => null !== $end_date ? get_gmt_from_date( $end_date ) : null,
 							'amPm'    => ! empty( $this->data['scheduleEndAmpm'] ) ? $this->data['scheduleEndAmpm'] : null,
 							'hour'    => isset( $this->data['scheduleEndHour'] ) ? (int) $this->data['scheduleEndHour'] : null,
 							'minute'  => isset( $this->data['scheduleEndMinute'] ) ? (int) $this->data['scheduleEndMinute'] : null,
 						],
 						'startDetails'   => [
-							'date'    => ! empty( $this->data['scheduleStart'] ) ? get_date_from_gmt( $this->data['scheduleStart'] ) : null,
-							'dateGmt' => ! empty( $this->data['scheduleStart'] ) ? $this->data['scheduleStart'] : null,
+							'date'    => $start_date,
+							'dateGmt' => null !== $start_date ? get_gmt_from_date( $start_date ) : null,
 							'amPm'    => ! empty( $this->data['scheduleStartAmpm'] ) ? $this->data['scheduleStartAmpm'] : null,
 							'hour'    => isset( $this->data['scheduleStartHour'] ) ? (int) $this->data['scheduleStartHour'] : null,
 							'minute'  => isset( $this->data['scheduleStartMinute'] ) ? (int) $this->data['scheduleStartMinute'] : null,
@@ -255,5 +258,31 @@ class Form extends Model {
 				'version'                      => fn (): ?string => ! empty( $this->data['version'] ) ? $this->data['version'] : null,
 			];
 		}
+	}
+
+	/**
+	 * Gets the scheduled date and time, in the site's timezone.
+	 *
+	 * Mirrors {@see GFFormDisplay::validate_form_schedule()}.
+	 *
+	 * @param string $key The key of the setting, `scheduleStart` or `scheduleEnd`.
+	 */
+	private function get_schedule_date( string $key ): ?string {
+		if ( empty( $this->data[ $key ] ) ) {
+			return null;
+		}
+
+		// Follows GFFormDisplay::validate_form_schedule() logic for parsing scheduled dates.
+		$timestamp = strtotime(
+			sprintf(
+				'%s %02d:%02d %s +0000',
+				$this->data[ $key ],
+				$this->data[ $key . 'Hour' ] ?? 0,
+				$this->data[ $key . 'Minute' ] ?? 0,
+				$this->data[ $key . 'Ampm' ] ?? ''
+			)
+		);
+
+		return false !== $timestamp ? gmdate( 'Y-m-d H:i:s', $timestamp ) : null;
 	}
 }

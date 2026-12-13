@@ -911,8 +911,8 @@ class FormQueriesTest extends GFGraphQLTestCase {
 								'endDetails',
 								[
 									$this->expectedField( 'amPm', GFHelpers::get_enum_for_value( Enum\AmPmEnum::$type, $form['scheduleEndAmpm'] ) ),
-									$this->expectedField( 'date', get_date_from_gmt( $form['scheduleEnd'] ) ),
-									$this->expectedField( 'dateGmt', $form['scheduleEnd'] ),
+									$this->expectedField( 'date', '2030-01-01 22:45:00' ),
+									$this->expectedField( 'dateGmt', get_gmt_from_date( '2030-01-01 22:45:00' ) ),
 									$this->expectedField( 'hour', $form['scheduleEndHour'] ),
 									$this->expectedField( 'minute', $form['scheduleEndMinute'] ),
 
@@ -924,8 +924,8 @@ class FormQueriesTest extends GFGraphQLTestCase {
 								'startDetails',
 								[
 									$this->expectedField( 'amPm', GFHelpers::get_enum_for_value( Enum\AmPmEnum::$type, $form['scheduleStartAmpm'] ) ),
-									$this->expectedField( 'date', get_date_from_gmt( $form['scheduleStart'] ) ),
-									$this->expectedField( 'dateGmt', $form['scheduleStart'] ),
+									$this->expectedField( 'date', '2020-01-01 09:30:00' ),
+									$this->expectedField( 'dateGmt', get_gmt_from_date( '2020-01-01 09:30:00' ) ),
 									$this->expectedField( 'hour', $form['scheduleStartHour'] ),
 									$this->expectedField( 'minute', $form['scheduleStartMinute'] ),
 
