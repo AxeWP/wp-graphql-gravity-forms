@@ -2,96 +2,127 @@
 
 ## [Unreleased]
 
-- chore: Align tooling configs with @axewp/plugin-infra.
-- chore: Update tested WordPress version to 7.2.
-- ci: adopt @axewp/plugin-infra GitHub workflow conventions.
-- dev: add `FormField::get_source_entry()` and `FormField::with_entry()` to get and set the entry a form field resolves its values from, and an `$entry` argument to `Factory::resolve_form_fields_connection()`.
-- dev: deprecate the `gfEntry` and `gfForm` AppContext keys, and passing a source other than a `Form` model to `Factory::resolve_form_fields_connection()`. They will be removed in the next breaking release. Use `$source->get_source_entry()` for the entry of a form field, and the `FormsLoader` to load its form by `$source->formId`.
-- dev: add `get_type_name()` to the type and mutation classes, and deprecate their static `$type` and `$name` properties.
-- dev: add the `graphql_gf_can_view_form_entries` filter, applied to single entries, entry connections and `quizResults` with the same arguments, and deprecate `graphql_gf_can_view_entries`.
-- docs: fix invalid GraphQL examples and incorrect names, and document a workaround for empty `formFields` in Gatsby.
-- docs: correct the default value in the `shouldValidate` description of `updateGfEntry` and `updateGfDraftEntry`.
-- feat: add `ConditionalLogicRule.entryMetaKey` for conditional logic rules that target entry meta.
-- feat: add `currency` and the payment fields (`paymentAmount`, `paymentDate`, `paymentDateGmt`, `paymentMethod`, `paymentStatus`, `transactionId`, `transactionType`) to `GfSubmittedEntry`. The payment fields require the `gravityforms_view_entries` or `gform_full_access` capability.
-- feat: add `FormConfirmation.event` and `FormNotification.cc`.
-- feat: add `GfForm.columnLayout`, `GfForm.validationPlacement` and `FormField.layoutGroupId`.
-- feat: add `GfSettings.hasBackgroundNotifications` and `GfSettings.isAkismetEnabled`.
-- feat: add `textareaHeight` to `TextAreaField`, `PostContentField`, `PostExcerptField` and `PostCustomField`, and deprecate their `size` field. Props @jmotes
-- feat: Add compatibility with Gravity Forms 3.x.
-- feat: add deprecation notices for functionality removed in Gravity Forms < 3.0.3.
-- feat: add the `GREATER_THAN`, `GREATER_THAN_OR_EQUAL`, `LESS_THAN`, `LESS_THAN_OR_EQUAL` and `NOT_LIKE` operators to `FieldFiltersOperatorEnum`.
-- feat: add the `statusIn` filter to `gfEntries`, `gfSubmittedEntries` and `GfForm.entries`.
-- feat: deprecate `canPrepopulate` and `inputName` on `FileUploadField`, which Gravity Forms no longer supports.
-- feat: deprecate `GfSettings.isHtml5Enabled`, which Gravity Forms 2.8+ no longer reads, and `GfSettings.recaptcha`, since Gravity Forms 3.x deprecates its built-in reCAPTCHA in favor of the reCAPTCHA Add-On.
-- feat: support WPGraphQL Smart Cache by tracking the forms in a response, and purging their cached queries when a form changes.
-- fix: let users view the entries they submitted.
-- fix: return the `createdById` of draft entries, and `null` for the creator of guest drafts.
-- fix: save the `entryMeta.dateCreatedGmt` of `updateGfDraftEntry`.
-- fix: keep the `ip`, `sourceUrl` and `userAgent` saved to a draft when submitting it, instead of those of the GraphQL request. The `ip` isn't kept if the form is set not to save IP addresses.
-- fix: ignore the `entryMeta.ip` of `submitGfForm` if the form is set not to save IP addresses.
-- fix: Pass form and entry IDs to WPGatsby as integers to prevent form submission errors.
-- fix: match GFFormDisplay::validate_form_schedule() logic when parsing scheduled dates.
-- fix: resolve the form fields, values and order summary of each entry when querying multiple entries in the same request, including entries from different forms.
-- fix: resolve `quizResults`, `personalData`, `connectedProductField`, `targetPageFormFields` and form field values that depend on the form, such as calculated prices, from their own form when querying multiple forms in the same request.
-- fix: accept global form IDs in `submitGfForm`.
-- fix: accept honeypot values in the `submitGfForm` mutation, and pass them to Gravity Forms for validation. H/t @ajoliveau
-- fix: add `hasAutocomplete` and `autocompleteAttribute` to `WebsiteField` on Gravity Forms < 2.9.7.
-- fix: add the missing `FormPageProgressStyleEnum` (`GRAY`, `SPRING`, `BLUES`, `RAINBOW`), `FormFieldSubLabelPlacementEnum` (`HIDDEN`) and `PhoneFieldFormatEnum` (`FORMATTED`) values, and deprecate `FormPageProgressStyleEnum.GREY` in favor of `GRAY`.
-- fix: clear the uploaded files and validation results of a mutation before the next mutation in the same request.
-- fix: allow `multipart/form-data` requests on WPGraphQL 2.5.4+ when WPGraphQL Upload is active.
-- fix: allow `updateGfEntry` to update only the entry meta.
-- fix: allow submitting US and Canadian Address fields without a `country` on Gravity Forms 3.x.
-- fix: change entry status in `updateGfEntry` through `GFAPI::update_entry_property()`
-- fix: ensure draft currency is a string.
-- fix: preserve `%` wildcards in `LIKE` field filters when they are followed by characters that look URL-encoded, such as `%default%`.
-- fix: prevent an undefined array key warning for confirmations without a `pageId`.
-- fix: prevent errors in queries with fragments on form field types, such as `... on OptionField`, when WPGraphQL's Query Analyzer is enabled. WPGraphQL Smart Cache enables it on every site.
-- fix: resolve `TextAreaField.size` from the Gravity Forms 3 `textareaHeight`. H/t @jmotes, @rickey29
-- fix: respect `gform_disable_css` in `hasDefaultCss`.
-- fix: respect the values of `IN` and `NOT_IN` field filters on Number fields.
-- fix: return `null` instead of an error for unsupported rule operators, custom phone format types, and the `fieldId` of conditional logic rules that target entry meta. Unsupported operators and formats log a `graphql_debug()` message with the filter to use to support them.
-- fix: return a readable error when an uploaded file is missing from the server. H/t @aku-benj, @mohanrajr18.
-- fix: return entries of every status when filtering entries by `status: ALL`.
-- fix: sanitize uploaded file names on Gravity Forms < 2.9.18.
-- fix: skip form fields with unsupported types types in `formFields` and `connectedFormField`.
-- fix: support the `greater_than` and `less_than` aliases in conditional logic and notification routing rules.
-- fix: support the Address country codes stored by Gravity Forms 3.0.3+ when reading and submitting `addressValues`.
-- fix: only update the post linked to an entry when `updateGfEntry` changes its post fields, and keep its status, date and other content. Entries without a post no longer get a new one.
-- fix: resolve Gravity Forms types in `node( id: )` queries
-- fix: keep the existing signature file when `updateGfEntry` or `updateGfDraftEntry` fails validation.
-- fix: return form and entry values unchanged on older WPGraphQL versions
-- fix: delete the previous files when `updateGfEntry` replaces or removes the files of a Post Image or File Upload field, unless another entry uses them.
-- fix: return `0` instead of `null` for form field values, and instead of `1` for the product `quantity`.
-- fix: return `null` for the `productValues` of product choice fields without a selection, and keep the submitted product if its choice was removed from the form.
-- fix: parse product and choice `price`s with the currency format, so decimal commas and negative prices are supported.
-- fix: return the quiz results of entries, the `weight` of quiz choices and the `formField` of quiz `fieldCounts`. Weighted entry scores are rounded, since `score` is an `Int`.
-- fix: keep the decimals of weighted scores in the `sum`, `averageScore` and `averagePercentage` of form quiz results.
-- fix: resolve the `inputs` of Multiple Choice and Image Choice fields with checkboxes.
-- fix: return `null` for a confirmation `page` if none is set, for an empty `saveAndContinue.buttonText`, and for `identificationFieldDatabaseId` if entries are identified by the user.
-- fix: return the correct `isIdentificationField`, `maxFileSize` and `allowedExtensions` for form fields, and `hasChoiceValue` for the inputs of Name fields.
-- fix: pass all the arguments to the `gform_pre_render` filter.
-- fix: sort entries by the `orderby.field` connection arg, instead of always by ID.
-- fix: apply `fieldFiltersMode: ANY` only to the `fieldFilters`, and not to `isRead` and `isStarred`.
-- fix: return the correct entries when switching between forward and backward pagination, and when using `after` without `first`.
-- fix: return an error when querying `gfEntries` with an unsupported `entryType`, instead of ignoring it.
-- fix: return the last forms when querying `gfForms` with both `formIds` and `last`.
-- fix: skip `formIds` that do not exist when querying `gfForms`, instead of returning an error.
-- fix: validate `confirmationValue` on Email fields.
-- fix: use the price of the selected choice when submitting Checkbox fields with prices.
-- fix: accept blank values on optional Select and Radio fields with prices.
-- fix: accept values in the number format of the field (e.g. `1.234,5`) when updating Number fields.
-- fix: accept an empty list of `fileUploadValues` on optional single File Upload fields.
-- fix: preserve non-Latin characters in the names of uploaded files.
+## [v0.13.5]
+
+This _minor_ release fixes several security issues that exposed restricted form, entry and quiz data to users without the matching Gravity Forms capabilities. It also adds compatibility with Gravity Forms 3.x and WPGraphQL Smart Cache, exposes more form, entry and field settings, and fixes a long list of bugs in entry queries, form submissions and entry updates.
+
+The next release will be a breaking one, and will remove deprecated fields, hooks and PHP APIs.
+
+### Security
+
 - fix: only accept files uploaded with the request in `fileUploadValues` and `imageValues`.
 - fix: require the `gravityforms_edit_entries` or `gform_full_access` capability to update entries submitted by guests with `updateGfEntry`. Logged-in users can still update their own entries.
+- fix: only allow users with the `gravityforms_edit_entries` or `gform_full_access` capability to set `entryMeta.createdById` to another user in `submitGfForm` and `updateGfDraftEntry`.
 - fix: require the `gravityforms_quiz_results`, `gravityforms_view_entries` or `gform_full_access` capability to query `quizResults` on `GfForm.entries`.
 - fix: require the `gravityforms_edit_forms` or `gform_full_access` capability to query `GfForm.notifications`, which include email addresses.
-- fix: only allow users with the `gravityforms_edit_entries` or `gform_full_access` capability to set `entryMeta.createdById` to another user in `submitGfForm` and `updateGfDraftEntry`.
 - fix: require the `gravityforms_delete_forms` or `gform_full_access` capability to query trashed forms.
 - fix: require the `gravityforms_edit_forms`, `gravityforms_view_entries` or `gform_full_access` capability to query inactive forms.
 - fix: hide the entries and draft entries of trashed and inactive forms from the users who submitted them, and from anyone with a draft's resume token, unless they can view the form.
-- fix: require the `gravityforms_edit_forms`, `gravityforms_quiz_results`, `gravityforms_view_entries` or `gform_full_access` capability to query the `weight` of quiz choices, and the `isCorrect` of quiz choices and `answerExplanation` of quiz fields unless the form shows instant feedback for the radio button field (and, for `answerExplanation`, the field shows the explanation).
-- tests: Migrate tests from Codeception to PHPUnit.
+- fix: require the `gravityforms_edit_forms`, `gravityforms_quiz_results`, `gravityforms_view_entries` or `gform_full_access` capability to query the `weight` of quiz choices, and the `isCorrect` of quiz choices and `answerExplanation` of quiz fields unless the form shows instant feedback.
+- dev: add the `graphql_gf_can_view_form_entries` filter, applied to single entries, entry connections and `quizResults` with the same arguments, and deprecate `graphql_gf_can_view_entries`.
+
+### What's New
+
+- feat: add compatibility with Gravity Forms 3.x.
+- feat: support WPGraphQL Smart Cache by tracking the forms in a response, and purging their cached queries when a form changes.
+- feat: add `currency` and the payment fields (`paymentAmount`, `paymentDate`, `paymentDateGmt`, `paymentMethod`, `paymentStatus`, `transactionId`, `transactionType`) to `GfSubmittedEntry`. The payment fields require the `gravityforms_view_entries` or `gform_full_access` capability.
+- feat: add `GfForm.columnLayout`, `GfForm.validationPlacement` and `FormField.layoutGroupId`.
+- feat: add `FormConfirmation.event` and `FormNotification.cc`.
+- feat: add `GfSettings.hasBackgroundNotifications` and `GfSettings.isAkismetEnabled`.
+- feat: add `textareaHeight` to `TextAreaField`, `PostContentField`, `PostExcerptField` and `PostCustomField`, and deprecate their `size` field. Props @jmotes
+- feat: add `ConditionalLogicRule.entryMetaKey` for conditional logic rules that target entry meta.
+- feat: add the `statusIn` filter to `gfEntries`, `gfSubmittedEntries` and `GfForm.entries`.
+- feat: add the `GREATER_THAN`, `GREATER_THAN_OR_EQUAL`, `LESS_THAN`, `LESS_THAN_OR_EQUAL` and `NOT_LIKE` operators to `FieldFiltersOperatorEnum`.
+
+### Deprecations
+
+- feat: add deprecation notices for functionality removed in Gravity Forms < 3.0.3.
+- feat: deprecate `canPrepopulate` and `inputName` on `FileUploadField`, which Gravity Forms no longer supports.
+- feat: deprecate `GfSettings.isHtml5Enabled`, which Gravity Forms 2.8+ no longer reads, and `GfSettings.recaptcha`, since Gravity Forms 3.x deprecates its built-in reCAPTCHA in favor of the reCAPTCHA Add-On.
+- dev: deprecate the `gfEntry` and `gfForm` AppContext keys, and passing a source other than a `Form` model to `Factory::resolve_form_fields_connection()`. They will be removed in the next breaking release. Use `$source->get_source_entry()` for the entry of a form field, and the `FormsLoader` to load its form by `$source->formId`.
+- dev: add `get_type_name()` to the type and mutation classes, and deprecate their static `$type` and `$name` properties.
+
+### Fixes
+
+#### Querying forms and form fields
+
+- fix: resolve Gravity Forms types in `node( id: )` queries
+- fix: resolve `quizResults`, `personalData`, `connectedProductField`, `targetPageFormFields` and form field values that depend on the form, such as calculated prices, from their own form when querying multiple forms in the same request.
+- fix: return the last forms when querying `gfForms` with both `formIds` and `last`.
+- fix: skip `formIds` that do not exist when querying `gfForms`, instead of returning an error.
+- fix: skip form fields with unsupported types types in `formFields` and `connectedFormField`.
+- fix: prevent errors in queries with fragments on form field types, such as `... on OptionField`, when WPGraphQL's Query Analyzer is enabled. WPGraphQL Smart Cache enables it on every site.
+- fix: return form and entry values unchanged on older WPGraphQL versions
+- fix: add the missing `FormPageProgressStyleEnum` (`GRAY`, `SPRING`, `BLUES`, `RAINBOW`), `FormFieldSubLabelPlacementEnum` (`HIDDEN`) and `PhoneFieldFormatEnum` (`FORMATTED`) values, and deprecate `FormPageProgressStyleEnum.GREY` in favor of `GRAY`.
+- fix: return `null` instead of an error for unsupported rule operators, custom phone format types, and the `fieldId` of conditional logic rules that target entry meta. Unsupported operators and formats log a `graphql_debug()` message with the filter to use to support them.
+- fix: support the `greater_than` and `less_than` aliases in conditional logic and notification routing rules.
+- fix: return the correct `isIdentificationField`, `maxFileSize` and `allowedExtensions` for form fields, and `hasChoiceValue` for the inputs of Name fields.
+- fix: resolve the `inputs` of Multiple Choice and Image Choice fields with checkboxes.
+- fix: resolve `TextAreaField.size` from the Gravity Forms 3 `textareaHeight`. H/t @jmotes, @rickey29
+- fix: add `hasAutocomplete` and `autocompleteAttribute` to `WebsiteField` on Gravity Forms < 2.9.7.
+- fix: return `null` for a confirmation `page` if none is set, for an empty `saveAndContinue.buttonText`, and for `identificationFieldDatabaseId` if entries are identified by the user.
+- fix: prevent an undefined array key warning for confirmations without a `pageId`.
+- fix: respect `gform_disable_css` in `hasDefaultCss`.
+- fix: match GFFormDisplay::validate_form_schedule() logic when parsing scheduled dates.
+- fix: pass all the arguments to the `gform_pre_render` filter.
+
+#### Querying entries
+
+- fix: let users view the entries they submitted.
+- fix: resolve the form fields, values and order summary of each entry when querying multiple entries in the same request, including entries from different forms.
+- fix: return the correct entries when switching between forward and backward pagination, and when using `after` without `first`.
+- fix: sort entries by the `orderby.field` connection arg, instead of always by ID.
+- fix: return entries of every status when filtering entries by `status: ALL`.
+- fix: apply `fieldFiltersMode: ANY` only to the `fieldFilters`, and not to `isRead` and `isStarred`.
+- fix: respect the values of `IN` and `NOT_IN` field filters on Number fields.
+- fix: preserve `%` wildcards in `LIKE` field filters when they are followed by characters that look URL-encoded, such as `%default%`.
+- fix: return an error when querying `gfEntries` with an unsupported `entryType`, instead of ignoring it.
+- fix: return the `createdById` of draft entries, and `null` for the creator of guest drafts.
+- fix: return `0` instead of `null` for form field values, and instead of `1` for the product `quantity`.
+- fix: return `null` for the `productValues` of product choice fields without a selection, and keep the submitted product if its choice was removed from the form.
+- fix: return the quiz results of entries, the `weight` of quiz choices and the `formField` of quiz `fieldCounts`. Weighted entry scores are rounded, since `score` is an `Int`.
+- fix: keep the decimals of weighted scores in the `sum`, `averageScore` and `averagePercentage` of form quiz results.
+
+#### Submitting forms and updating entries
+
+- fix: accept global form IDs in `submitGfForm`.
+- fix: accept honeypot values in the `submitGfForm` mutation, and pass them to Gravity Forms for validation. H/t @ajoliveau
+- fix: ignore the `entryMeta.ip` of `submitGfForm` if the form is set not to save IP addresses.
+- fix: keep the `ip`, `sourceUrl` and `userAgent` saved to a draft when submitting it, instead of those of the GraphQL request. The `ip` isn't kept if the form is set not to save IP addresses.
+- fix: save the `entryMeta.dateCreatedGmt` of `updateGfDraftEntry`.
+- fix: ensure draft currency is a string.
+- fix: clear the uploaded files and validation results of a mutation before the next mutation in the same request.
+- fix: allow `updateGfEntry` to update only the entry meta.
+- fix: change entry status in `updateGfEntry` through `GFAPI::update_entry_property()`
+- fix: only update the post linked to an entry when `updateGfEntry` changes its post fields, and keep its status, date and other content. Entries without a post no longer get a new one.
+- fix: validate `confirmationValue` on Email fields.
+- fix: allow submitting US and Canadian Address fields without a `country` on Gravity Forms 3.x.
+- fix: support the Address country codes stored by Gravity Forms 3.0.3+ when reading and submitting `addressValues`.
+- fix: parse product and choice `price`s with the currency format, so decimal commas and negative prices are supported.
+- fix: use the price of the selected choice when submitting Checkbox fields with prices.
+- fix: accept blank values on optional Select and Radio fields with prices.
+- fix: accept values in the number format of the field (e.g. `1.234,5`) when updating Number fields.
+- fix: pass form and entry IDs to WPGatsby as integers to prevent form submission errors.
+
+#### File uploads
+
+- fix: allow `multipart/form-data` requests on WPGraphQL 2.5.4+ when WPGraphQL Upload is active.
+- fix: accept an empty list of `fileUploadValues` on optional single File Upload fields.
+- fix: return a readable error when an uploaded file is missing from the server. H/t @aku-benj, @mohanrajr18.
+- fix: sanitize uploaded file names on Gravity Forms < 2.9.18.
+- fix: preserve non-Latin characters in the names of uploaded files.
+- fix: keep the existing signature file when `updateGfEntry` or `updateGfDraftEntry` fails validation.
+- fix: delete the previous files when `updateGfEntry` replaces or removes the files of a Post Image or File Upload field, unless another entry uses them.
+
+### Behind the Scenes
+
+- dev: add `FormField::get_source_entry()` and `FormField::with_entry()` to get and set the entry a form field resolves its values from, and an `$entry` argument to `Factory::resolve_form_fields_connection()`.
+- docs: fix invalid GraphQL examples and incorrect names, and document a workaround for empty `formFields` in Gatsby.
+- docs: correct the default value in the `shouldValidate` description of `updateGfEntry` and `updateGfDraftEntry`.
+- chore: align tooling configs with @axewp/plugin-infra.
+- chore: update tested WordPress version to 7.2, and tested WPGraphQL version to 2.30.0.
+- ci: adopt @axewp/plugin-infra GitHub workflow conventions.
+- tests: migrate tests from Codeception to PHPUnit.
 
 ## [v0.13.4]
 

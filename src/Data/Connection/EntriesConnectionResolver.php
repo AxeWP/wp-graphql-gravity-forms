@@ -242,12 +242,12 @@ class EntriesConnectionResolver extends AbstractConnectionResolver {
 		 * Filter to control whether the user should be allowed to view entries.
 		 *
 		 * @since 0.10.0
-		 * @deprecated @todo Use `graphql_gf_can_view_form_entries` instead. Will be removed in the next breaking release.
+		 * @deprecated 0.13.5 Use `graphql_gf_can_view_form_entries` instead. Will be removed in the next breaking release.
 		 *
 		 * @param bool      $can_view_entries Whether the current user should be allowed to view form entries.
 		 * @param int|int[] $form_ids         The IDs of the forms being queried, or `0` for every form.
 		 */
-		$can_view = apply_filters_deprecated( 'graphql_gf_can_view_entries', [ $can_view, $queried_form_ids ], '@todo', 'graphql_gf_can_view_form_entries' );
+		$can_view = apply_filters_deprecated( 'graphql_gf_can_view_entries', [ $can_view, $queried_form_ids ], '0.13.5', 'graphql_gf_can_view_form_entries' );
 
 		// Without `where.formIds`, the connection queries the entries of every form.
 		$form_ids = array_map( 'intval', $queried_form_ids ?: GFFormsModel::get_form_ids( null, null ) );
@@ -261,7 +261,7 @@ class EntriesConnectionResolver extends AbstractConnectionResolver {
 					 *
 					 * Applied to each entry, and once per form to entry connections and `quizResults`, with a null `$entry`.
 					 *
-					 * @since @todo
+					 * @since 0.13.5
 					 *
 					 * @param bool                     $can_view Whether the current user can view the entries.
 					 * @param int                      $form_id  The form ID.

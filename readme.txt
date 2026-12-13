@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 7.4
 Requires Gravity Forms: 2.7.0
 Requires WPGraphQL: 1.26.0
-Stable tag: 0.13.4
+Stable tag: 0.13.5
 Maintained at: https://github.com/AxeWP/wp-graphql-gravity-forms
 License: GPL-3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -22,4 +22,4 @@ Adds Gravity Forms functionality to the WPGraphQL schema. For more information, 
 1. Using WPGraphQL for Gravity Forms in WPGraphiQL on the WordPress backend.
 
 == Changelog ==
-See the [GitHub releases](https://github.com/AxeWP/wp-graphql-headless-login/releases) for the latest release notes.
+See the [GitHub releases](https://github.com/AxeWP/wp-graphql-gravity-forms/releases) for the latest release notes.

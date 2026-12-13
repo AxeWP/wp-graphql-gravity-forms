@@ -3,7 +3,7 @@
  * Enables support for WPGraphQL Smart Cache.
  *
  * @package WPGraphQL\GF\Extensions\WPGraphQLSmartCache
- * @since @todo
+ * @since 0.13.5
  */
 
 declare( strict_types = 1 );

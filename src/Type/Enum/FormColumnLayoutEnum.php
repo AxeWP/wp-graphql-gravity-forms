@@ -3,7 +3,7 @@
  * Enum Type - FormColumnLayoutEnum
  *
  * @package WPGraphQL\GF\Type\Enum
- * @since   @todo
+ * @since   0.13.5
  */
 
 declare( strict_types = 1 );

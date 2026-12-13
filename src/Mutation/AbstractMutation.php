@@ -24,7 +24,7 @@ abstract class AbstractMutation extends AbstractType implements Mutation {
 	/**
 	 * Mutation Name
 	 *
-	 * @deprecated @todo Use `get_type_name()` instead. Will be removed in the next breaking release.
+	 * @deprecated 0.13.5 Use `get_type_name()` instead. Will be removed in the next breaking release.
 	 *
 	 * @var string
 	 */
