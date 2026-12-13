@@ -42,9 +42,6 @@ class FileUploadMultipleFieldTest extends FormFieldTestCase implements FormField
 		add_filter( 'gform_gf_field_create', [ $this, 'mock_file_upload_multiple_field' ], 10, 2 );
 
 		parent::setUp();
-
-		global $_gf_uploaded_files;
-		$_gf_uploaded_files = [];
 	}
 
 	public function mock_file_upload_multiple_field( $field, $properties ) {
@@ -143,6 +140,37 @@ class FileUploadMultipleFieldTest extends FormFieldTestCase implements FormField
 	}
 
 	/**
+	 * Tests that the files of one submission aren't added to the next submission in the same request.
+	 */
+	public function testSubmitFormAfterUpload(): void {
+		$query = '
+			mutation ( $formId: ID!, $fieldId: Int!, $value: [Upload!] ) {
+				withFiles: submitGfForm( input: { id: $formId, fieldValues: { id: $fieldId, fileUploadValues: $value } } ) {
+					entry { ... on GfSubmittedEntry { databaseId } }
+				}
+				withoutFiles: submitGfForm( input: { id: $formId, fieldValues: [] } ) {
+					entry { ... on GfSubmittedEntry { databaseId } }
+				}
+			}
+		';
+
+		$variables = [
+			'formId'  => $this->form_id,
+			'fieldId' => $this->field_id,
+			'value'   => $this->field_value_input(),
+		];
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertNotEmpty( $actual['data']['withFiles']['entry'] );
+		$this->assertEmpty( $actual['data']['withoutFiles']['entry'] ?? null );
+
+		$entry_id = $actual['data']['withFiles']['entry']['databaseId'];
+		GFFormsModel::delete_files( $entry_id, $this->factory->form->get_object_by_id( $this->form_id ) );
+		$this->factory->entry->delete( $entry_id );
+	}
+
+	/**
 	 * Submits the form with the provided files.
 	 *
 	 * @param array<string,mixed>[] $value The uploaded files.
@@ -150,9 +178,6 @@ class FileUploadMultipleFieldTest extends FormFieldTestCase implements FormField
 	 * @return array<string,mixed> The GraphQL response.
 	 */
 	private function submit_files( array $value ): array {
-		global $_gf_uploaded_files;
-		$_gf_uploaded_files = [];
-
 		return $this->graphql(
 			[
 				'query'     => $this->submit_form_mutation(),

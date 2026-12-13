@@ -85,8 +85,7 @@ class SignatureFieldTest extends FormFieldTestCase implements FormFieldTestCaseI
 		$this->assertSame( 'previous.png', \GFAPI::get_entry( $this->entry_id )[ $this->field_id ] );
 		$this->assertFileExists( $previous );
 
-		// Update it with a valid value, in what would be a new request.
-		\GFFormsModel::flush_current_forms();
+		// Update it with a valid value.
 		$variables['value'] = $this->updated_field_value_input;
 
 		$actual = $this->graphql( compact( 'query', 'variables' ) );
@@ -122,8 +121,7 @@ class SignatureFieldTest extends FormFieldTestCase implements FormFieldTestCaseI
 		$this->assertSame( 'previous.png', GFUtils::get_draft_submission( $this->draft_token )['partial_entry'][ $this->field_id ] );
 		$this->assertFileExists( $previous );
 
-		// Update it with a valid value, in what would be a new request.
-		\GFFormsModel::flush_current_forms();
+		// Update it with a valid value.
 		$variables['value'] = $this->updated_field_value_input;
 
 		$actual = $this->graphql( compact( 'query', 'variables' ) );

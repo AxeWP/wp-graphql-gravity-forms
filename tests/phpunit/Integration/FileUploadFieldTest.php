@@ -34,9 +34,6 @@ class FileUploadFieldTest extends FormFieldTestCase implements FormFieldTestCase
 		add_filter( 'gform_gf_field_create', [ $this, 'mock_file_upload_field' ], 10, 2 );
 
 		parent::setUp();
-
-		global $_gf_uploaded_files;
-		$_gf_uploaded_files = [];
 	}
 
 	public function tearDown(): void {
@@ -89,6 +86,41 @@ class FileUploadFieldTest extends FormFieldTestCase implements FormFieldTestCase
 		}
 
 		$this->runtestSubmitForm();
+	}
+
+	/**
+	 * Tests that the file of one submission isn't added to the next submission in the same request.
+	 */
+	public function testSubmitFormAfterUpload(): void {
+		if ( version_compare( \GFForms::$version, '3.1.1', '>=' ) && version_compare( \GFForms::$version, '3.2.2', '<' ) ) {
+			$this->markTestSkipped( 'File uploads can only be tested over HTTP on Gravity Forms 3.1.1 - 3.2.1.' );
+		}
+
+		$query = '
+			mutation ( $formId: ID!, $fieldId: Int!, $value: [Upload!] ) {
+				withFile: submitGfForm( input: { id: $formId, fieldValues: { id: $fieldId, fileUploadValues: $value } } ) {
+					entry { ... on GfSubmittedEntry { databaseId } }
+				}
+				withoutFile: submitGfForm( input: { id: $formId, fieldValues: [] } ) {
+					entry { ... on GfSubmittedEntry { databaseId } }
+				}
+			}
+		';
+
+		$variables = [
+			'formId'  => $this->form_id,
+			'fieldId' => $this->field_id,
+			'value'   => $this->field_value_input(),
+		];
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertNotEmpty( $actual['data']['withFile']['entry'] );
+		$this->assertEmpty( $actual['data']['withoutFile']['entry'] ?? null );
+
+		$entry_id = $actual['data']['withFile']['entry']['databaseId'];
+		GFFormsModel::delete_files( $entry_id, $this->factory->form->get_object_by_id( $this->form_id ) );
+		$this->factory->entry->delete( $entry_id );
 	}
 
 	/**

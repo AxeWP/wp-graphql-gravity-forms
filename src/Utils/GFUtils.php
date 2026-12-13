@@ -188,6 +188,29 @@ class GFUtils {
 	}
 
 	/**
+	 * Clears the submitted values, uploads and validation results that Gravity Forms keeps in memory, so they aren't reused by later mutations in the same request.
+	 */
+	public static function flush_submission_state(): void {
+		global $_gf_uploaded_files;
+		$_gf_uploaded_files = []; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Gravity Forms global.
+
+		// Only remove the files that were assigned to a form field.
+		foreach ( array_keys( $_FILES ) as $input_name ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			if ( 0 === strpos( (string) $input_name, 'input_' ) ) {
+				unset( $_FILES[ $input_name ] );
+			}
+		}
+
+		$_POST = [];
+
+		GFFormsModel::$uploaded_files = [];
+		GFFormsModel::flush_current_lead();
+
+		// The validation results are stored on the field objects, which are cached with the form.
+		GFFormsModel::flush_current_forms();
+	}
+
+	/**
 	 * Clears the parsed form state used by Gravity Forms state validation, so it isn't reused by later submissions in the same request.
 	 */
 	public static function flush_form_state(): void {
@@ -413,16 +436,12 @@ class GFUtils {
 		}
 
 		// Cleanup GF state.
-		unset( $_POST );
-		\GFFormsModel::flush_current_lead();
+		self::flush_submission_state();
 		\GFFormDisplay::$submission = [];
 		self::flush_form_state();
 
 		// Older GF versions only clear the cached honeypot result after a completed submission, so an aborted one would also abort later submissions of the same form.
 		\GFCache::delete( "honeypot_{$form_id}" );
-
-		// GF 3.0+ caches validation results on the (in-memory cached) field objects, which would leak into later submissions of the same form.
-		\GFFormsModel::flush_current_forms();
 
 		if ( $submission instanceof \WP_Error ) {
 			throw new UserError( esc_html( $submission->get_error_message() ) );

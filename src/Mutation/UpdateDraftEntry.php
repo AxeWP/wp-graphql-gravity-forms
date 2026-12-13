@@ -122,28 +122,32 @@ class UpdateDraftEntry extends AbstractMutation {
 			$submission = GFUtils::get_draft_submission( $resume_token );
 			$form       = GFUtils::get_form( (int) $submission['partial_entry']['form_id'] );
 
-			$entry_data = self::prepare_draft_entry_data( $input, $submission, $form );
+			try {
+				$entry_data = self::prepare_draft_entry_data( $input, $submission, $form );
 
-			// Return early if field errors or doesn't compile.
-			if ( isset( $entry_data['errors'] ) || ! isset( $entry_data['form'] ) ) {
-				return $entry_data;
-			}
+				// Return early if field errors or doesn't compile.
+				if ( isset( $entry_data['errors'] ) || ! isset( $entry_data['form'] ) ) {
+					return $entry_data;
+				}
 
-			// Update the entry.
-			$resume_token = GFUtils::save_draft_submission(
-				$entry_data['form'],
-				$entry_data['partial_entry'],
-				$entry_data['field_values'],
-				$entry_data['page_number'],
-				$entry_data['files'],
-				$entry_data['gform_unique_id'],
-				$entry_data['ip'],
-				$entry_data['source_url'],
-				$resume_token
-			);
+				// Update the entry.
+				$resume_token = GFUtils::save_draft_submission(
+					$entry_data['form'],
+					$entry_data['partial_entry'],
+					$entry_data['field_values'],
+					$entry_data['page_number'],
+					$entry_data['files'],
+					$entry_data['gform_unique_id'],
+					$entry_data['ip'],
+					$entry_data['source_url'],
+					$resume_token
+				);
 
-			foreach ( self::$field_value_inputs as $field_value_input ) {
-				$field_value_input->after_update();
+				foreach ( self::$field_value_inputs as $field_value_input ) {
+					$field_value_input->after_update();
+				}
+			} finally {
+				GFUtils::flush_submission_state();
 			}
 
 			return [

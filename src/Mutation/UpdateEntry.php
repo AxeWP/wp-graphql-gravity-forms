@@ -129,26 +129,30 @@ class UpdateEntry extends AbstractMutation {
 			// Prepare the entry data.
 			$form = GFUtils::get_form( (int) $entry['form_id'] );
 
-			$entry_data = self::prepare_entry_data( $input, $entry, $form );
+			try {
+				$entry_data = self::prepare_entry_data( $input, $entry, $form );
 
-			// Return early if field errors.
-			if ( ! empty( $entry_data['errors'] ) ) {
-				return $entry_data;
+				// Return early if field errors.
+				if ( ! empty( $entry_data['errors'] ) ) {
+					return $entry_data;
+				}
+
+				$updated_entry_id = GFUtils::update_entry( $entry_data );
+
+				// Run any after_update routines for the field value inputs.
+				foreach ( self::$field_value_inputs as $field_value_input ) {
+					$field_value_input->after_update();
+				}
+
+				if ( null !== $new_status ) {
+					// Use GFAPI to ensure the status change triggers the appropriate Gravity Forms hooks.
+					GFAPI::update_entry_property( $updated_entry_id, 'status', $new_status );
+				}
+
+				self::update_post( $updated_entry_id, $form, array_column( $input['fieldValues'] ?? [], 'id' ) );
+			} finally {
+				GFUtils::flush_submission_state();
 			}
-
-			$updated_entry_id = GFUtils::update_entry( $entry_data );
-
-			// Run any after_update routines for the field value inputs.
-			foreach ( self::$field_value_inputs as $field_value_input ) {
-				$field_value_input->after_update();
-			}
-
-			if ( null !== $new_status ) {
-				// Use GFAPI to ensure the status change triggers the appropriate Gravity Forms hooks.
-				GFAPI::update_entry_property( $updated_entry_id, 'status', $new_status );
-			}
-
-			self::update_post( $updated_entry_id, $form, array_column( $input['fieldValues'] ?? [], 'id' ) );
 
 			return [
 				'entryId' => $updated_entry_id,
