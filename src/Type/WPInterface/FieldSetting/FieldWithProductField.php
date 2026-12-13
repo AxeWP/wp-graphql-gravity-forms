@@ -12,7 +12,7 @@ namespace WPGraphQL\GF\Type\WPInterface\FieldSetting;
 
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Data\Loader\FormFieldsLoader;
-use WPGraphQL\GF\Utils\Compat;
+use WPGraphQL\GF\Model\FormField;
 
 /**
  * Class - FieldWithProductField
@@ -46,14 +46,16 @@ class FieldWithProductField extends AbstractFieldSetting {
 				'type'        => 'ProductField',
 				'description' => static fn () => __( 'The product field to which the field is associated.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
-					$form_model = Compat::get_app_context( $context, 'gfForm' );
-					if ( ! isset( $form_model ) || empty( $source->productField ) ) {
+					if ( ! $source instanceof FormField || empty( $source->productField ) ) {
 						return null;
 					}
 
-					$id_for_loader = FormFieldsLoader::prepare_loader_id( $form_model->databaseId, (int) $source->productField );
+					$id_for_loader = FormFieldsLoader::prepare_loader_id( (int) $source->formId, (int) $source->productField );
+					$entry         = $source->get_source_entry();
 
-					return $context->get_loader( FormFieldsLoader::$name )->load_deferred( $id_for_loader );
+					return $context->get_loader( FormFieldsLoader::$name )->load_deferred( $id_for_loader )->then(
+						static fn ( $field ) => $field instanceof FormField && null !== $entry ? $field->with_entry( $entry ) : $field
+					);
 				},
 			],
 		];

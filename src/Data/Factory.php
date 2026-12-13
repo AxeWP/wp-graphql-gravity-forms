@@ -119,15 +119,17 @@ class Factory {
 	/**
 	 * Wrapper for the FormFieldsConnectionResolver::resolve method.
 	 *
-	 * @param mixed                                $source The form model.
-	 * @param array<string,mixed>                  $args Array of args to be passed down to the resolve method.
-	 * @param \WPGraphQL\AppContext                $context The AppContext object to be passed down.
-	 * @param \GraphQL\Type\Definition\ResolveInfo $info The ResolveInfo object.
+	 * @param mixed                                                                  $source The form model.
+	 * @param array<string,mixed>                                                    $args Array of args to be passed down to the resolve method.
+	 * @param \WPGraphQL\AppContext                                                  $context The AppContext object to be passed down.
+	 * @param \GraphQL\Type\Definition\ResolveInfo                                   $info The ResolveInfo object.
+	 * @param \WPGraphQL\GF\Model\SubmittedEntry|\WPGraphQL\GF\Model\DraftEntry|null $entry The entry to resolve the field values from.
 	 *
 	 * @return \GraphQL\Deferred
 	 */
-	public static function resolve_form_fields_connection( $source, array $args, AppContext $context, ResolveInfo $info ) {
+	public static function resolve_form_fields_connection( $source, array $args, AppContext $context, ResolveInfo $info, $entry = null ) {
 		$resolver = new FormFieldsConnectionResolver( $source, $args, $context, $info );
+		$resolver->set_entry( $entry );
 
 		return $resolver->get_connection();
 	}

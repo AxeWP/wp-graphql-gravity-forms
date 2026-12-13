@@ -42,20 +42,43 @@ class FormFieldsConnectionResolver extends AbstractConnectionResolver {
 	protected array $form_fields;
 
 	/**
+	 * The entry to resolve the field values from.
+	 *
+	 * @var \WPGraphQL\GF\Model\SubmittedEntry|\WPGraphQL\GF\Model\DraftEntry|null
+	 */
+	protected $entry = null;
+
+	/**
 	 * {@inheritDoc}
 	 *
-	 * @throws \Exception If the Form model is not set on the AppContext.
+	 * @throws \Exception If there is no Form model in the source or on the AppContext.
 	 */
 	public function __construct( $source, array $args, AppContext $context, ResolveInfo $info ) {
-		$form = Compat::get_app_context( $context, 'gfForm' );
+		$form = $source instanceof Form ? $source : Compat::get_app_context( $context, 'gfForm' );
 		if ( ! isset( $form ) ) {
 			throw new \Exception( 'The FormFieldsConnectionResolver requires a Form to be set on the AppContext.' );
+		}
+
+		// @todo Remove the `gfForm` fallback in the next breaking release.
+		if ( ! $source instanceof Form ) {
+			graphql_debug( __( 'Resolving form fields without a `Form` model as the source is deprecated, and will throw an error in the next breaking release. Pass the form model to `Factory::resolve_form_fields_connection()` instead.', 'wp-graphql-gravity-forms' ) );
 		}
 
 		$this->form        = $form;
 		$this->form_fields = ! empty( $source->formFields ) ? $source->formFields : [];
 
 		parent::__construct( $source, $args, $context, $info );
+	}
+
+	/**
+	 * Sets the entry to resolve the field values from.
+	 *
+	 * @param \WPGraphQL\GF\Model\SubmittedEntry|\WPGraphQL\GF\Model\DraftEntry|null $entry The entry model.
+	 */
+	public function set_entry( $entry ): self {
+		$this->entry = $entry;
+
+		return $this;
 	}
 
 	/**
@@ -251,6 +274,8 @@ class FormFieldsConnectionResolver extends AbstractConnectionResolver {
 		// The id needs to include the form.
 		$id_for_loader = FormFieldsLoader::prepare_loader_id( $this->form->databaseId, (int) $id );
 
-		return parent::get_node_by_id( $id_for_loader );
+		$node = parent::get_node_by_id( $id_for_loader );
+
+		return $node instanceof FormField && null !== $this->entry ? $node->with_entry( $this->entry ) : $node;
 	}
 }
