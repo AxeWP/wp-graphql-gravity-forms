@@ -1,11 +1,11 @@
 === WPGraphQL for Gravity Forms ===
 Contributors: justlevine, kellenmace, mtdbyanechko, tinytoolbox
 Tags: Forms, GraphQL, Gatsby, Headless, GF, Gravity, WPGraphQL, React
-Requires at least: 6.0
+Requires at least: 6.9
 Tested up to: 7.2
-Requires PHP: 7.4
+Requires PHP: 8.2
 Requires Gravity Forms: 2.7.0
-Requires WPGraphQL: 1.26.0
+Requires WPGraphQL: 2.21.1
 Stable tag: 0.13.5
 Maintained at: https://github.com/AxeWP/wp-graphql-gravity-forms
 License: GPL-3

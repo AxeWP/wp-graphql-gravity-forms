@@ -18,7 +18,6 @@ use WPGraphQL\Data\Connection\AbstractConnectionResolver;
 use WPGraphQL\GF\Data\Loader\FormFieldsLoader;
 use WPGraphQL\GF\Model\Form;
 use WPGraphQL\GF\Model\FormField;
-use WPGraphQL\GF\Utils\Compat;
 use WPGraphQL\GF\Utils\Utils;
 
 /**
@@ -54,7 +53,7 @@ class FormFieldsConnectionResolver extends AbstractConnectionResolver {
 	 * @throws \Exception If there is no Form model in the source or on the AppContext.
 	 */
 	public function __construct( $source, array $args, AppContext $context, ResolveInfo $info ) {
-		$form = $source instanceof Form ? $source : Compat::get_app_context( $context, 'gfForm' );
+		$form = $source instanceof Form ? $source : $context->get( 'gf', 'gfForm' );
 		if ( ! isset( $form ) ) {
 			throw new \Exception( 'The FormFieldsConnectionResolver requires a Form to be set on the AppContext.' );
 		}

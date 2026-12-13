@@ -20,7 +20,6 @@ use WPGraphQL\GF\Model\FormField;
 use WPGraphQL\GF\Registry\FieldChoiceRegistry;
 use WPGraphQL\GF\Registry\FieldInputRegistry;
 use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\ValueProperty;
-use WPGraphQL\GF\Utils\Compat;
 use WPGraphQL\GF\Utils\Utils;
 
 /**
@@ -603,7 +602,7 @@ class FieldValues {
 			return $entry;
 		}
 
-		$entry = Compat::get_app_context( $context, 'gfEntry' );
+		$entry = $context->get( 'gf', 'gfEntry' );
 
 		if ( isset( $entry ) ) {
 			graphql_debug( __( 'A form field resolved its value from the `gfEntry` AppContext key, which is deprecated. In the next breaking release, form fields will only resolve values from the entry they were queried from. To query form fields from an entry, pass it to `Factory::resolve_form_fields_connection()` or `FormField::with_entry()`.', 'wp-graphql-gravity-forms' ) );

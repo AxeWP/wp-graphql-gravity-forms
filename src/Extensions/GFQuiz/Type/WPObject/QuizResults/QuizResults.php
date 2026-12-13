@@ -20,7 +20,6 @@ use WPGraphQL\GF\Model\FormField as FormFieldModel;
 use WPGraphQL\GF\Type\WPInterface\Entry;
 use WPGraphQL\GF\Type\WPObject\AbstractObject;
 use WPGraphQL\GF\Type\WPObject\Form\Form;
-use WPGraphQL\GF\Utils\Compat;
 
 /**
  * Class - QuizResults
@@ -111,26 +110,24 @@ class QuizResults extends AbstractObject implements Field {
 		register_graphql_field(
 			$from_type,
 			self::$field_name,
-			Compat::resolve_graphql_config(
-				[
-					'type'        => static::get_type_name(),
-					'description' => static fn () => __( 'The quiz results for the given form.', 'wp-graphql-gravity-forms' ),
-					'resolve'     => static function ( $source ) {
-						$form_model = $source['gf_form'] ?? null;
+			[
+				'type'        => static::get_type_name(),
+				'description' => static fn () => __( 'The quiz results for the given form.', 'wp-graphql-gravity-forms' ),
+				'resolve'     => static function ( $source ) {
+					$form_model = $source['gf_form'] ?? null;
 
-						if ( ! isset( $form_model ) || ! self::can_view_results( $form_model->databaseId ) ) {
-							return null;
-						}
+					if ( ! isset( $form_model ) || ! self::can_view_results( $form_model->databaseId ) ) {
+						return null;
+					}
 
-						$quiz           = GFQuiz::get_instance();
-						$results_config = $quiz->get_results_page_config();
+					$quiz           = GFQuiz::get_instance();
+					$results_config = $quiz->get_results_page_config();
 
-						$results = self::get_quiz_results_data( $form_model->form, $results_config );
+					$results = self::get_quiz_results_data( $form_model->form, $results_config );
 
-						return self::prepare_results_data( $results, $form_model->form );
-					},
-				]
-			)
+					return self::prepare_results_data( $results, $form_model->form );
+				},
+			]
 		);
 	}
 
