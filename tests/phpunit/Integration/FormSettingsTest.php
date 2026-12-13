@@ -310,10 +310,6 @@ class FormSettingsTest extends GFGraphQLTestCase {
 	 * Tests the inputs of Multiple Choice fields that use checkboxes.
 	 */
 	public function testMultipleChoiceInputs(): void {
-		if ( ! class_exists( 'GF_Field_Multiple_Choice' ) ) {
-			$this->markTestSkipped( 'Multiple Choice fields were added in Gravity Forms 2.9.' );
-		}
-
 		$form_id = $this->create_form(
 			[
 				'fields' => [

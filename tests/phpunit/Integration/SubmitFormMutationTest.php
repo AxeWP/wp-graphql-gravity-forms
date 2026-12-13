@@ -91,28 +91,6 @@ class SubmitFormMutationTest extends GFGraphQLTestCase {
 
 		$actual = $this->graphql( compact( 'query', 'variables' ) );
 
-		/**
-		 * Gravity Forms < 3.0 returns field errors instead of a form-level error.
-		 *
-		 * @todo Remove when Gravity Forms < 3.0 is no longer supported.
-		 */
-		if ( version_compare( \GFForms::$version, '3.0.0', '<' ) ) {
-			$this->assertArrayNotHasKey( 'errors', $actual );
-
-			$this->assertEmpty( $actual['data']['submitGfForm']['confirmation'], 'Confirmation should be empty on failure' );
-			$this->assertEmpty( $actual['data']['submitGfForm']['entry'], 'Entry should be empty o' );
-			$this->assertEmpty( $actual['data']['submitGfForm']['resumeUrl'] );
-
-			$this->assertNotEmpty( $actual['data']['submitGfForm']['errors'] );
-			$this->assertCount( 1, $actual['data']['submitGfForm']['errors'] );
-			$this->assertNotEmpty( $actual['data']['submitGfForm']['errors'][0]['id'] );
-			$this->assertNotEmpty( $actual['data']['submitGfForm']['errors'][0]['message'] );
-			$this->assertNotEmpty( $actual['data']['submitGfForm']['errors'][0]['connectedFormField'] );
-			$this->assertEquals( $actual['data']['submitGfForm']['errors'][0]['id'], $actual['data']['submitGfForm']['errors'][0]['connectedFormField']['databaseId'] );
-
-			return;
-		}
-
 		// The form-level error makes \GFAPI::submit_form() return a WP_Error.
 		$this->assertArrayHasKey( 'errors', $actual );
 		$this->assertStringContainsString( 'At least one field must be filled out', $actual['errors'][0]['message'] );
@@ -1040,10 +1018,6 @@ class SubmitFormMutationTest extends GFGraphQLTestCase {
 	 * Tests submitting a honeypot value when its input name is filtered.
 	 */
 	public function testSubmitWithFilteredHoneypotInputName(): void {
-		if ( ! method_exists( \Gravity_Forms\Gravity_Forms\Honeypot\GF_Honeypot_Handler::class, 'get_input_name' ) ) {
-			$this->markTestSkipped( 'The honeypot input name can only be filtered in Gravity Forms 2.9.16+.' );
-		}
-
 		$form = $this->create_honeypot_form( 'spam' );
 
 		$filter = static fn (): string => 'custom_honeypot';

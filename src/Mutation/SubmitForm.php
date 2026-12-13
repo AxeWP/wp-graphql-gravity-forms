@@ -259,10 +259,7 @@ class SubmitForm extends AbstractMutation {
 		}
 
 		if ( null !== $honeypot_handler && null !== $honeypot_value ) {
-			// GF 2.9.16+ lets the input name be filtered.
-			$input_name = method_exists( $honeypot_handler, 'get_input_name' ) // @phpstan-ignore function.alreadyNarrowedType (Missing before GF 2.9.16.)
-				? $honeypot_handler->get_input_name( $form )
-				: sprintf( 'input_%d', $honeypot_id );
+			$input_name = $honeypot_handler->get_input_name( $form );
 
 			$formatted_values[ $input_name ] = $honeypot_value;
 		}
@@ -288,7 +285,7 @@ class SubmitForm extends AbstractMutation {
 	/**
 	 * Adds the fixed name and price inputs of any single and hidden product fields that weren't submitted.
 	 *
-	 * The browser always submits these (readonly) inputs, e.g. when only the separate Quantity or Option field is filled out, and Gravity Forms 3.0+ fails state validation when they're missing.
+	 * The browser always submits these (readonly) inputs, e.g. when only the separate Quantity or Option field is filled out.
 	 *
 	 * @param array<int|string,mixed> $values The formatted field values.
 	 * @param array<string,mixed>     $form   The form object.

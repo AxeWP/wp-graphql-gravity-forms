@@ -49,7 +49,7 @@ class PhoneFieldFormatEnum extends AbstractEnum {
 				'value'       => self::INTERNATIONAL,
 			],
 			'FORMATTED'     => [
-				'description' => static fn () => __( 'International phone number format, with a country picker and formatting (Gravity Forms 3.0+).', 'wp-graphql-gravity-forms' ),
+				'description' => static fn () => __( 'International phone number format, with a country picker and formatting.', 'wp-graphql-gravity-forms' ),
 				'value'       => self::FORMATTED,
 			],
 		];

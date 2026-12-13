@@ -116,7 +116,6 @@ class PostExcerptFieldTest extends FormFieldTestCase implements FormFieldTestCas
 					shouldExport
 				}
 				placeholder
-				size
 				textareaHeight
 				value
 			}

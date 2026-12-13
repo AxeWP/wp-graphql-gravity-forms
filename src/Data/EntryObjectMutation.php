@@ -174,7 +174,7 @@ class EntryObjectMutation {
 	/**
 	 * Adds the country of any Address fields with a fixed country (e.g. the US and Canadian address types), if it wasn't submitted.
 	 *
-	 * Gravity Forms submits it in a hidden input, and 3.0+ fails state validation when it's missing.
+	 * Gravity Forms submits it in a hidden input, and fails state validation when it's missing.
 	 *
 	 * @param array<string,mixed> $values The field values, keyed by input name.
 	 * @param array<string,mixed> $form   The form object.
@@ -183,13 +183,7 @@ class EntryObjectMutation {
 	 */
 	public static function add_missing_address_countries( array $values, array $form ): array {
 		foreach ( $form['fields'] as $field ) {
-			/**
-			 * GF_Field_Address::get_selected_address_type() was added in Gravity Forms 3.0. Older versions don't validate the country.
-			 *
-			 * @todo Remove when Gravity Forms < 3.0 is no longer supported.
-			 */
-			// @phpstan-ignore function.alreadyNarrowedType
-			if ( ! $field instanceof \GF_Field_Address || ! method_exists( $field, 'get_selected_address_type' ) || empty( $field->inputs[5]['id'] ) ) {
+			if ( ! $field instanceof \GF_Field_Address || empty( $field->inputs[5]['id'] ) ) {
 				continue;
 			}
 
@@ -200,13 +194,7 @@ class EntryObjectMutation {
 				continue;
 			}
 
-			/**
-			 * Gravity Forms < 3.0.3 uses the country name instead of the country code.
-			 *
-			 * @todo Remove when Gravity Forms < 3.0.3 is no longer supported.
-			 */
-			// @phpstan-ignore function.alreadyNarrowedType
-			$values[ $input_name ] = method_exists( $field, 'get_country_name' ) ? $field->get_country_code( $country ) : $country;
+			$values[ $input_name ] = $field->get_country_code( $country );
 		}
 
 		return $values;
@@ -231,7 +219,7 @@ class EntryObjectMutation {
 		// Loop through all the fields to see if there are any upload types.
 		foreach ( $form_fields as $field ) {
 			// Bail early if not a file field.
-			if ( 'post_image' !== $field->get_input_type() && 'fileupload' !== $field->get_input_type() ) {
+			if ( ! $field instanceof \GF_Field_FileUpload || ! in_array( $field->get_input_type(), [ 'fileupload', 'post_image' ], true ) ) {
 				continue;
 			}
 
@@ -340,27 +328,12 @@ class EntryObjectMutation {
 	 *
 	 * Gravity Forms generates the temp filename, and the `hash` it requires (since 3.1.2) to accept the file.
 	 *
-	 * @param \GF_Field $field     The file upload field.
-	 * @param string    $file_name The original file name.
+	 * @param \GF_Field_FileUpload $field     The file upload field.
+	 * @param string               $file_name The original file name.
 	 *
 	 * @return array{temp_filename:string,uploaded_filename:string,hash?:string,id?:string}
 	 */
-	private static function get_tmp_file_payload( \GF_Field $field, string $file_name ): array {
-		/**
-		 * GF_Field_FileUpload::get_tmp_file_details() was added in Gravity Forms 2.9.18, so we generate the temp filename ourselves.
-		 *
-		 * @todo Remove when Gravity Forms < 2.9.18 is no longer supported.
-		 */
-		if ( ! method_exists( $field, 'get_tmp_file_details' ) ) {
-			// Sanitize the file name before use.
-			$file_name = sanitize_file_name( $file_name );
-
-			return [
-				'temp_filename'     => 'input_' . $field->id . '_' . \GFCommon::random_str( 16 ) . '_' . $file_name,
-				'uploaded_filename' => $file_name,
-			];
-		}
-
+	private static function get_tmp_file_payload( \GF_Field_FileUpload $field, string $file_name ): array {
 		/** @var array{temp_filename:string,uploaded_filename:string,hash?:string,id?:string} $details */
 		$details = $field->get_tmp_file_details(
 			[

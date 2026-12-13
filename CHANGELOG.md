@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- feat!: bump minimum required WordPress version to 6.9, PHP version to 8.2, and WPGraphQL version to 2.21.1.
+- feat!: bump minimum required WordPress version to 6.9, PHP version to 8.2, Gravity Forms to 3.0.3, and WPGraphQL version to 2.21.1.
 
 ## [v0.13.5]
 

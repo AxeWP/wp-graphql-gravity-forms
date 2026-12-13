@@ -25,7 +25,7 @@ WPGraphQL for Gravity Forms is an essential tool for those leveraging decoupled 
 - PHP: 8.2+
 - WordPress: 6.9+
 - WPGraphQL: 2.21.1+
-- Gravity Forms: 2.7+
+- Gravity Forms: 3.0.3+
 - **Recommended**: [WPGraphQL Upload](https://github.com/dre1080/wp-graphql-upload) - used for [File Upload and Post Image submissions](docs/submitting-forms.md).
 
 ## Quick Install

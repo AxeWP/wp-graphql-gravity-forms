@@ -71,16 +71,8 @@ class FieldWithAddress extends AbstractFieldSetting implements TypeWithInterface
 					$address_field = GF_Fields::get( 'address' );
 					$countries     = $address_field->get_default_countries();
 
-					/**
-					 * Gravity Forms < 3.0.3 stores the country name instead of the country code.
-					 *
-					 * @todo Remove when Gravity Forms < 3.0.3 is no longer supported.
-					 */
-					if ( ! isset( $countries[ $country ] ) ) {
-						return $country;
-					}
-
-					return $countries[ $country ];
+					// Forms saved before Gravity Forms 3.0.3 store the country name instead of the country code.
+					return $countries[ $country ] ?? $country;
 				},
 			],
 			'defaultProvince' => [

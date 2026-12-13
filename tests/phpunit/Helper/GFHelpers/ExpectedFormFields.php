@@ -22,11 +22,7 @@ trait ExpectedFormFields {
 	public function address_setting( GF_Field $field, array &$properties ): void {
 		$properties[] = $this->expectedField( 'addressType', ! empty( $field->addressType ) ? GFHelpers::get_enum_for_value( Enum\AddressFieldTypeEnum::get_type_name(), $field->addressType ) : self::IS_NULL );
 
-		/**
-		 * Gravity Forms < 3.0.3 stores the country name instead of the country code, so we fall back to the stored value.
-		 *
-		 * @todo Remove the fallback when Gravity Forms < 3.0.3 is no longer supported.
-		 */
+		// Forms saved before Gravity Forms 3.0.3 store the country name instead of the country code.
 		$default_country = ! empty( $field->defaultCountry ) ? ( $field->get_default_countries()[ $field->defaultCountry ] ?? $field->defaultCountry ) : null;
 		$properties[]    = $this->expectedField( 'defaultCountry', ! empty( $default_country ) ? GFHelpers::get_enum_for_value( Enum\AddressFieldCountryEnum::get_type_name(), $default_country ) : self::IS_NULL );
 

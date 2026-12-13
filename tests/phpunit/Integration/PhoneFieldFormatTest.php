@@ -69,10 +69,6 @@ class PhoneFieldFormatTest extends GFGraphQLTestCase {
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'phoneFormatProvider' )]
 	public function testPhoneFormat( string $phone_format, string $expected, array $definition ): void {
-		if ( 'formatted' === $phone_format && version_compare( \GFForms::$version, '3.0.0', '<' ) ) {
-			$this->markTestSkipped( 'The formatted phone format requires Gravity Forms 3.0+.' );
-		}
-
 		$this->form_id = $this->create_phone_form( [ 'phoneFormat' => $phone_format ] );
 
 		$query = '
