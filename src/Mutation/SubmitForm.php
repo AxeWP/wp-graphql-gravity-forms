@@ -96,23 +96,22 @@ class SubmitForm extends AbstractMutation {
 						/**
 						 * Allow non-authenticated users to view their own entries.
 						 *
-						 * The callback checks if the model is for the current id, and then it's applied
-						 * to the model as a filter.
+						 * The callback checks if the model is for the current id, and then it's applied to the model as a filter.
 						 */
-						$is_private_callback = static function ( bool $can_view, int $form_id, $entry_id ) use ( $payload ) {
-							if ( $payload['entryId'] === $entry_id ) {
+						$is_private_callback = static function ( bool $can_view, int $form_id, ?array $entry ) use ( $payload ) {
+							if ( isset( $entry['id'] ) && (int) $payload['entryId'] === (int) $entry['id'] ) {
 								return true;
 							}
 
 							return $can_view;
 						};
-						add_filter( 'graphql_gf_can_view_entries', $is_private_callback, 10, 3 );
+						add_filter( 'graphql_gf_can_view_form_entries', $is_private_callback, 10, 3 );
 
 						// Create the model directly, since the filter will be removed by the time Deferred would resolve.
 						$entry       = GFUtils::get_entry( $payload['entryId'] );
 						$entry_model = new SubmittedEntry( $entry );
 
-						remove_filter( 'graphql_gf_can_view_entries', $is_private_callback, 10 );
+						remove_filter( 'graphql_gf_can_view_form_entries', $is_private_callback, 10 );
 
 						return $entry_model;
 					}

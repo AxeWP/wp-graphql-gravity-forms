@@ -8,6 +8,7 @@
 - dev: add `FormField::get_source_entry()` and `FormField::with_entry()` to get and set the entry a form field resolves its values from, and an `$entry` argument to `Factory::resolve_form_fields_connection()`.
 - dev: deprecate the `gfEntry` and `gfForm` AppContext keys, and passing a source other than a `Form` model to `Factory::resolve_form_fields_connection()`. They will be removed in the next breaking release. Use `$source->get_source_entry()` for the entry of a form field, and the `FormsLoader` to load its form by `$source->formId`.
 - dev: add `get_type_name()` to the type and mutation classes, and deprecate their static `$type` and `$name` properties.
+- dev: add the `graphql_gf_can_view_form_entries` filter, applied to single entries, entry connections and `quizResults` with the same arguments, and deprecate `graphql_gf_can_view_entries`.
 - docs: fix invalid GraphQL examples and incorrect names, and document a workaround for empty `formFields` in Gatsby.
 - docs: correct the default value in the `shouldValidate` description of `updateGfEntry` and `updateGfDraftEntry`.
 - feat: add `ConditionalLogicRule.entryMetaKey` for conditional logic rules that target entry meta.
@@ -85,7 +86,10 @@
 - fix: require the `gravityforms_quiz_results`, `gravityforms_view_entries` or `gform_full_access` capability to query `quizResults` on `GfForm.entries`.
 - fix: require the `gravityforms_edit_forms` or `gform_full_access` capability to query `GfForm.notifications`, which include email addresses.
 - fix: only allow users with the `gravityforms_edit_entries` or `gform_full_access` capability to set `entryMeta.createdById` to another user in `submitGfForm` and `updateGfDraftEntry`.
-- fix: require the `gravityforms_edit_forms`, `gravityforms_view_entries` or `gform_full_access` capability to query trashed forms.
+- fix: require the `gravityforms_delete_forms` or `gform_full_access` capability to query trashed forms.
+- fix: require the `gravityforms_edit_forms`, `gravityforms_view_entries` or `gform_full_access` capability to query inactive forms.
+- fix: hide the entries and draft entries of trashed and inactive forms from the users who submitted them, and from anyone with a draft's resume token, unless they can view the form.
+- fix: require the `gravityforms_edit_forms`, `gravityforms_quiz_results`, `gravityforms_view_entries` or `gform_full_access` capability to query the `weight` of quiz choices, and the `isCorrect` of quiz choices and `answerExplanation` of quiz fields unless the form shows instant feedback for the radio button field (and, for `answerExplanation`, the field shows the explanation).
 - tests: Migrate tests from Codeception to PHPUnit.
 
 ## [v0.13.4]

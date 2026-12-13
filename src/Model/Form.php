@@ -71,11 +71,29 @@ class Form extends Model {
 	}
 
 	/**
+	 * Whether the form is trashed or inactive, and hidden from the current user.
+	 *
+	 * Trashed forms can only be viewed by users who can trash and restore them, and inactive forms by users who can manage them or their entries. Their entries are hidden from the same users.
+	 *
+	 * @param array<string,mixed> $form The form.
+	 */
+	public static function is_hidden( array $form ): bool {
+		if ( ! empty( $form['is_trash'] ) ) {
+			return ! GFCommon::current_user_can_any( 'gravityforms_delete_forms' );
+		}
+
+		if ( empty( $form['is_active'] ) ) {
+			return ! GFCommon::current_user_can_any( [ 'gravityforms_edit_forms', 'gravityforms_view_entries' ] );
+		}
+
+		return false;
+	}
+
+	/**
 	 * {@inheritDoc}
 	 */
 	protected function is_private(): bool {
-		// Trashed forms can only be viewed by users who can manage them or their entries.
-		if ( ! empty( $this->data['is_trash'] ) && ! GFCommon::current_user_can_any( [ 'gravityforms_edit_forms', 'gravityforms_view_entries' ] ) ) {
+		if ( self::is_hidden( $this->data ) ) {
 			return true;
 		}
 

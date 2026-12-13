@@ -262,4 +262,4 @@ That means by default logged-in users may access their own individual submitted 
 
 By default, Gravity Forms does not limit permissions for accessing draft entries, as an entry-specific `resumeToken` is used to provide access.
 
-To change the access permissions for submitted and draft entries, you can use the [`graphql_gf_can_view_entries`]((actions-and-filters.md#graphql_gf_can_view_entries) and [`graphql_gf_can_view_draft_entries`](actions-and-filters.md#graphql_gf_can_view_draft_entries) filters, respectively.
+To change the access permissions for submitted and draft entries, you can use the [`graphql_gf_can_view_form_entries`](actions-and-filters.md#graphql_gf_can_view_form_entries) and [`graphql_gf_can_view_draft_entries`](actions-and-filters.md#graphql_gf_can_view_draft_entries) filters, respectively.

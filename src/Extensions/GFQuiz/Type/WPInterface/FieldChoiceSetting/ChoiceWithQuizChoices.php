@@ -10,6 +10,8 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Extensions\GFQuiz\Type\WPInterface\FieldChoiceSetting;
 
+use WPGraphQL\AppContext;
+use WPGraphQL\GF\Extensions\GFQuiz\GFQuiz;
 use WPGraphQL\GF\Type\WPInterface\FieldChoiceSetting\AbstractFieldChoiceSetting;
 
 /**
@@ -38,12 +40,23 @@ class ChoiceWithQuizChoices extends AbstractFieldChoiceSetting {
 			'isCorrect'     => [
 				'type'        => 'Boolean',
 				'description' => static fn () => __( 'Indicates the choice item is the correct answer.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static fn ( $source ): bool => ! empty( $source['gquizIsCorrect'] ),
+				'resolve'     => static function ( $source, array $args, AppContext $context ): ?bool {
+					if ( ! GFQuiz::current_user_can_view_answers() && ! GFQuiz::shows_instant_feedback( $source['gf_field'], $context ) ) {
+						return null;
+					}
+
+					return ! empty( $source['gquizIsCorrect'] );
+				},
 			],
 			'weight'        => [
 				'type'        => 'Float',
 				'description' => static fn () => __( 'The weighted score awarded for the choice.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source ): ?float {
+					// Instant feedback doesn't send the weights to the browser.
+					if ( ! GFQuiz::current_user_can_view_answers() ) {
+						return null;
+					}
+
 					// Without weighted scores, a correct choice counts as 1.
 					if ( empty( $source['gf_field']->gquizWeightedScoreEnabled ) ) {
 						return ! empty( $source['gquizIsCorrect'] ) ? 1.0 : 0.0;
@@ -54,7 +67,7 @@ class ChoiceWithQuizChoices extends AbstractFieldChoiceSetting {
 			],
 			'isOtherChoice' => [
 				'type'        => 'Boolean',
-				'description' => static fn () => __( 'Indicates the radio button item is the “Other” choice.', 'wp-graphql-gravity-forms' ),
+				'description' => static fn () => __( 'Indicates the choice item is the "Other" choice.', 'wp-graphql-gravity-forms' ),
 			],
 			'isSelected'    => [
 				'type'        => 'Boolean',

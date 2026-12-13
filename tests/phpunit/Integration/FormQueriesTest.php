@@ -62,58 +62,103 @@ class FormQueriesTest extends GFGraphQLTestCase {
 	}
 
 	/**
-	 * Tests that trashed forms can only be viewed by users who can manage them.
+	 * Data provider for testHiddenFormPermissions.
+	 *
+	 * @return array<string,array{string,int,string,string[],string}>
 	 */
-	public function testTrashedFormPermissions(): void {
-		$subscriber = $this->factory->user->create();
-		$entry_id   = $this->factory->entry->create(
+	public static function hiddenFormProvider(): array {
+		return [
+			'trashed'  => [ 'is_trash', 1, 'TRASHED', [ 'gravityforms_delete_forms', 'gform_full_access' ], 'gravityforms_edit_forms' ],
+			'inactive' => [ 'is_active', 0, 'INACTIVE', [ 'gravityforms_edit_forms', 'gravityforms_view_entries', 'gform_full_access' ], 'gravityforms_delete_forms' ],
+		];
+	}
+
+	/**
+	 * Tests that trashed and inactive forms, and their entries, can only be viewed by users with the right capability.
+	 *
+	 * @param string   $property     The form property that hides the form.
+	 * @param int      $value        The value of the property.
+	 * @param string   $status       The `FormStatusEnum` value of the hidden form.
+	 * @param string[] $allowed_caps The capabilities that can view the form.
+	 * @param string   $denied_cap   A form capability that can't view the form.
+	 *
+	 * @dataProvider hiddenFormProvider
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'hiddenFormProvider' )]
+	public function testHiddenFormPermissions( string $property, int $value, string $status, array $allowed_caps, string $denied_cap ): void {
+		$owner        = $this->factory()->user->create_and_get( [ 'role' => 'subscriber' ] );
+		$entry_id     = $this->factory->entry->create(
 			[
 				'form_id'    => $this->form_id,
-				'created_by' => $subscriber,
+				'created_by' => $owner->ID,
 			]
 		);
-		$query      = '
-			query( $id: ID!, $entryId: ID! ) {
+		$resume_token = $this->factory->draft_entry->create(
+			[
+				'form_id'    => $this->form_id,
+				'created_by' => $owner->ID,
+			]
+		);
+		$query        = '
+			query( $id: ID!, $status: FormStatusEnum!, $entryId: ID!, $resumeToken: ID! ) {
 				gfForm( id: $id, idType: DATABASE_ID ) { databaseId }
-				gfForms( where: { status: TRASHED } ) { nodes { databaseId } }
-				gfEntry( id: $entryId, idType: DATABASE_ID ) { form { databaseId } formFields { nodes { databaseId } } }
+				gfForms( where: { status: $status } ) { nodes { databaseId } }
+				gfEntry( id: $entryId, idType: DATABASE_ID ) { id }
+				gfDraftEntry( id: $resumeToken, idType: RESUME_TOKEN ) { id }
 			}
 		';
-		$variables  = [
-			'id'      => $this->form_id,
-			'entryId' => $entry_id,
+		$variables    = [
+			'id'          => $this->form_id,
+			'status'      => $status,
+			'entryId'     => $entry_id,
+			'resumeToken' => $resume_token,
 		];
 
-		\GFAPI::update_form_property( $this->form_id, 'is_trash', 1 );
+		\GFAPI::update_form_property( $this->form_id, $property, $value );
+
+		$hidden = [
+			'gfForm'       => null,
+			'gfForms'      => [ 'nodes' => [] ],
+			'gfEntry'      => null,
+			'gfDraftEntry' => null,
+		];
 
 		wp_set_current_user( 0 );
 		$actual = $this->graphql( compact( 'query', 'variables' ) );
 
 		$this->assertArrayNotHasKey( 'errors', $actual );
-		$this->assertNull( $actual['data']['gfForm'] );
-		$this->assertSame( [], $actual['data']['gfForms']['nodes'] );
+		$this->assertSame( $hidden, $actual['data'] );
 
-		// Users can still view their own entry, but not its form or fields.
-		wp_set_current_user( $subscriber );
+		// The owner can't view the form or their entries without the capability.
+		$owner  = wp_set_current_user( $owner->ID );
 		$actual = $this->graphql( compact( 'query', 'variables' ) );
 
 		$this->assertArrayNotHasKey( 'errors', $actual );
-		$this->assertNull( $actual['data']['gfForm'] );
-		$this->assertSame(
-			[
-				'form'       => null,
-				'formFields' => null,
-			],
-			$actual['data']['gfEntry']
-		);
+		$this->assertSame( $hidden, $actual['data'] );
 
-		wp_set_current_user( $this->admin->ID );
+		// Not even with another form capability.
+		$owner->add_cap( $denied_cap );
 		$actual = $this->graphql( compact( 'query', 'variables' ) );
 
-		$this->assertSame( $this->form_id, $actual['data']['gfForm']['databaseId'] );
-		$this->assertSame( [ [ 'databaseId' => $this->form_id ] ], $actual['data']['gfForms']['nodes'] );
-		$this->assertSame( $this->form_id, $actual['data']['gfEntry']['form']['databaseId'] );
-		$this->assertCount( 2, $actual['data']['gfEntry']['formFields']['nodes'] );
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( $hidden, $actual['data'] );
+
+		$owner->remove_cap( $denied_cap );
+
+		foreach ( $allowed_caps as $cap ) {
+			$owner->add_cap( $cap );
+			$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+			$this->assertArrayNotHasKey( 'errors', $actual, $cap );
+			$this->assertSame( $this->form_id, $actual['data']['gfForm']['databaseId'], $cap );
+			$this->assertSame( [ [ 'databaseId' => $this->form_id ] ], $actual['data']['gfForms']['nodes'], $cap );
+			$this->assertNotNull( $actual['data']['gfEntry'], $cap );
+			$this->assertNotNull( $actual['data']['gfDraftEntry'], $cap );
+
+			$owner->remove_cap( $cap );
+		}
+
+		$this->factory->draft_entry->delete( $resume_token );
 	}
 
 	/**

@@ -79,8 +79,8 @@ do_action( 'graphql_gf_after_register_form_field_object_' . $field->graphql_sing
 
 ## Filters
 
-- [`graphql_gf_can_view_draft_entries`](#graphql_gf_can_view_entries)
-- [`graphql_gf_can_view_entries`](#graphql_gf_can_view_entries)
+- [`graphql_gf_can_view_draft_entries`](#graphql_gf_can_view_draft_entries)
+- [`graphql_gf_can_view_form_entries`](#graphql_gf_can_view_form_entries)
 - [`graphql_gf_entries_connection_query_args`](#graphql_gf_entries_connection_query_args)
 - [`graphql_gf_field_value_input_class`](#graphql_gf_field_value_input_class)
 - [`graphql_gf_field_value_input_args`](#graphql_gf_field_value_input_args)
@@ -122,25 +122,35 @@ apply_filters( 'graphql_gf_can_view_draft_entries', bool $can_view_entries, int 
 
 #### Parameters
 
-- **`$can_view_entries`** _(bool)_ : Whether the user can view draft entries. By default this anyone.
+- **`$can_view_entries`** _(bool)_ : Whether the user can view draft entries. By default this is anyone with permission to view the form. Drafts of trashed forms need the `gravityforms_delete_forms` capability, and drafts of inactive forms the `gravityforms_edit_forms` or `gravityforms_view_entries` capability.
 - **`$form_id`** _(int)_ : The GF form ID being queried by GraphQL.
 - **`$resume_token`** _(string)_ : The draft entry resume token being queried by GraphQL.
 - **`$draft_entry`** _(array)_ : The Gravity Forms draft entry data array.
 
-### `graphql_gf_can_view_entries`
+### `graphql_gf_can_view_form_entries`
 
-Filter to control whether the user should be allowed to view submitted entries.
+Filter to control whether the user should be allowed to view the entries of a form.
 
 ```php
-apply_filters( 'graphql_gf_can_view_entries', bool $can_view_entries, int $form_id, int $entry_id, array $entry );
+apply_filters( 'graphql_gf_can_view_form_entries', bool $can_view, int $form_id, ?array $entry );
+```
+
+For example, to let anyone view the entries of form 5:
+
+```php
+add_filter(
+	'graphql_gf_can_view_form_entries',
+	static fn ( bool $can_view, int $form_id ): bool => 5 === $form_id ? true : $can_view,
+	10,
+	2
+);
 ```
 
 #### Parameters
 
-- **`$can_view_entries`** _(bool)_ : Whether the user can view draft entries. By default this is the user who submitted the entry, and any user with the `gravityforms_view_entries` and `gform_full_access` capabilities.
-- **`$form_id`** _(int)_ : The GF form ID being queried by GraphQL.
-- **`$entry_id`** _(string)_ : The entry ID being queried by GraphQL.
-- **`$draft_entry`** _(array)_ : The Gravity Forms entry data array.
+- **`$can_view`** _(bool)_ : Whether the user can view the entries. By default this is any user with the `gravityforms_view_entries` or `gform_full_access` capability. Single entries can also be viewed by the user who submitted them, if they can view the form: trashed forms need the `gravityforms_delete_forms` capability, and inactive forms the `gravityforms_edit_forms` or `gravityforms_view_entries` capability. `quizResults` can also be viewed by users with the `gravityforms_quiz_results` capability.
+- **`$form_id`** _(int)_ : The form ID.
+- **`$entry`** _(?array)_ : The Gravity Forms entry data array, or `null` when checking the form's entries as a whole.
 
 ### `graphql_gf_entries_connection_query_args`
 
