@@ -39,7 +39,7 @@ class FormsConnection extends AbstractConnection {
 			Compat::resolve_graphql_config(
 				[
 					'fromType'       => 'RootQuery',
-					'toType'         => Form::$type,
+					'toType'         => Form::get_type_name(),
 					'fromFieldName'  => 'gfForms',
 					'connectionArgs' => self::get_connection_args(),
 					'resolve'        => static function ( $root, array $args, AppContext $context, ResolveInfo $info ) {
@@ -61,11 +61,11 @@ class FormsConnection extends AbstractConnection {
 			],
 			// @todo make filtering more intuitive.
 			'status'  => [
-				'type'        => FormStatusEnum::$type,
+				'type'        => FormStatusEnum::get_type_name(),
 				'description' => static fn () => __( 'Status of the forms to get.', 'wp-graphql-gravity-forms' ),
 			],
 			'orderby' => [
-				'type'        => FormsConnectionOrderbyInput::$type,
+				'type'        => FormsConnectionOrderbyInput::get_type_name(),
 				'description' => static fn () => __( 'How to sort the entries.', 'wp-graphql-gravity-forms' ),
 			],
 		];

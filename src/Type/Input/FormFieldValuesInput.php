@@ -42,27 +42,27 @@ class FormFieldValuesInput extends AbstractInput {
 				'description' => static fn () => __( 'The field id.', 'wp-graphql-gravity-forms' ),
 			],
 			'addressValues'  => [
-				'type'        => AddressFieldInput::$type,
+				'type'        => AddressFieldInput::get_type_name(),
 				'description' => static fn () => __( 'The form field values for Address fields.', 'wp-graphql-gravity-forms' ),
 			],
 			'checkboxValues' => [
-				'type'        => [ 'list_of' => CheckboxFieldInput::$type ],
+				'type'        => [ 'list_of' => CheckboxFieldInput::get_type_name() ],
 				'description' => static fn () => __( 'The form field values for Checkbox fields.', 'wp-graphql-gravity-forms' ),
 			],
 			'emailValues'    => [
-				'type'        => EmailFieldInput::$type,
+				'type'        => EmailFieldInput::get_type_name(),
 				'description' => static fn () => __( 'The form field values for Email fields.', 'wp-graphql-gravity-forms' ),
 			],
 			'listValues'     => [
-				'type'        => [ 'list_of' => ListFieldInput::$type ],
+				'type'        => [ 'list_of' => ListFieldInput::get_type_name() ],
 				'description' => static fn () => __( 'The form field values for List fields.', 'wp-graphql-gravity-forms' ),
 			],
 			'nameValues'     => [
-				'type'        => NameFieldInput::$type,
+				'type'        => NameFieldInput::get_type_name(),
 				'description' => static fn () => __( 'The form field values for Name fields.', 'wp-graphql-gravity-forms' ),
 			],
 			'productValues'  => [
-				'type'        => ProductFieldInput::$type,
+				'type'        => ProductFieldInput::get_type_name(),
 				'description' => static fn () => __( 'The form field values for Name fields.', 'wp-graphql-gravity-forms' ),
 			],
 			'values'         => [
@@ -81,7 +81,7 @@ class FormFieldValuesInput extends AbstractInput {
 				'description' => static fn () => __( 'The form field values for file upload fields.', 'wp-graphql-gravity-forms' ),
 			];
 			$fields['imageValues']      = [
-				'type'        => PostImageFieldInput::$type,
+				'type'        => PostImageFieldInput::get_type_name(),
 				'description' => static fn () => __( 'The form field values for post image fields.', 'wp-graphql-gravity-forms' ),
 			];
 		}

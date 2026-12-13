@@ -37,14 +37,14 @@ class FieldWithLabelPlacement extends AbstractFieldSetting {
 	public static function get_fields(): array {
 		return [
 			'descriptionPlacement' => [
-				'type'        => FormFieldDescriptionPlacementEnum::$type,
+				'type'        => FormFieldDescriptionPlacementEnum::get_type_name(),
 				'description' => static fn () => __( 'The placement of the field description.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source ) {
 					return ! empty( $source->descriptionPlacement ) ? $source->descriptionPlacement : 'inherit';
 				},
 			],
 			'labelPlacement'       => [
-				'type'        => FormFieldLabelPlacementEnum::$type,
+				'type'        => FormFieldLabelPlacementEnum::get_type_name(),
 				'description' => static fn () => __( 'The field label position.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source ) {
 					return ! empty( $source->labelPlacement ) ? $source->labelPlacement : 'inherit';

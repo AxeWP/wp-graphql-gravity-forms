@@ -55,7 +55,7 @@ class FieldWithPassword extends AbstractFieldSetting implements TypeWithInterfac
 	 */
 	public static function get_interfaces(): array {
 		return [
-			FieldWithInputs::$type,
+			FieldWithInputs::get_type_name(),
 		];
 	}
 }

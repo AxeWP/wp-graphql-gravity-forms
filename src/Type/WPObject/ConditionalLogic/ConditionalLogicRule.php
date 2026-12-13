@@ -49,7 +49,7 @@ class ConditionalLogicRule extends AbstractObject {
 				'resolve'     => static fn ( $source ) => ! empty( $source['fieldId'] ) && ! is_numeric( $source['fieldId'] ) ? (string) $source['fieldId'] : null,
 			],
 			'operator'     => [
-				'type'        => FormRuleOperatorEnum::$type,
+				'type'        => FormRuleOperatorEnum::get_type_name(),
 				'description' => static fn () => __( 'Operator to be used when evaluating this rule.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn ( $source ) => FormRuleOperatorEnum::normalize( $source['operator'] ?? null ),
 			],

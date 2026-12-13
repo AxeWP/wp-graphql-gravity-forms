@@ -36,7 +36,7 @@ class FieldWithNextButton extends AbstractFieldSetting {
 	public static function get_fields(): array {
 		return [
 			'nextButton' => [
-				'type'        => FormButton::$type,
+				'type'        => FormButton::get_type_name(),
 				'description' => static fn () => __( 'An array containing the the individual properties for the "Next" button.', 'wp-graphql-gravity-forms' ),
 			],
 		];

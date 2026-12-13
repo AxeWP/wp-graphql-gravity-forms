@@ -53,7 +53,7 @@ class WPGraphQLSmartCache implements Hookable {
 			$event = 'gravityforms_form_updated';
 
 			$invalidation->purge_nodes( FormsLoader::$name, $form_id, $event );
-			$invalidation->purge( 'list:' . strtolower( Form::$type ), $event );
+			$invalidation->purge( 'list:' . strtolower( Form::get_type_name() ), $event );
 		};
 
 		foreach ( self::FORM_ACTIONS as $action ) {

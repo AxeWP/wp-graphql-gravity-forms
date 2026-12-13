@@ -188,7 +188,7 @@ class SettingsTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 						'recaptcha',
 						[
 							$this->expectedField( 'publicKey', $this->options['publicKey']['rg_gforms_captcha_public_key'] ),
-							$this->expectedField( 'type', GFHelpers::get_enum_for_value( RecaptchaTypeEnum::$type, $this->options['recaptchaType']['rg_gforms_captcha_type'] ) ),
+							$this->expectedField( 'type', GFHelpers::get_enum_for_value( RecaptchaTypeEnum::get_type_name(), $this->options['recaptchaType']['rg_gforms_captcha_type'] ) ),
 						]
 					),
 				]

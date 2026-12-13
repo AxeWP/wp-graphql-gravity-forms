@@ -165,7 +165,7 @@ class GFChainedSelects implements Hookable {
 	public static function field_values_input_fields( array $fields ): array {
 		if ( ! isset( $fields['chainedSelectValues'] ) ) {
 			$fields['chainedSelectValues'] = [
-				'type'        => [ 'list_of' => Input\ChainedSelectFieldInput::$type ],
+				'type'        => [ 'list_of' => Input\ChainedSelectFieldInput::get_type_name() ],
 				'description' => static fn () => __( 'The form field values for ChainedSelect fields.', 'wp-graphql-gravity-forms' ),
 			];
 		}

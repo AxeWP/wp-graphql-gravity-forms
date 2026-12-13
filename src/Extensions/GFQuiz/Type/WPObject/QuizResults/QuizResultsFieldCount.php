@@ -64,7 +64,7 @@ class QuizResultsFieldCount extends AbstractObject implements TypeWithConnection
 	public static function get_fields(): array {
 		return [
 			'choiceCounts'   => [
-				'type'        => [ 'list_of' => QuizResultsChoiceCount::$type ],
+				'type'        => [ 'list_of' => QuizResultsChoiceCount::get_type_name() ],
 				'description' => static fn () => __( 'A list of the individual responses and their counts.', 'wp-graphql-gravity-forms' ),
 			],
 			'correctCount'   => [

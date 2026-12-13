@@ -470,7 +470,7 @@ class EntryQueriesTest extends GFGraphQLTestCase {
 					$this->expectedField( 'isStarred', ! empty( $entry['isStarred'] ) ),
 					$this->expectedField( 'resumeToken', ! empty( $entry['resumeToken'] ) ? $entry['resumeToken'] : self::IS_NULL ),
 					$this->expectedField( 'sourceUrl', ! empty( $entry['source_url'] ) ? $entry['source_url'] : self::IS_NULL ),
-					$this->expectedField( 'status', ! empty( $entry['status'] ) ? GFHelpers::get_enum_for_value( Enum\EntryStatusEnum::$type, $entry['status'] ) : self::IS_NULL ),
+					$this->expectedField( 'status', ! empty( $entry['status'] ) ? GFHelpers::get_enum_for_value( Enum\EntryStatusEnum::get_type_name(), $entry['status'] ) : self::IS_NULL ),
 					$this->expectedField( 'userAgent', ! empty( $entry['user_agent'] ) ? $entry['user_agent'] : self::IS_NULL ),
 				]
 			),

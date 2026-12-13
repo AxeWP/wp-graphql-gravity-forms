@@ -24,6 +24,8 @@ abstract class AbstractMutation extends AbstractType implements Mutation {
 	/**
 	 * Mutation Name
 	 *
+	 * @deprecated @todo Use `get_type_name()` instead. Will be removed in the next breaking release.
+	 *
 	 * @var string
 	 */
 	public static $name;
@@ -31,9 +33,17 @@ abstract class AbstractMutation extends AbstractType implements Mutation {
 	/**
 	 * {@inheritDoc}
 	 */
+	public static function get_type_name(): string {
+		// @phpstan-ignore staticProperty.deprecated (The replacement reads the property until it is removed.)
+		return static::$name;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
 	public static function register(): void {
 		$config = static::get_type_config();
-		register_graphql_mutation( static::$name, Compat::resolve_graphql_config( $config ) );
+		register_graphql_mutation( static::get_type_name(), Compat::resolve_graphql_config( $config ) );
 	}
 
 	/**

@@ -39,20 +39,20 @@ class FieldWithPhoneFormat extends AbstractFieldSetting {
 	public static function get_fields(): array {
 		return [
 			'phoneFormatType'          => [
-				'type'        => PhoneFieldFormatEnum::$type,
+				'type'        => PhoneFieldFormatEnum::get_type_name(),
 				'description' => static fn () => __( 'Determines the allowed format for phones. If the phone value does not conform with the specified format, the field will fail validation.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn ( FormField $field ) => PhoneFieldFormatEnum::normalize( $field->gfField->phoneFormat ),
 			],
 			'phoneFormat'              => [
-				'type'              => PhoneFieldFormatEnum::$type,
-				'deprecationReason' => static fn () => __( 'Use `phoneFormatType` instead. The GraphQL type for this field will change in the next breaking release.', 'wp-graphql-gravity-forms' ),
+				'type'              => PhoneFieldFormatEnum::get_type_name(),
+				'deprecationReason' => static fn () => __( 'Use `phoneFormatType` instead. This field will return a `GfPhoneFormat` object in the next breaking release.', 'wp-graphql-gravity-forms' ),
 				'description'       => static fn () => __( 'Determines the allowed format for phones. If the phone value does not conform with the specified format, the field will fail validation.', 'wp-graphql-gravity-forms' ),
 				'resolve'           => static fn ( FormField $field ) => PhoneFieldFormatEnum::normalize( $field->gfField->phoneFormat ),
 			],
 			'_phoneFormatExperimental' => [
-				'type'              => PhoneFormat::$type,
+				'type'              => PhoneFormat::get_type_name(),
 				'description'       => static fn () => __( 'The phone format properties. Experimental', 'wp-graphql-gravity-forms' ),
-				'deprecationReason' => static fn () => __( 'The `phoneFormat` field has been renamed to `phoneFormatType`. The `_phoneFormatExperimental` field will be replaced in a future release.', 'wp-graphql-gravity-forms' ),
+				'deprecationReason' => static fn () => __( 'The `phoneFormat` field will return these properties in the next breaking release.', 'wp-graphql-gravity-forms' ),
 				'resolve'           => static function ( $field ) {
 					if ( empty( $field->phoneFormat ) ) {
 						return null;

@@ -34,7 +34,7 @@ class FieldWithChoices extends AbstractInterface {
 	public static function get_fields(): array {
 		return [
 			'choices' => [
-				'type'        => [ 'list_of' => FieldChoice::$type ],
+				'type'        => [ 'list_of' => FieldChoice::get_type_name() ],
 				'description' => static fn () => __( 'The choices for the field.', 'wp-graphql-gravity-forms' ),
 			],
 		];

@@ -58,15 +58,15 @@ class UpdateDraftEntry extends AbstractMutation {
 				'description' => static fn () => __( 'Either the global ID of the draft entry, or its resume token.', 'wp-graphql-gravity-forms' ),
 			],
 			'idType'         => [
-				'type'        => DraftEntryIdTypeEnum::$type,
+				'type'        => DraftEntryIdTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'The ID type for the draft entry. Defaults to `ID` .', 'wp-graphql-gravity-forms' ),
 			],
 			'entryMeta'      => [
-				'type'        => UpdateDraftEntryMetaInput::$type,
+				'type'        => UpdateDraftEntryMetaInput::get_type_name(),
 				'description' => static fn () => __( 'The entry meta values to update.', 'wp-graphql-gravity-forms' ),
 			],
 			'fieldValues'    => [
-				'type'        => [ 'list_of' => FormFieldValuesInput::$type ],
+				'type'        => [ 'list_of' => FormFieldValuesInput::get_type_name() ],
 				'description' => static fn () => __( 'The field ids and their values.', 'wp-graphql-gravity-forms' ),
 			],
 			'shouldValidate' => [
@@ -82,7 +82,7 @@ class UpdateDraftEntry extends AbstractMutation {
 	public static function get_output_fields(): array {
 		return [
 			'draftEntry' => [
-				'type'        => DraftEntry::$type,
+				'type'        => DraftEntry::get_type_name(),
 				'description' => static fn () => __( 'The draft entry after the update mutation has been applied. If a validation error occurred, the draft entry will NOT have been updated with the invalid value provided.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( array $payload, array $args, AppContext $context ) {
 					if ( ! empty( $payload['errors'] ) || empty( $payload['resumeToken'] ) ) {
@@ -92,7 +92,7 @@ class UpdateDraftEntry extends AbstractMutation {
 				},
 			],
 			'errors'     => [
-				'type'        => [ 'list_of' => FieldError::$type ],
+				'type'        => [ 'list_of' => FieldError::get_type_name() ],
 				'description' => static fn () => __( 'Field validation errors.', 'wp-graphql-gravity-forms' ),
 			],
 			'resumeUrl'  => [

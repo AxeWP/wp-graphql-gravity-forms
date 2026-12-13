@@ -40,15 +40,15 @@ class ConditionalLogic extends AbstractObject {
 	public static function get_fields(): array {
 		return [
 			'actionType' => [
-				'type'        => ConditionalLogicActionTypeEnum::$type,
+				'type'        => ConditionalLogicActionTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'The type of action the conditional logic will perform.', 'wp-graphql-gravity-forms' ),
 			],
 			'logicType'  => [
-				'type'        => ConditionalLogicLogicTypeEnum::$type,
+				'type'        => ConditionalLogicLogicTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'Determines how to the rules should be evaluated.', 'wp-graphql-gravity-forms' ),
 			],
 			'rules'      => [
-				'type'        => [ 'list_of' => ConditionalLogicRule::$type ],
+				'type'        => [ 'list_of' => ConditionalLogicRule::get_type_name() ],
 				'description' => static fn () => __( 'Conditional logic rules.', 'wp-graphql-gravity-forms' ),
 			],
 		];

@@ -37,7 +37,7 @@ class FieldWithBorderStyle extends AbstractFieldSetting {
 	public static function get_fields(): array {
 		return [
 			'borderStyle' => [
-				'type'        => SignatureFieldBorderStyleEnum::$type,
+				'type'        => SignatureFieldBorderStyleEnum::get_type_name(),
 				'description' => static fn () => __( 'Border style to be used around the signature area.', 'wp-graphql-gravity-forms' ),
 			],
 		];

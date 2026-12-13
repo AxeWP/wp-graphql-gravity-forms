@@ -203,7 +203,7 @@ class FormFieldConnectionPageFilterTest extends GFGraphQLTestCase {
 		$this->assertEquals( $expected[0]['pageNumber'], $actual['data']['gfForm']['formFields']['nodes'][0]['pageNumber'] );
 		$this->assertEquals( $expected[1]['id'], $actual['data']['gfForm']['formFields']['nodes'][1]['databaseId'] );
 		$this->assertEquals( $expected[1]['pageNumber'], $actual['data']['gfForm']['formFields']['nodes'][1]['pageNumber'] );
-		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::$type, $expected[1]['type'] ), $actual['data']['gfForm']['formFields']['nodes'][1]['type'] );
+		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::get_type_name(), $expected[1]['type'] ), $actual['data']['gfForm']['formFields']['nodes'][1]['type'] );
 		$this->assertEquals( $expected[1]['nextButton']['text'], $actual['data']['gfForm']['formFields']['nodes'][1]['nextButton']['text'] );
 		$this->assertEquals(
 			$expected[1]['previousButton']['text'],

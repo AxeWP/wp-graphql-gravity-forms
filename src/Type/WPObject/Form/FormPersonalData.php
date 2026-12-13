@@ -41,7 +41,7 @@ class FormPersonalData extends AbstractObject {
 				'description' => static fn () => __( 'The number of days to retain entries. `null` if `retentionPolicy` is set to `RETAIN` entries indefinitely.', 'wp-graphql-gravity-forms' ),
 			],
 			'retentionPolicy' => [
-				'type'        => FormRetentionPolicyEnum::$type,
+				'type'        => FormRetentionPolicyEnum::get_type_name(),
 				'description' => static fn () => __( 'The policy for retaining old entry data.', 'wp-graphql-gravity-forms' ),
 			],
 			'shouldSaveIP'    => [
@@ -49,7 +49,7 @@ class FormPersonalData extends AbstractObject {
 				'description' => static fn () => __( 'Whether the IP address should be saved to the form submission.', 'wp-graphql-gravity-forms' ),
 			],
 			'dataPolicies'    => [
-				'type'        => FormDataPolicies::$type,
+				'type'        => FormDataPolicies::get_type_name(),
 				'description' => static fn () => __( 'The policies governing which entry data to include when erasing and exporting personal data.', 'wp-graphql-gravity-forms' ),
 			],
 		];

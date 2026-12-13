@@ -22,7 +22,7 @@ function my_add_entries_to_post() {
   register_graphql_connection(
     [
       'fromType' => 'Post', // The GraphQL object type
-      'toType'   => \WPGraphQL\GF\Type\WPObject\Entry\SubmittedEntry::$type,
+      'toType'   => \WPGraphQL\GF\Type\WPObject\Entry\SubmittedEntry::get_type_name(),
       'resolve' => static function( $source, array $args, \WPGraphQL\AppContext $context, \GraphQL\Type\Definition\ResolveInfo $info ) {
         // Get the form id from the post meta.
         $form_id = get_post_meta( $source->ID, 'my_custom_meta_field_form_id', true );

@@ -33,8 +33,8 @@ class FormFieldsConnection extends AbstractConnection {
 		register_graphql_connection(
 			Compat::resolve_graphql_config(
 				[
-					'fromType'      => SubmitForm::$name . 'Payload',
-					'toType'        => FormField::$type,
+					'fromType'      => SubmitForm::get_type_name() . 'Payload',
+					'toType'        => FormField::get_type_name(),
 					'fromFieldName' => 'targetPageFormFields',
 					'resolve'       => static function ( $source, array $args, AppContext $context, ResolveInfo $info ) {
 						// If the source doesn't have a targetPageNumber, we can't resolve the connection.
@@ -76,7 +76,7 @@ class FormFieldsConnection extends AbstractConnection {
 				'description' => static fn () => __( 'Array of form field adminLabels to return.', 'wp-graphql-gravity-forms' ),
 			],
 			'fieldTypes'  => [
-				'type'        => [ 'list_of' => FormFieldTypeEnum::$type ],
+				'type'        => [ 'list_of' => FormFieldTypeEnum::get_type_name() ],
 				'description' => static fn () => __( 'Array of Gravity Forms Field types to return.', 'wp-graphql-gravity-forms' ),
 			],
 			'pageNumber'  => [

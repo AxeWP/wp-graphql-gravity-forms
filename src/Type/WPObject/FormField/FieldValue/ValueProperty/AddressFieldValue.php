@@ -58,7 +58,7 @@ class AddressFieldValue extends AbstractObject {
 				'description' => static fn () => __( 'Address zip code.', 'wp-graphql-gravity-forms' ),
 			],
 			'country' => [
-				'type'        => AddressFieldCountryEnum::$type,
+				'type'        => AddressFieldCountryEnum::get_type_name(),
 				'description' => static fn () => __( 'Address country.', 'wp-graphql-gravity-forms' ),
 			],
 		];

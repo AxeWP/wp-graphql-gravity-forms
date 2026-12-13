@@ -36,7 +36,7 @@ class FieldWithCaptchaSize extends AbstractFieldSetting {
 	public static function get_fields(): array {
 		return [
 			'simpleCaptchaSize' => [
-				'type'        => FormFieldSizeEnum::$type,
+				'type'        => FormFieldSizeEnum::get_type_name(),
 				'description' => static fn () => __( 'Determines the CAPTCHA image size. Only applicable to simple_captcha and math captcha types.', 'wp-graphql-gravity-forms' ),
 			],
 		];

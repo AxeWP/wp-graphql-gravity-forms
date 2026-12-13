@@ -711,10 +711,10 @@ class FormQueriesTest extends GFGraphQLTestCase {
 							$this->get_expected_conditional_logic_fields( $form['button']['conditionalLogic'] ?? [] ),
 							$this->expectedField( 'imageUrl', $form['button']['imageUrl'] ),
 							$this->expectedField( 'layoutGridColumnSpan', (int) $form['button']['layoutGridColumnSpan'] ),
-							$this->expectedField( 'location', GFHelpers::get_enum_for_value( Enum\FormSubmitButtonLocationEnum::$type, $form['button']['location'] ) ),
+							$this->expectedField( 'location', GFHelpers::get_enum_for_value( Enum\FormSubmitButtonLocationEnum::get_type_name(), $form['button']['location'] ) ),
 							$this->expectedField( 'text', $form['button']['text'] ),
-							$this->expectedField( 'type', GFHelpers::get_enum_for_value( Enum\FormButtonTypeEnum::$type, $form['button']['type'] ) ),
-							$this->expectedField( 'width', GFHelpers::get_enum_for_value( Enum\FormSubmitButtonWidthEnum::$type, $form['button']['width'] ) ),
+							$this->expectedField( 'type', GFHelpers::get_enum_for_value( Enum\FormButtonTypeEnum::get_type_name(), $form['button']['type'] ) ),
+							$this->expectedField( 'width', GFHelpers::get_enum_for_value( Enum\FormSubmitButtonWidthEnum::get_type_name(), $form['button']['width'] ) ),
 						]
 					),
 					$this->expectedNode(
@@ -727,7 +727,7 @@ class FormQueriesTest extends GFGraphQLTestCase {
 							$this->expectedField( 'name', $form['confirmations'][ $confirmation_key ]['name'] ),
 							$this->expectedField( 'pageId', $form['confirmations'][ $confirmation_key ]['pageId'] ?? self::IS_NULL ),
 							$this->expectedField( 'queryString', $form['confirmations'][ $confirmation_key ]['queryString'] ),
-							$this->expectedField( 'type', GFHelpers::get_enum_for_value( Enum\FormConfirmationTypeEnum::$type, $form['confirmations'][ $confirmation_key ]['type'] ) ),
+							$this->expectedField( 'type', GFHelpers::get_enum_for_value( Enum\FormConfirmationTypeEnum::get_type_name(), $form['confirmations'][ $confirmation_key ]['type'] ) ),
 							$this->expectedField( 'url', $form['confirmations'][ $confirmation_key ]['url'] ),
 							$this->get_expected_conditional_logic_fields( $form['confirmations'][ $confirmation_key ]['conditionalLogic'] ?? [] ),
 						],
@@ -739,13 +739,13 @@ class FormQueriesTest extends GFGraphQLTestCase {
 					$this->expectedField( 'dateCreated', get_date_from_gmt( $form['date_created'] ) ),
 					$this->expectedField( 'dateCreatedGmt', $form['date_created'] ),
 					$this->expectedField( 'description', $form['description'] ),
-					$this->expectedField( 'descriptionPlacement', GFHelpers::get_enum_for_value( Enum\FormDescriptionPlacementEnum::$type, $form['descriptionPlacement'] ) ),
+					$this->expectedField( 'descriptionPlacement', GFHelpers::get_enum_for_value( Enum\FormDescriptionPlacementEnum::get_type_name(), $form['descriptionPlacement'] ) ),
 					$this->expectedObject(
 						'entryLimits',
 						[
 							$this->expectedField( 'hasLimit', ! empty( $form['limitEntries'] ) ),
 							$this->expectedField( 'limitReachedMessage', $form['limitEntriesMessage'] ),
-							$this->expectedField( 'limitationPeriod', GFHelpers::get_enum_for_value( Enum\FormLimitEntriesPeriodEnum::$type, $form['limitEntriesPeriod'] ) ),
+							$this->expectedField( 'limitationPeriod', GFHelpers::get_enum_for_value( Enum\FormLimitEntriesPeriodEnum::get_type_name(), $form['limitEntriesPeriod'] ) ),
 							$this->expectedField( 'maxEntries', $form['limitEntriesCount'] ),
 						]
 					),
@@ -756,14 +756,14 @@ class FormQueriesTest extends GFGraphQLTestCase {
 							$this->expectedNode(
 								'nodes',
 								[
-									$this->expectedField( 'type', GFHelpers::get_enum_for_value( Enum\FormFieldTypeEnum::$type, $form['fields'][0]['type'] ) ),
+									$this->expectedField( 'type', GFHelpers::get_enum_for_value( Enum\FormFieldTypeEnum::get_type_name(), $form['fields'][0]['type'] ) ),
 								],
 								0
 							),
 							$this->expectedNode(
 								'nodes',
 								[
-									$this->expectedField( 'type', GFHelpers::get_enum_for_value( Enum\FormFieldTypeEnum::$type, $form['fields'][1]['type'] ) ),
+									$this->expectedField( 'type', GFHelpers::get_enum_for_value( Enum\FormFieldTypeEnum::get_type_name(), $form['fields'][1]['type'] ) ),
 								],
 								1
 							),
@@ -775,7 +775,7 @@ class FormQueriesTest extends GFGraphQLTestCase {
 					$this->expectedField( 'id', Relay::toGlobalId( FormsLoader::$name, $form['id'] ) ),
 					$this->expectedField( 'isActive', (bool) $form['is_active'] ),
 					$this->expectedField( 'isTrash', (bool) $form['is_trash'] ),
-					$this->expectedField( 'labelPlacement', GFHelpers::get_enum_for_value( Enum\FormLabelPlacementEnum::$type, $form['labelPlacement'] ) ),
+					$this->expectedField( 'labelPlacement', GFHelpers::get_enum_for_value( Enum\FormLabelPlacementEnum::get_type_name(), $form['labelPlacement'] ) ),
 					$this->expectedObject(
 						'login',
 						[
@@ -804,7 +804,7 @@ class FormQueriesTest extends GFGraphQLTestCase {
 								[
 									$this->expectedField( 'email', $form['notifications']['5cfec9464e529']['routing'][0]['email'] ),
 									$this->expectedField( 'fieldId', (int) $form['notifications']['5cfec9464e529']['routing'][0]['fieldId'] ),
-									$this->expectedField( 'operator', GFHelpers::get_enum_for_value( Enum\FormRuleOperatorEnum::$type, $form['notifications']['5cfec9464e529']['routing'][0]['operator'] ) ),
+									$this->expectedField( 'operator', GFHelpers::get_enum_for_value( Enum\FormRuleOperatorEnum::get_type_name(), $form['notifications']['5cfec9464e529']['routing'][0]['operator'] ) ),
 									$this->expectedField( 'value', $form['notifications']['5cfec9464e529']['routing'][0]['value'] ),
 								],
 								0
@@ -814,7 +814,7 @@ class FormQueriesTest extends GFGraphQLTestCase {
 								[
 									$this->expectedField( 'email', $form['notifications']['5cfec9464e529']['routing'][1]['email'] ),
 									$this->expectedField( 'fieldId', (int) $form['notifications']['5cfec9464e529']['routing'][1]['fieldId'] ),
-									$this->expectedField( 'operator', GFHelpers::get_enum_for_value( Enum\FormRuleOperatorEnum::$type, $form['notifications']['5cfec9464e529']['routing'][1]['operator'] ) ),
+									$this->expectedField( 'operator', GFHelpers::get_enum_for_value( Enum\FormRuleOperatorEnum::get_type_name(), $form['notifications']['5cfec9464e529']['routing'][1]['operator'] ) ),
 									$this->expectedField( 'value', $form['notifications']['5cfec9464e529']['routing'][1]['value'] ),
 								],
 								1
@@ -823,7 +823,7 @@ class FormQueriesTest extends GFGraphQLTestCase {
 							$this->expectedField( 'shouldSendAttachments', ! empty( $form['notifications']['5cfec9464e529']['enableAttachments'] ) ),
 							$this->expectedField( 'subject', $form['notifications']['5cfec9464e529']['subject'] ),
 							$this->expectedField( 'to', $form['notifications']['5cfec9464e529']['to'] ),
-							$this->expectedField( 'toType', GFHelpers::get_enum_for_value( Enum\FormNotificationToTypeEnum::$type, $form['notifications']['5cfec9464e529']['toType'] ) ),
+							$this->expectedField( 'toType', GFHelpers::get_enum_for_value( Enum\FormNotificationToTypeEnum::get_type_name(), $form['notifications']['5cfec9464e529']['toType'] ) ),
 						]
 					),
 					$this->expectedObject(
@@ -837,20 +837,20 @@ class FormQueriesTest extends GFGraphQLTestCase {
 								[
 									$this->expectedField( 'imageUrl', $form['lastPageButton']['imageUrl'] ),
 									$this->expectedField( 'text', $form['lastPageButton']['text'] ),
-									$this->expectedField( 'type', GFHelpers::get_enum_for_value( Enum\FormButtonTypeEnum::$type, $form['lastPageButton']['type'] ) ),
+									$this->expectedField( 'type', GFHelpers::get_enum_for_value( Enum\FormButtonTypeEnum::get_type_name(), $form['lastPageButton']['type'] ) ),
 								]
 							),
 							$this->expectedField( 'pageNames', $form['pagination']['pages'] ),
 							$this->expectedField( 'progressbarCompletionText', $form['pagination']['progressbar_completion_text'] ),
-							$this->expectedField( 'style', GFHelpers::get_enum_for_value( Enum\FormPageProgressStyleEnum::$type, $form['pagination']['style'] ) ),
-							$this->expectedField( 'type', GFHelpers::get_enum_for_value( Enum\FormPageProgressTypeEnum::$type, $form['pagination']['type'] ) ),
+							$this->expectedField( 'style', GFHelpers::get_enum_for_value( Enum\FormPageProgressStyleEnum::get_type_name(), $form['pagination']['style'] ) ),
+							$this->expectedField( 'type', GFHelpers::get_enum_for_value( Enum\FormPageProgressTypeEnum::get_type_name(), $form['pagination']['type'] ) ),
 						]
 					),
 					$this->expectedObject(
 						'personalData',
 						[
 							$this->expectedField( 'daysToRetain', $form['personalData']['retention']['retain_entries_days'] ),
-							$this->expectedField( 'retentionPolicy', GFHelpers::get_enum_for_value( Enum\FormRetentionPolicyEnum::$type, $form['personalData']['retention']['policy'] ) ),
+							$this->expectedField( 'retentionPolicy', GFHelpers::get_enum_for_value( Enum\FormRetentionPolicyEnum::get_type_name(), $form['personalData']['retention']['policy'] ) ),
 							$this->expectedField( 'shouldSaveIP', empty( $form['personalData']['preventIP'] ) ),
 							$this->expectedObject(
 								'dataPolicies',
@@ -886,7 +886,7 @@ class FormQueriesTest extends GFGraphQLTestCase {
 							$this->expectedField( 'authorId', Relay::toGlobalId( 'user', $form['postAuthor'] ) ),
 							$this->expectedField( 'categoryDatabaseId', $form['postCategory'] ),
 							$this->expectedField( 'contentTemplate', $form['postContentTemplate'] ),
-							$this->expectedField( 'format', GFHelpers::get_enum_for_value( Enum\PostFormatTypeEnum::$type, $form['postFormat'] ) ),
+							$this->expectedField( 'format', GFHelpers::get_enum_for_value( Enum\PostFormatTypeEnum::get_type_name(), $form['postFormat'] ) ),
 							$this->expectedField( 'hasContentTemplate', ! empty( $form['postContentTemplateEnabled'] ) ),
 							$this->expectedField( 'hasTitleTemplate', ! empty( $form['postTitleTemplateEnabled'] ) ),
 							$this->expectedField( 'titleTemplate', $form['postTitleTemplate'] ),
@@ -895,7 +895,7 @@ class FormQueriesTest extends GFGraphQLTestCase {
 						]
 					),
 					...$this->expected_quiz_response( $form ),
-					$this->expectedField( 'requiredIndicator', GFHelpers::get_enum_for_value( Enum\FormFieldRequiredIndicatorEnum::$type, $form['requiredIndicator'] ) ),
+					$this->expectedField( 'requiredIndicator', GFHelpers::get_enum_for_value( Enum\FormFieldRequiredIndicatorEnum::get_type_name(), $form['requiredIndicator'] ) ),
 					$this->expectedObject(
 						'saveAndContinue',
 						[
@@ -910,7 +910,7 @@ class FormQueriesTest extends GFGraphQLTestCase {
 							$this->expectedObject(
 								'endDetails',
 								[
-									$this->expectedField( 'amPm', GFHelpers::get_enum_for_value( Enum\AmPmEnum::$type, $form['scheduleEndAmpm'] ) ),
+									$this->expectedField( 'amPm', GFHelpers::get_enum_for_value( Enum\AmPmEnum::get_type_name(), $form['scheduleEndAmpm'] ) ),
 									$this->expectedField( 'date', '2030-01-01 22:45:00' ),
 									$this->expectedField( 'dateGmt', get_gmt_from_date( '2030-01-01 22:45:00' ) ),
 									$this->expectedField( 'hour', $form['scheduleEndHour'] ),
@@ -923,7 +923,7 @@ class FormQueriesTest extends GFGraphQLTestCase {
 							$this->expectedObject(
 								'startDetails',
 								[
-									$this->expectedField( 'amPm', GFHelpers::get_enum_for_value( Enum\AmPmEnum::$type, $form['scheduleStartAmpm'] ) ),
+									$this->expectedField( 'amPm', GFHelpers::get_enum_for_value( Enum\AmPmEnum::get_type_name(), $form['scheduleStartAmpm'] ) ),
 									$this->expectedField( 'date', '2020-01-01 09:30:00' ),
 									$this->expectedField( 'dateGmt', get_gmt_from_date( '2020-01-01 09:30:00' ) ),
 									$this->expectedField( 'hour', $form['scheduleStartHour'] ),
@@ -933,7 +933,7 @@ class FormQueriesTest extends GFGraphQLTestCase {
 							),
 						]
 					),
-					$this->expectedField( 'subLabelPlacement', GFHelpers::get_enum_for_value( Enum\FormSubLabelPlacementEnum::$type, $form['subLabelPlacement'] ) ),
+					$this->expectedField( 'subLabelPlacement', GFHelpers::get_enum_for_value( Enum\FormSubLabelPlacementEnum::get_type_name(), $form['subLabelPlacement'] ) ),
 					$this->expectedField( 'title', $form['title'] ),
 					$this->expectedField( 'version', $form['version'] ),
 				]
@@ -1010,7 +1010,7 @@ class FormQueriesTest extends GFGraphQLTestCase {
 					// ],
 					// 0
 					// ),
-					$this->expectedField( 'gradingType', GFHelpers::get_enum_for_value( QuizEnum\QuizFieldGradingTypeEnum::$type, $form['gravityformsquiz']['grading'] ) ),
+					$this->expectedField( 'gradingType', GFHelpers::get_enum_for_value( QuizEnum\QuizFieldGradingTypeEnum::get_type_name(), $form['gravityformsquiz']['grading'] ) ),
 					$this->expectedField( 'hasInstantFeedback', ! empty( $form['gravityformsquiz']['instantFeedback'] ) ),
 					// This is null because grading type is PASSFAIL.
 					$this->expectedField( 'hasLetterConfirmationMessage', self::IS_NULL ),

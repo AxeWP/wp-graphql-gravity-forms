@@ -76,9 +76,9 @@ class SubmittedEntry extends AbstractObject implements TypeWithInterfaces, Field
 	public static function get_fields(): array {
 		return [
 			'currency'        => [
-				'type'        => CurrencyEnum::$type,
+				'type'        => CurrencyEnum::get_type_name(),
 				'description' => static fn () => __( 'The currency of the entry.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static fn ( $source ) => Utils::get_supported_enum_value( CurrencyEnum::$type, $source->currency ),
+				'resolve'     => static fn ( $source ) => Utils::get_supported_enum_value( CurrencyEnum::get_type_name(), $source->currency ),
 			],
 			'isStarred'       => [
 				'type'        => 'Boolean',
@@ -118,7 +118,7 @@ class SubmittedEntry extends AbstractObject implements TypeWithInterfaces, Field
 				'description' => static fn () => __( 'For forms with Post fields, this property contains the Id of the Post that was created.', 'wp-graphql-gravity-forms' ),
 			],
 			'status'          => [
-				'type'        => EntryStatusEnum::$type,
+				'type'        => EntryStatusEnum::get_type_name(),
 				'description' => static fn () => __( 'The current status of the entry.', 'wp-graphql-gravity-forms' ),
 			],
 			'transactionId'   => [
@@ -126,7 +126,7 @@ class SubmittedEntry extends AbstractObject implements TypeWithInterfaces, Field
 				'description' => static fn () => __( 'The transaction ID from the payment gateway, set by payment add-ons. Requires the `gravityforms_view_entries` or `gform_full_access` capability.', 'wp-graphql-gravity-forms' ),
 			],
 			'transactionType' => [
-				'type'        => EntryTransactionTypeEnum::$type,
+				'type'        => EntryTransactionTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'The type of payment transaction, set by payment add-ons. Requires the `gravityforms_view_entries` or `gform_full_access` capability.', 'wp-graphql-gravity-forms' ),
 			],
 		];
@@ -136,7 +136,7 @@ class SubmittedEntry extends AbstractObject implements TypeWithInterfaces, Field
 	 * {@inheritDoc}
 	 */
 	public static function get_interfaces(): array {
-		return [ 'DatabaseIdentifier', Entry::$type ];
+		return [ 'DatabaseIdentifier', Entry::get_type_name() ];
 	}
 
 	/**
@@ -149,14 +149,14 @@ class SubmittedEntry extends AbstractObject implements TypeWithInterfaces, Field
 			Compat::resolve_graphql_config(
 				[
 					'description' => static fn () => __( 'Get a Gravity Forms entry.', 'wp-graphql-gravity-forms' ),
-					'type'        => self::$type,
+					'type'        => self::get_type_name(),
 					'args'        => [
 						'id'     => [
 							'type'        => [ 'non_null' => 'ID' ],
 							'description' => static fn () => __( 'Unique identifier for the object.', 'wp-graphql-gravity-forms' ),
 						],
 						'idType' => [
-							'type'        => SubmittedEntryIdTypeEnum::$type,
+							'type'        => SubmittedEntryIdTypeEnum::get_type_name(),
 							'description' => static fn () => __( 'Type of unique identifier to fetch a content node by. Default is Global ID.', 'wp-graphql-gravity-forms' ),
 						],
 					],

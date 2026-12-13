@@ -36,7 +36,7 @@ class FieldWithTextareaHeight extends AbstractFieldSetting {
 	public static function get_fields(): array {
 		return [
 			'textareaHeight' => [
-				'type'        => FormFieldSizeEnum::$type,
+				'type'        => FormFieldSizeEnum::get_type_name(),
 				'description' => static fn () => __( 'The height of the textarea.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source ): ?string {
 					// Older forms, and Post fields saved in the form editor, still store the height in `size`.

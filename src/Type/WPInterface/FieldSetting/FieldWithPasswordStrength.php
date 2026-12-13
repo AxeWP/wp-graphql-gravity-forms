@@ -41,7 +41,7 @@ class FieldWithPasswordStrength extends AbstractFieldSetting {
 				'resolve'     => static fn ( $source ) => ! empty( $source->passwordStrengthEnabled ),
 			],
 			'minPasswordStrength'          => [
-				'type'        => PasswordFieldMinStrengthEnum::$type,
+				'type'        => PasswordFieldMinStrengthEnum::get_type_name(),
 				'description' => static fn () => __( 'Indicates how strong the password should be.', 'wp-graphql-gravity-forms' ),
 			],
 		];

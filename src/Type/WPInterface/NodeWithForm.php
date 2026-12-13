@@ -47,7 +47,7 @@ class NodeWithForm extends AbstractInterface {
 				'description' => static fn () => __( 'The globally unique identifier of the form of the node.', 'wp-graphql-gravity-forms' ),
 			],
 			'form'           => [
-				'type'        => Form::$type,
+				'type'        => Form::get_type_name(),
 				'description' => static fn () => __( 'The form object of the node.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
 					if ( empty( $source->formDatabaseId ) ) {

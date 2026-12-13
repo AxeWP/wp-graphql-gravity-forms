@@ -61,8 +61,8 @@ class FieldWithEmailConfirmation extends AbstractFieldSetting implements TypeWit
 	 */
 	public static function get_interfaces(): array {
 		return [
-			FieldWithSubLabelPlacement::$type,
-			FieldWithInputs::$type,
+			FieldWithSubLabelPlacement::get_type_name(),
+			FieldWithInputs::get_type_name(),
 		];
 	}
 }

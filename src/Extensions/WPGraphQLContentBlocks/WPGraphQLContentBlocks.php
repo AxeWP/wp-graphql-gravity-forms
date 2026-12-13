@@ -49,7 +49,7 @@ class WPGraphQLContentBlocks implements Hookable, Registrable {
 			'form',
 			Compat::resolve_graphql_config(
 				[
-					'type'        => Form::$type,
+					'type'        => Form::get_type_name(),
 					'description' => static fn () => __( 'The form object associated with the block.', 'wp-graphql-gravity-forms' ),
 					'resolve'     => static function ( $source, array $args, AppContext $context ) {
 						if ( empty( $source['attrs']['formId'] ) ) {

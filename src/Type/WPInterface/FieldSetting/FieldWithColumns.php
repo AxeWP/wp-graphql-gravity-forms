@@ -61,7 +61,7 @@ class FieldWithColumns extends AbstractFieldSetting implements TypeWithInterface
 	 */
 	public static function get_interfaces(): array {
 		return [
-			FieldWithChoices::$type,
+			FieldWithChoices::get_type_name(),
 		];
 	}
 }

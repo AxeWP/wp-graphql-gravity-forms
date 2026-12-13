@@ -61,6 +61,6 @@ class PhoneFieldFormatEnum extends AbstractEnum {
 	 * @param mixed $format The stored phone format.
 	 */
 	public static function normalize( $format ): ?string {
-		return Utils::get_supported_enum_value( self::$type, $format );
+		return Utils::get_supported_enum_value( self::get_type_name(), $format );
 	}
 }

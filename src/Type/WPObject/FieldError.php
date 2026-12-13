@@ -48,7 +48,7 @@ class FieldError extends AbstractObject {
 				'description' => static fn () => __( 'Error message.', 'wp-graphql-gravity-forms' ),
 			],
 			'connectedFormField' => [
-				'type'        => FormField::$type,
+				'type'        => FormField::get_type_name(),
 				'description' => static fn () => __( 'The form field that the error is connected to.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
 					if ( empty( $source['id'] ) || empty( $source['formId'] ) ) {

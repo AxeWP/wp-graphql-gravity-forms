@@ -55,7 +55,7 @@ class FieldWithName extends AbstractFieldSetting implements TypeWithInterfaces {
 	 */
 	public static function get_interfaces(): array {
 		return [
-			FieldWithInputs::$type,
+			FieldWithInputs::get_type_name(),
 		];
 	}
 }

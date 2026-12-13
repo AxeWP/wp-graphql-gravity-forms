@@ -84,7 +84,7 @@ class DraftEntry extends AbstractObject implements TypeWithInterfaces, Field {
 	 * {@inheritDoc}
 	 */
 	public static function get_interfaces(): array {
-		return [ Entry::$type ];
+		return [ Entry::get_type_name() ];
 	}
 
 	/**
@@ -97,14 +97,14 @@ class DraftEntry extends AbstractObject implements TypeWithInterfaces, Field {
 			Compat::resolve_graphql_config(
 				[
 					'description' => static fn () => __( 'Get a Gravity Forms entry.', 'wp-graphql-gravity-forms' ),
-					'type'        => self::$type,
+					'type'        => self::get_type_name(),
 					'args'        => [
 						'id'     => [
 							'type'        => [ 'non_null' => 'ID' ],
 							'description' => static fn () => __( 'Unique identifier for the object.', 'wp-graphql-gravity-forms' ),
 						],
 						'idType' => [
-							'type'        => DraftEntryIdTypeEnum::$type,
+							'type'        => DraftEntryIdTypeEnum::get_type_name(),
 							'description' => static fn () => __( 'Type of unique identifier to fetch a content node by. Default is Global ID.', 'wp-graphql-gravity-forms' ),
 						],
 					],

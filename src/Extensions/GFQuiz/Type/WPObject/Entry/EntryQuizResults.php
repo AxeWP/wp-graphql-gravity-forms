@@ -90,11 +90,11 @@ class EntryQuizResults extends AbstractObject implements Field {
 	 */
 	public static function register_field(): void {
 		register_graphql_field(
-			SubmittedEntry::$type,
+			SubmittedEntry::get_type_name(),
 			self::$field_name,
 			Compat::resolve_graphql_config(
 				[
-					'type'        => static::$type,
+					'type'        => static::get_type_name(),
 					'description' => static fn () => __( 'The quiz results for the entry. Requires Gravity Forms Quiz to be enabled.', 'wp-graphql-gravity-forms' ),
 					'resolve'     => static function ( $source ) {
 						return ! empty( $source->entry ) ? $source->entry : null;

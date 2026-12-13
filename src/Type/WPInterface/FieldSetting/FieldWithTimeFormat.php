@@ -50,7 +50,7 @@ class FieldWithTimeFormat extends AbstractFieldSetting implements TypeWithInterf
 	public static function get_fields(): array {
 		return [
 			'timeFormat' => [
-				'type'        => TimeFieldFormatEnum::$type,
+				'type'        => TimeFieldFormatEnum::get_type_name(),
 				'description' => static fn () => __( 'Determines how the time is displayed.', 'wp-graphql-gravity-forms' ),
 			],
 		];
@@ -61,7 +61,7 @@ class FieldWithTimeFormat extends AbstractFieldSetting implements TypeWithInterf
 	 */
 	public static function get_interfaces(): array {
 		return [
-			FieldWithInputs::$type,
+			FieldWithInputs::get_type_name(),
 		];
 	}
 }

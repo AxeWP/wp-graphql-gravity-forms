@@ -80,7 +80,7 @@ class DeleteEntryMutationTest extends GFGraphQLTestCase {
 		$this->assertArrayNotHasKey( 'errors', $response, 'Delete with databaseId has errors' );
 		$this->assertEquals( $this->toRelayId( EntriesLoader::$name, $this->entry_id ), $response['data']['deleteGfEntry']['deletedId'], 'Delete with databaseId id mismatch' );
 		$this->assertEquals( $this->entry_id, $response['data']['deleteGfEntry']['entry']['databaseId'], 'delete with databaseId mismatch' );
-		$this->assertEquals( GFHelpers::get_enum_for_value( EntryStatusEnum::$type, 'trash' ), $response['data']['deleteGfEntry']['entry']['status'], 'delete with databaseId not sent to trash' );
+		$this->assertEquals( GFHelpers::get_enum_for_value( EntryStatusEnum::get_type_name(), 'trash' ), $response['data']['deleteGfEntry']['entry']['status'], 'delete with databaseId not sent to trash' );
 
 		$actual_entry = \GFAPI::get_entry( $response['data']['deleteGfEntry']['entry']['databaseId'] );
 
@@ -117,7 +117,7 @@ class DeleteEntryMutationTest extends GFGraphQLTestCase {
 		$this->assertArrayNotHasKey( 'errors', $response, 'Delete with global has errors' );
 		$this->assertEquals( $this->toRelayId( EntriesLoader::$name, $this->entry_id ), $response['data']['deleteGfEntry']['deletedId'], 'Delete with global id mismatch' );
 		$this->assertEquals( $this->entry_id, $response['data']['deleteGfEntry']['entry']['databaseId'], 'delete with global id databaseId mismatch' );
-		$this->assertEquals( GFHelpers::get_enum_for_value( EntryStatusEnum::$type, 'trash' ), $response['data']['deleteGfEntry']['entry']['status'], 'delete with globalId not sent to trash' );
+		$this->assertEquals( GFHelpers::get_enum_for_value( EntryStatusEnum::get_type_name(), 'trash' ), $response['data']['deleteGfEntry']['entry']['status'], 'delete with globalId not sent to trash' );
 
 		$actual_entry = \GFAPI::get_entry( $response['data']['deleteGfEntry']['entry']['databaseId'] );
 

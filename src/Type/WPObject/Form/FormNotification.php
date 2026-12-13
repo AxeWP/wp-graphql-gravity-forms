@@ -48,7 +48,7 @@ class FormNotification extends AbstractObject {
 				'description' => static fn () => __( 'The email or merge tags to be used as the email cc address. Only used when the `gform_notification_enable_cc` filter is enabled.', 'wp-graphql-gravity-forms' ),
 			],
 			'conditionalLogic'      => [
-				'type'        => ConditionalLogic::$type,
+				'type'        => ConditionalLogic::get_type_name(),
 				'description' => static fn () => __( 'An associative array containing the conditional logic rules. See the Conditional Logic Object for more details.', 'wp-graphql-gravity-forms' ),
 			],
 			'event'                 => [
@@ -94,7 +94,7 @@ class FormNotification extends AbstractObject {
 				'description' => static fn () => __( 'The email or merge tags to be used as the email reply to address.', 'wp-graphql-gravity-forms' ),
 			],
 			'routing'               => [
-				'type'        => [ 'list_of' => FormNotificationRouting::$type ],
+				'type'        => [ 'list_of' => FormNotificationRouting::get_type_name() ],
 				'description' => static fn () => __( 'Routing rules.', 'wp-graphql-gravity-forms' ),
 			],
 			'shouldSendAttachments' => [
@@ -111,7 +111,7 @@ class FormNotification extends AbstractObject {
 				'description' => static fn () => __( 'The ID of an email field, an email address or merge tag to be used as the email to address.', 'wp-graphql-gravity-forms' ),
 			],
 			'toType'                => [
-				'type'        => FormNotificationToTypeEnum::$type,
+				'type'        => FormNotificationToTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'Identifies what to use for the notification "to".', 'wp-graphql-gravity-forms' ),
 			],
 		];

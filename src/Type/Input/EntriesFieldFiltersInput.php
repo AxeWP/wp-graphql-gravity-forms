@@ -41,7 +41,7 @@ class EntriesFieldFiltersInput extends AbstractInput {
 				'description' => static fn () => __( 'Optional. The entry meta key to filter by. You can use the ID of the form field, or the names of any of the columns in Gravity Form\'s database table for entries, such as "date_created", "is_read, "created_by", etc. If omitted, the value will be checked against all meta keys. .', 'wp-graphql-gravity-forms' ),
 			],
 			'operator'     => [
-				'type'        => FieldFiltersOperatorInputEnum::$type,
+				'type'        => FieldFiltersOperatorInputEnum::get_type_name(),
 				'description' => static fn () => __( 'The operator to use for filtering. The greater than and less than operators compare Number fields numerically if the form is known, and other form fields as text.', 'wp-graphql-gravity-forms' ),
 			],
 			// @todo - Is there a cleaner way to do this? Values can be any of these types.

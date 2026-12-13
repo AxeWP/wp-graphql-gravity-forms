@@ -76,7 +76,7 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 	public static function get_connections(): array {
 		return [
 			'entries'    => [
-				'toType'           => Entry::$type,
+				'toType'           => Entry::get_type_name(),
 				'connectionArgs'   => EntriesConnection::get_filtered_connection_args( [ 'status', 'statusIn', 'dateFilters', 'fieldFilters', 'fieldFiltersMode', 'orderby' ] ),
 				'connectionFields' => [
 					'count' => [
@@ -118,7 +118,7 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 				},
 			],
 			'formFields' => [
-				'toType'         => FormField::$type,
+				'toType'         => FormField::get_type_name(),
 				'description'    => static fn () => __( 'The form fields associated with the form.', 'wp-graphql-gravity-forms' ),
 				'connectionArgs' => FormFieldsConnection::get_filtered_connection_args(),
 				'resolve'        => static function ( $source, array $args, AppContext $context, ResolveInfo $info ) {
@@ -148,11 +148,11 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 	public static function get_fields(): array {
 		return [
 			'columnLayout'                 => [
-				'type'        => Enum\FormColumnLayoutEnum::$type,
+				'type'        => Enum\FormColumnLayoutEnum::get_type_name(),
 				'description' => static fn () => __( 'How fields fill empty space in a row when other fields in the row are hidden by conditional logic. Added in Gravity Forms 3.2.', 'wp-graphql-gravity-forms' ),
 			],
 			'confirmations'                => [
-				'type'        => [ 'list_of' => FormConfirmation::$type ],
+				'type'        => [ 'list_of' => FormConfirmation::get_type_name() ],
 				'description' => static fn () => __( 'Contains the form confirmation settings such as confirmation text or redirect URL.', 'wp-graphql-gravity-forms' ),
 			],
 			'cssClass'                     => [
@@ -176,11 +176,11 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 				'description' => static fn () => __( 'Form description.', 'wp-graphql-gravity-forms' ),
 			],
 			'descriptionPlacement'         => [
-				'type'        => Enum\FormDescriptionPlacementEnum::$type,
+				'type'        => Enum\FormDescriptionPlacementEnum::get_type_name(),
 				'description' => static fn () => __( 'Determines if the field description is displayed above the field input (i.e. immediately after the field label) or below the field input.', 'wp-graphql-gravity-forms' ),
 			],
 			'entryLimits'                  => [
-				'type'        => FormEntryLimits::$type,
+				'type'        => FormEntryLimits::get_type_name(),
 				'description' => static fn () => __( 'The entry limit settings.', 'wp-graphql-gravity-forms' ),
 			],
 			'hasConditionalLogicAnimation' => [
@@ -208,11 +208,11 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 				'description' => static fn () => __( 'Determines whether the form is in the trash.', 'wp-graphql-gravity-forms' ),
 			],
 			'labelPlacement'               => [
-				'type'        => Enum\FormLabelPlacementEnum::$type,
+				'type'        => Enum\FormLabelPlacementEnum::get_type_name(),
 				'description' => static fn () => __( 'Determines where the field labels should be placed in relation to the field.', 'wp-graphql-gravity-forms' ),
 			],
 			'login'                        => [
-				'type'        => FormLogin::$type,
+				'type'        => FormLogin::get_type_name(),
 				'description' => static fn () => __( 'Login requirements data.', 'wp-graphql-gravity-forms' ),
 			],
 			'markupVersion'                => [
@@ -220,7 +220,7 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 				'description' => static fn () => __( 'The Gravity Forms markup version.', 'wp-graphql-gravity-forms' ),
 			],
 			'notifications'                => [
-				'type'        => [ 'list_of' => FormNotification::$type ],
+				'type'        => [ 'list_of' => FormNotification::get_type_name() ],
 				'description' => static fn () => __( 'The properties for all the email notifications which exist for a form.', 'wp-graphql-gravity-forms' ),
 			],
 			'nextFieldId'                  => [
@@ -228,35 +228,35 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 				'description' => static fn () => __( 'The ID to assign to the next field that is added to the form.', 'wp-graphql-gravity-forms' ),
 			],
 			'pagination'                   => [
-				'type'        => FormPagination::$type,
+				'type'        => FormPagination::get_type_name(),
 				'description' => static fn () => __( 'Pagination data.', 'wp-graphql-gravity-forms' ),
 			],
 			'personalData'                 => [
-				'type'        => FormPersonalData::$type,
+				'type'        => FormPersonalData::get_type_name(),
 				'description' => static fn () => __( 'Personal data settings.', 'wp-graphql-gravity-forms' ),
 			],
 			'postCreation'                 => [
-				'type'        => FormPostCreation::$type,
+				'type'        => FormPostCreation::get_type_name(),
 				'description' => static fn () => __( 'Post creation data.', 'wp-graphql-gravity-forms' ),
 			],
 			'requiredIndicator'            => [
-				'type'        => Enum\FormFieldRequiredIndicatorEnum::$type,
+				'type'        => Enum\FormFieldRequiredIndicatorEnum::get_type_name(),
 				'description' => static fn () => __( 'Type of indicator to use when field is required.', 'wp-graphql-gravity-forms' ),
 			],
 			'saveAndContinue'              => [
-				'type'        => FormSaveAndContinue::$type,
+				'type'        => FormSaveAndContinue::get_type_name(),
 				'description' => static fn () => __( '\"Save and Continue\" data.', 'wp-graphql-gravity-forms' ),
 			],
 			'scheduling'                   => [
-				'type'        => FormSchedule::$type,
+				'type'        => FormSchedule::get_type_name(),
 				'description' => static fn () => __( 'Form scheduling data.', 'wp-graphql-gravity-forms' ),
 			],
 			'subLabelPlacement'            => [
-				'type'        => Enum\FormSubLabelPlacementEnum::$type,
+				'type'        => Enum\FormSubLabelPlacementEnum::get_type_name(),
 				'description' => static fn () => __( 'How sub-labels are aligned.', 'wp-graphql-gravity-forms' ),
 			],
 			'submitButton'                 => [
-				'type'        => FormSubmitButton::$type,
+				'type'        => FormSubmitButton::get_type_name(),
 				'description' => static fn () => __( 'Contains the form button settings such as the button text or image button source.', 'wp-graphql-gravity-forms' ),
 			],
 			'title'                        => [
@@ -264,7 +264,7 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 				'description' => static fn () => __( 'Form title.', 'wp-graphql-gravity-forms' ),
 			],
 			'validationPlacement'          => [
-				'type'        => Enum\FormValidationPlacementEnum::$type,
+				'type'        => Enum\FormValidationPlacementEnum::get_type_name(),
 				'description' => static fn () => __( 'Where field validation messages are displayed in relation to the field input.', 'wp-graphql-gravity-forms' ),
 			],
 			'version'                      => [
@@ -291,14 +291,14 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 			Compat::resolve_graphql_config(
 				[
 					'description' => static fn () => __( 'Get a Gravity Forms form.', 'wp-graphql-gravity-forms' ),
-					'type'        => self::$type,
+					'type'        => self::get_type_name(),
 					'args'        => [
 						'id'     => [
 							'type'        => [ 'non_null' => 'ID' ],
 							'description' => static fn () => __( 'Unique identifier for the object.', 'wp-graphql-gravity-forms' ),
 						],
 						'idType' => [
-							'type'        => Enum\FormIdTypeEnum::$type,
+							'type'        => Enum\FormIdTypeEnum::get_type_name(),
 							'description' => static fn () => __( 'Type of unique identifier to fetch a content node by. Default is Global ID.', 'wp-graphql-gravity-forms' ),
 						],
 					],

@@ -54,11 +54,11 @@ class FieldWithAddress extends AbstractFieldSetting implements TypeWithInterface
 	public static function get_fields(): array {
 		return [
 			'addressType'     => [
-				'type'        => AddressFieldTypeEnum::$type,
+				'type'        => AddressFieldTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'Determines the type of address to be displayed.', 'wp-graphql-gravity-forms' ),
 			],
 			'defaultCountry'  => [
-				'type'        => AddressFieldCountryEnum::$type,
+				'type'        => AddressFieldCountryEnum::get_type_name(),
 				'description' => static fn () => __( 'Contains the country that will be selected by default. Only applicable when "addressType" is set to "INTERATIONAL".', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source ): ?string {
 					$country = $source->defaultCountry ?? null;
@@ -84,7 +84,7 @@ class FieldWithAddress extends AbstractFieldSetting implements TypeWithInterface
 				},
 			],
 			'defaultProvince' => [
-				'type'        => AddressFieldProvinceEnum::$type,
+				'type'        => AddressFieldProvinceEnum::get_type_name(),
 				'description' => static fn () => __( 'Contains the province that will be selected by default. Only applicable when "addressType" is set to "CANADA".', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source ): ?string {
 					if ( 'canadian' !== ( $source->addressType ?? '' ) ) {
@@ -96,7 +96,7 @@ class FieldWithAddress extends AbstractFieldSetting implements TypeWithInterface
 				},
 			],
 			'defaultState'    => [
-				'type'        => AddressFieldStateEnum::$type,
+				'type'        => AddressFieldStateEnum::get_type_name(),
 				'description' => static fn () => __( 'Contains the state that will be selected by default. Only applicable when "addressType" is set to "US".', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn ( $source ): ?string => 'us' === ( $source->addressType ?? '' ) ? ( $source->defaultState ?? null ) : null,
 			],
@@ -108,7 +108,7 @@ class FieldWithAddress extends AbstractFieldSetting implements TypeWithInterface
 	 */
 	public static function get_interfaces(): array {
 		return [
-			FieldWithInputs::$type,
+			FieldWithInputs::get_type_name(),
 		];
 	}
 }

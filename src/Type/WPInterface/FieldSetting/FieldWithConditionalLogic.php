@@ -38,7 +38,7 @@ class FieldWithConditionalLogic extends AbstractFieldSetting {
 	public static function get_fields(): array {
 		return [
 			'conditionalLogic' => [
-				'type'        => ConditionalLogic::$type,
+				'type'        => ConditionalLogic::get_type_name(),
 				'description' => static fn () => __( 'Controls the visibility of the field based on values selected by the user.', 'wp-graphql-gravity-forms' ),
 			],
 		];

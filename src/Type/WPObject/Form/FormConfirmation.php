@@ -82,7 +82,7 @@ class FormConfirmation extends AbstractObject implements TypeWithConnections {
 	public static function get_fields(): array {
 		return [
 			'conditionalLogic' => [
-				'type'        => ConditionalLogic::$type,
+				'type'        => ConditionalLogic::get_type_name(),
 				'description' => static fn () => __( 'Controls which form confirmation message should be displayed.', 'wp-graphql-gravity-forms' ),
 			],
 			'event'            => [
@@ -124,7 +124,7 @@ class FormConfirmation extends AbstractObject implements TypeWithConnections {
 				'description' => static fn () => __( 'Contains the query string to be appended to the redirection url. Only applicable when type is set to `REDIRECT`.', 'wp-graphql-gravity-forms' ),
 			],
 			'type'             => [
-				'type'        => FormConfirmationTypeEnum::$type,
+				'type'        => FormConfirmationTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'Determines the type of confirmation to be used.', 'wp-graphql-gravity-forms' ),
 			],
 			'url'              => [

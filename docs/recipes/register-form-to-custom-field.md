@@ -28,7 +28,7 @@ function my_add_form_to_post() {
     // The config object:
     [
       'description' => static fn () => __( 'The Gravity Forms form for the post', 'my-plugin' ),
-      'type' => \WPGraphQL\GF\Type\WPObject\Form\Form::$type,
+      'type' => \WPGraphQL\GF\Type\WPObject\Form\Form::get_type_name(),
       'resolve' => static function( $source, array $args, \WPGraphQL\AppContext $context ){
         // Get the form id from the post meta.
         $form_id = get_post_meta( $source->ID, 'my_custom_meta_field_form_id', true );

@@ -69,8 +69,8 @@ class FieldWithChainedChoices extends AbstractFieldSetting implements TypeWithIn
 	 */
 	public static function get_interfaces(): array {
 		return [
-			FieldWithChoices::$type,
-			FieldWithInputs::$type,
+			FieldWithChoices::get_type_name(),
+			FieldWithInputs::get_type_name(),
 		];
 	}
 

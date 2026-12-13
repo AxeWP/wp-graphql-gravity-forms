@@ -58,13 +58,13 @@ class Factory {
 	public static function resolve_node_type( $type, $node ) {
 		switch ( true ) {
 			case is_a( $node, Model\Form::class ):
-				$type = Form::$type;
+				$type = Form::get_type_name();
 				break;
 			case is_a( $node, Model\SubmittedEntry::class ):
-				$type = SubmittedEntry::$type;
+				$type = SubmittedEntry::get_type_name();
 				break;
 			case is_a( $node, Model\DraftEntry::class ):
-				$type = DraftEntry::$type;
+				$type = DraftEntry::get_type_name();
 				break;
 		}
 

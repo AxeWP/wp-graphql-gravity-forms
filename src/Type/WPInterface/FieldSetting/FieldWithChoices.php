@@ -62,8 +62,8 @@ class FieldWithChoices extends AbstractFieldSetting implements TypeWithInterface
 	 */
 	public static function get_interfaces(): array {
 		return [
-			FieldWithChoicesInterface::$type,
-			FieldWithInputs::$type,
+			FieldWithChoicesInterface::get_type_name(),
+			FieldWithInputs::get_type_name(),
 		];
 	}
 }

@@ -37,7 +37,7 @@ class FieldWithBorderWidth extends AbstractFieldSetting {
 	public static function get_fields(): array {
 		return [
 			'borderWidth' => [
-				'type'        => SignatureFieldBorderWidthEnum::$type,
+				'type'        => SignatureFieldBorderWidthEnum::get_type_name(),
 				'description' => static fn () => __( 'Width of the border around the signature area.', 'wp-graphql-gravity-forms' ),
 			],
 		];

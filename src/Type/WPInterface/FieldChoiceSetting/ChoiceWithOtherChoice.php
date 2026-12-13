@@ -65,7 +65,7 @@ class ChoiceWithOtherChoice extends AbstractFieldChoiceSetting {
 	 */
 	public static function add_fields_to_child_type( array $fields, string $choice_name, GF_Field $field, array $settings, array $interfaces ): array {
 		if (
-			! in_array( self::$type, $interfaces, true ) ||
+			! in_array( self::get_type_name(), $interfaces, true ) ||
 			'quiz' === $field->type
 		) {
 			return $fields;

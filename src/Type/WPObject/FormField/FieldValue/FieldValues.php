@@ -62,7 +62,7 @@ class FieldValues {
 	public static function address_values(): array {
 		return [
 			'addressValues' => [
-				'type'        => ValueProperty\AddressFieldValue::$type,
+				'type'        => ValueProperty\AddressFieldValue::get_type_name(),
 				'description' => static fn () => __( 'Address field value.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
 					$gf_entry = self::get_entry( $source, $context );
@@ -97,7 +97,7 @@ class FieldValues {
 	public static function checkbox_values(): array {
 		return [
 			'checkboxValues' => [
-				'type'        => [ 'list_of' => ValueProperty\CheckboxFieldValue::$type ],
+				'type'        => [ 'list_of' => ValueProperty\CheckboxFieldValue::get_type_name() ],
 				'description' => static fn () => __( 'Checkbox field value.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
 					$gf_entry = self::get_entry( $source, $context );
@@ -165,7 +165,7 @@ class FieldValues {
 	public static function file_upload_values(): array {
 		return [
 			'fileUploadValues' => [
-				'type'        => [ 'list_of' => ValueProperty\FileUploadFieldValue::$type ],
+				'type'        => [ 'list_of' => ValueProperty\FileUploadFieldValue::get_type_name() ],
 				'description' => static fn () => __( 'File upload value', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
 					$gf_entry = self::get_entry( $source, $context );
@@ -192,7 +192,7 @@ class FieldValues {
 	public static function image_values(): array {
 		return [
 			'imageValues' => [
-				'type'        => ValueProperty\ImageFieldValue::$type,
+				'type'        => ValueProperty\ImageFieldValue::get_type_name(),
 				'description' => static fn () => __( 'Image field value.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
 					$gf_entry = self::get_entry( $source, $context );
@@ -245,7 +245,7 @@ class FieldValues {
 	public static function list_values(): array {
 		return [
 			'listValues' => [
-				'type'        => [ 'list_of' => ValueProperty\ListFieldValue::$type ],
+				'type'        => [ 'list_of' => ValueProperty\ListFieldValue::get_type_name() ],
 				'description' => static fn () => __( 'List field value.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
 					$gf_entry = self::get_entry( $source, $context );
@@ -301,7 +301,7 @@ class FieldValues {
 	public static function name_values(): array {
 		return [
 			'nameValues' => [
-				'type'        => ValueProperty\NameFieldValue::$type,
+				'type'        => ValueProperty\NameFieldValue::get_type_name(),
 				'description' => static fn () => __( 'Name field value.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
 					$gf_entry = self::get_entry( $source, $context );
@@ -329,7 +329,7 @@ class FieldValues {
 	public static function product_values(): array {
 		return [
 			'productValues' => [
-				'type'        => ValueProperty\ProductFieldValue::$type,
+				'type'        => ValueProperty\ProductFieldValue::get_type_name(),
 				'description' => static fn () => __( 'Product field values.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
 					$gf_entry = self::get_entry( $source, $context );
@@ -414,7 +414,7 @@ class FieldValues {
 	public static function time_values(): array {
 		return [
 			'timeValues' => [
-				'type'        => ValueProperty\TimeFieldValue::$type,
+				'type'        => ValueProperty\TimeFieldValue::get_type_name(),
 				'description' => static fn () => __( 'Time field value.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
 					$gf_entry = self::get_entry( $source, $context );

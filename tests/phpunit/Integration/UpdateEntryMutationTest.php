@@ -104,7 +104,7 @@ class UpdateEntryMutationTest extends GFGraphQLTestCase {
 		$this->assertEquals( $variables['entryMeta']['isRead'], $response['data']['updateGfEntry']['entry']['isRead'], 'isRead doesnt match' );
 		$this->assertEquals( $variables['entryMeta']['isStarred'], $response['data']['updateGfEntry']['entry']['isStarred'], 'isRead doesnt match' );
 		$this->assertEquals( $variables['entryMeta']['sourceUrl'], $response['data']['updateGfEntry']['entry']['sourceUrl'], 'Source Url doesnt match' );
-		$this->assertEquals( GFHelpers::get_enum_for_value( EntryStatusEnum::$type, 'trash' ), $response['data']['updateGfEntry']['entry']['status'], 'status doesnt match' );
+		$this->assertEquals( GFHelpers::get_enum_for_value( EntryStatusEnum::get_type_name(), 'trash' ), $response['data']['updateGfEntry']['entry']['status'], 'status doesnt match' );
 		$this->assertEquals( $variables['entryMeta']['userAgent'], $response['data']['updateGfEntry']['entry']['userAgent'], 'Source Url doesnt match' );
 
 		$this->assertEquals( $variables['fieldValues'][0]['value'], $response['data']['updateGfEntry']['entry']['formFields']['nodes'][0]['value'], 'Field values dont match' );

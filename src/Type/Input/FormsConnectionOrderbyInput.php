@@ -37,7 +37,7 @@ class FormsConnectionOrderbyInput extends AbstractInput {
 	public static function get_fields(): array {
 		return [
 			'column' => [
-				'type'        => FormsConnectionOrderByEnum::$type,
+				'type'        => FormsConnectionOrderByEnum::get_type_name(),
 				'description' => static fn () => __( 'The form column name used to sort the results.', 'wp-graphql-gravity-forms' ),
 			],
 			'order'  => [
