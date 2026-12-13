@@ -454,6 +454,49 @@ class SubmitFormMutationTest extends GFGraphQLTestCase {
 		$this->factory->form->delete( $form_id );
 	}
 
+	/**
+	 * Tests that the IP address isn't saved if the form prevents it.
+	 */
+	public function testSubmitWithPreventedIp(): void {
+		$field   = $this->factory->field->create( $this->tester->getPropertyHelper( 'TextField' )->values );
+		$form_id = $this->factory->form->create(
+			array_merge(
+				$this->tester->getFormDefaultArgs(),
+				[
+					'fields'       => [ $field ],
+					'personalData' => [ 'preventIP' => true ],
+				]
+			)
+		);
+
+		$actual = $this->graphql(
+			[
+				'query'     => $this->submit_mutation(),
+				'variables' => [
+					'input' => [
+						'id'          => $form_id,
+						'entryMeta'   => [ 'ip' => '10.0.0.1' ],
+						'fieldValues' => [
+							[
+								'id'    => $field->id,
+								'value' => 'Test',
+							],
+						],
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+
+		$entry_id = $actual['data']['submitGfForm']['entry']['databaseId'];
+		$this->assertEmpty( \GFAPI::get_entry( $entry_id )['ip'] );
+
+		// Cleanup.
+		$this->factory->entry->delete( $entry_id );
+		$this->factory->form->delete( $form_id );
+	}
+
 	public function testSubmitWithPostCreation(): void {
 		// Copy the test image file to /tmp for the test.
 		copy( __DIR__ . '/../Fixtures/files/img1.png', '/tmp/img1.png' );

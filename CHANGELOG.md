@@ -17,6 +17,7 @@
 - feat: add the `statusIn` filter to `gfEntries`, `gfSubmittedEntries` and `GfForm.entries`.
 - feat: deprecate `canPrepopulate` and `inputName` on `FileUploadField`, which Gravity Forms no longer supports.
 - feat: deprecate `GfSettings.isHtml5Enabled`, which Gravity Forms 2.8+ no longer reads, and `GfSettings.recaptcha`, since Gravity Forms 3.x deprecates its built-in reCAPTCHA in favor of the reCAPTCHA Add-On.
+- fix: ignore the `entryMeta.ip` of `submitGfForm` if the form is set not to save IP addresses.
 - fix: match GFFormDisplay::validate_form_schedule() logic when parsing scheduled dates.
 - fix: accept global form IDs in `submitGfForm`.
 - fix: accept honeypot values in the `submitGfForm` mutation, and pass them to Gravity Forms for validation. H/t @ajoliveau
