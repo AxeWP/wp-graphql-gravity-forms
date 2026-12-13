@@ -15,6 +15,7 @@ use WPGraphQL\GF\Extensions\GFQuiz\GFQuiz;
 use WPGraphQL\GF\Extensions\GFSignature\GFSignature;
 use WPGraphQL\GF\Extensions\WPGatsby\WPGatsby;
 use WPGraphQL\GF\Extensions\WPGraphQLContentBlocks\WPGraphQLContentBlocks;
+use WPGraphQL\GF\Extensions\WPGraphQLSmartCache\WPGraphQLSmartCache;
 use WPGraphQL\GF\Extensions\WPJamstackDeployments\WPJamstackDeployments;
 use WPGraphQL\GF\Interfaces\Hookable;
 
@@ -31,6 +32,7 @@ class Extensions implements Hookable {
 		GFSignature::register_hooks();
 		WPGatsby::register_hooks();
 		WPGraphQLContentBlocks::register_hooks();
+		WPGraphQLSmartCache::register_hooks();
 		WPJamstackDeployments::register_hooks();
 	}
 }

@@ -21,6 +21,7 @@ use WPGraphQL\GF\Data\Factory;
 use WPGraphQL\GF\Interfaces\Field;
 use WPGraphQL\GF\Interfaces\TypeWithConnections;
 use WPGraphQL\GF\Interfaces\TypeWithInterfaces;
+use WPGraphQL\GF\Model\Form as FormModel;
 use WPGraphQL\GF\Type\Enum;
 use WPGraphQL\GF\Type\WPInterface\Entry;
 use WPGraphQL\GF\Type\WPInterface\FormField;
@@ -63,6 +64,8 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 
 		$config['connections'] = static::get_connections();
 		$config['interfaces']  = static::get_interfaces();
+		// Lets WPGraphQL track which forms are part of the response.
+		$config['model'] = FormModel::class;
 
 		return $config;
 	}

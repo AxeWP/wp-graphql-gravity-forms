@@ -19,6 +19,7 @@
 - feat: add the `statusIn` filter to `gfEntries`, `gfSubmittedEntries` and `GfForm.entries`.
 - feat: deprecate `canPrepopulate` and `inputName` on `FileUploadField`, which Gravity Forms no longer supports.
 - feat: deprecate `GfSettings.isHtml5Enabled`, which Gravity Forms 2.8+ no longer reads, and `GfSettings.recaptcha`, since Gravity Forms 3.x deprecates its built-in reCAPTCHA in favor of the reCAPTCHA Add-On.
+- feat: support WPGraphQL Smart Cache by tracking the forms in a response, and purging their cached queries when a form changes.
 - fix: let users view the entries they submitted.
 - fix: return the `createdById` of draft entries, and `null` for the creator of guest drafts.
 - fix: save the `entryMeta.dateCreatedGmt` of `updateGfDraftEntry`.
