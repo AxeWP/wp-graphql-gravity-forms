@@ -44,6 +44,7 @@
 - fix: only update the post linked to an entry when `updateGfEntry` changes its post fields, and keep its status, date and other content. Entries without a post no longer get a new one.
 - fix: resolve Gravity Forms types in `node( id: )` queries
 - fix: keep the existing signature file when `updateGfEntry` or `updateGfDraftEntry` fails validation.
+- fix: delete the previous files when `updateGfEntry` replaces or removes the files of a Post Image or File Upload field, unless another entry uses them.
 - tests: Migrate tests from Codeception to PHPUnit.
 
 ## [v0.13.4]

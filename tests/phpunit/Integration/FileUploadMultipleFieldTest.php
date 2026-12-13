@@ -84,7 +84,144 @@ class FileUploadMultipleFieldTest extends FormFieldTestCase implements FormField
 	 * Tests updating the field value with updateGfEntry.
 	 */
 	public function testUpdateEntry(): void {
+		$folder = GFUtils::get_gravity_forms_upload_dir( $this->form_id )['path'];
+		$files  = $this->create_previous_files();
+
 		$this->runtestUpdateEntry();
+
+		// The replaced files are deleted.
+		$this->assertFileExists( $folder . '/img3.png' );
+		$this->assertFileExists( $folder . '/img4.png' );
+		$this->assertFileDoesNotExist( $files[0] );
+		$this->assertFileDoesNotExist( $files[1] );
+	}
+
+	/**
+	 * Tests that an empty list deletes the previous files.
+	 */
+	public function testUpdateEntryWithEmptyList(): void {
+		$files = $this->create_previous_files();
+
+		$this->update_files( [] );
+
+		// Older Gravity Forms versions save an empty JSON array.
+		$this->assertEmpty( json_decode( \GFAPI::get_entry( $this->entry_id )[ $this->field_id ] ) );
+		$this->assertFileDoesNotExist( $files[0] );
+		$this->assertFileDoesNotExist( $files[1] );
+	}
+
+	/**
+	 * Tests that the previous files are kept if Gravity Forms can't save some of the new ones.
+	 *
+	 * @param int $count The number of new files. The first one always fails.
+	 *
+	 * @dataProvider failedUploadProvider
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'failedUploadProvider' )]
+	public function testUpdateEntryWithFailedUpload( int $count ): void {
+		$files = $this->create_previous_files();
+
+		// Gravity Forms can't move a file if its name is too long.
+		$set_long_name = static fn ( string $name ): string => 'img3.png' === $name ? str_repeat( 'a', 300 ) . '.png' : $name;
+		add_filter( 'sanitize_file_name', $set_long_name );
+		set_error_handler( static fn (): bool => true, E_WARNING ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- PHPUnit turns the rename() warning into an error.
+
+		$this->update_files( array_slice( $this->updated_field_value_input(), 0, $count ) );
+
+		restore_error_handler();
+		remove_filter( 'sanitize_file_name', $set_long_name );
+
+		$this->assertStringNotContainsString( 'img3.png', \GFAPI::get_entry( $this->entry_id )[ $this->field_id ] );
+		$this->assertFileExists( $files[0] );
+		$this->assertFileExists( $files[1] );
+	}
+
+	/**
+	 * Data provider for testUpdateEntryWithFailedUpload().
+	 *
+	 * @return array<string,int[]>
+	 */
+	public static function failedUploadProvider(): array {
+		return [
+			'only file fails'        => [ 1 ],
+			'one of two files fails' => [ 2 ],
+		];
+	}
+
+	/**
+	 * Tests that files used by another entry are kept.
+	 *
+	 * @param callable(string):string $get_value Gets the value that the other entry stores for the file URL.
+	 *
+	 * @dataProvider sharedFileProvider
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'sharedFileProvider' )]
+	public function testUpdateEntryKeepsFilesOfOtherEntries( callable $get_value ): void {
+		$folder = GFUtils::get_gravity_forms_upload_dir( $this->form_id );
+		$names  = [ '日本_1.png', '日本_2.png' ];
+		$urls   = [];
+
+		foreach ( $names as $name ) {
+			file_put_contents( $folder['path'] . '/' . $name, 'previous' );
+			$urls[] = $folder['url'] . '/' . $name;
+		}
+
+		\GFAPI::update_entry_field( $this->entry_id, $this->field_id, wp_json_encode( $urls ) );
+
+		// A trashed entry of another form uses the first file.
+		$value          = $get_value( $urls[0] );
+		$other_form_id  = $this->factory->form->create( [ 'fields' => $this->fields ] );
+		$other_entry_id = $this->factory->entry->create(
+			[
+				'form_id'       => $other_form_id,
+				$this->field_id => $value,
+			]
+		);
+		\GFAPI::update_entry_property( $other_entry_id, 'status', 'trash' );
+
+		$this->assertSame( $value, \GFAPI::get_entry( $other_entry_id )[ $this->field_id ] );
+
+		$this->update_files( $this->updated_field_value_input() );
+
+		$this->assertFileExists( $folder['path'] . '/' . $names[0] );
+		$this->assertFileDoesNotExist( $folder['path'] . '/' . $names[1] );
+
+		$this->factory->entry->delete( $other_entry_id );
+		$this->factory->form->delete( $other_form_id );
+	}
+
+	/**
+	 * Data provider for testUpdateEntryKeepsFilesOfOtherEntries().
+	 *
+	 * @return array<string,array{0:callable}>
+	 */
+	public static function sharedFileProvider(): array {
+		return [
+			'single file' => [ static fn ( string $url ): string => $url ],
+			'post image'  => [ static fn ( string $url ): string => $url . '|:|Title|:|Caption|:|Description|:|Alt' ],
+			'JSON'        => [ static fn ( string $url ): string => wp_json_encode( [ $url ] ) ],
+		];
+	}
+
+	/**
+	 * Tests that the previous files are kept if checking the other entries fails.
+	 */
+	public function testUpdateEntryWithFailedQuery(): void {
+		global $wpdb;
+
+		$files = $this->create_previous_files();
+
+		$break_query = static fn ( string $query ): string => false !== strpos( $query, 'meta_value LIKE' ) ? 'SELECT invalid_column' : $query;
+		add_filter( 'query', $break_query );
+		$suppress    = $wpdb->suppress_errors();
+
+		$this->update_files( $this->updated_field_value_input() );
+
+		$wpdb->suppress_errors( $suppress );
+		remove_filter( 'query', $break_query );
+
+		$this->assertFileExists( $files[0] );
+		$this->assertFileExists( $files[1] );
 	}
 
 	/**
@@ -189,6 +326,43 @@ class FileUploadMultipleFieldTest extends FormFieldTestCase implements FormField
 				],
 			]
 		);
+	}
+
+	/**
+	 * Creates the files that the test entry points to.
+	 *
+	 * @return string[] The file paths.
+	 */
+	private function create_previous_files(): array {
+		$folder = GFUtils::get_gravity_forms_upload_dir( $this->form_id )['path'];
+		$files  = [ $folder . '/img1.png', $folder . '/img2.png' ];
+
+		foreach ( $files as $file ) {
+			file_put_contents( $file, 'previous' );
+		}
+
+		return $files;
+	}
+
+	/**
+	 * Updates the entry with the provided files.
+	 *
+	 * @param array<string,mixed>[] $value The uploaded files.
+	 */
+	private function update_files( array $value ): void {
+		$actual = $this->graphql(
+			[
+				'query'     => $this->update_entry_mutation(),
+				'variables' => [
+					'entryId' => $this->entry_id,
+					'fieldId' => $this->field_id,
+					'value'   => $value,
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertEmpty( $actual['data']['updateGfEntry']['errors'] );
 	}
 
 	/**

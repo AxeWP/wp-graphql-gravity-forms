@@ -101,7 +101,14 @@ class PostImageFieldTest extends FormFieldTestCase implements FormFieldTestCaseI
 	 * Tests updating the field value with updateGfEntry.
 	 */
 	public function testUpdateEntry(): void {
+		$folder = GFUtils::get_gravity_forms_upload_dir( $this->form_id )['path'];
+		file_put_contents( $folder . '/img1.png', 'previous' );
+
 		$this->runtestUpdateEntry();
+
+		// The replaced file is deleted.
+		$this->assertFileExists( $folder . '/img2.png' );
+		$this->assertFileDoesNotExist( $folder . '/img1.png' );
 	}
 
 	/**
