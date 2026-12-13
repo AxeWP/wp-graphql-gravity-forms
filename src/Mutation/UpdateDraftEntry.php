@@ -184,9 +184,10 @@ class UpdateDraftEntry extends AbstractMutation {
 		if ( isset( $input['entryMeta']['createdById'] ) ) {
 			$submission['partial_entry']['created_by'] = absint( $input['entryMeta']['createdById'] );
 		}
-				// Update Date created.
+
+		// Update Date created.
 		if ( isset( $input['entryMeta']['dateCreatedGmt'] ) ) {
-			$submission['partial_entry']['date_created'] = absint( $input['entryMeta']['dateCreatedGmt'] );
+			$submission['partial_entry']['date_created'] = sanitize_text_field( $input['entryMeta']['dateCreatedGmt'] );
 		}
 
 		// Update IP Address.

@@ -476,4 +476,37 @@ class EntryQueriesTest extends GFGraphQLTestCase {
 			),
 		];
 	}
+
+	/**
+	 * Tests that users can view the entries they submitted.
+	 */
+	public function testEntryOwnerCanViewEntry(): void {
+		$user_id       = $this->factory->user->create( [ 'role' => 'subscriber' ] );
+		$other_user_id = $this->factory->user->create( [ 'role' => 'subscriber' ] );
+		$form_id       = $this->form_id;
+		$entry_id      = $this->factory->entry->create(
+			[
+				'form_id'    => $form_id,
+				'created_by' => $user_id,
+			]
+		);
+		wp_set_current_user( 0 );
+		$guest_entry = $this->factory->entry->create( [ 'form_id' => $form_id ] );
+
+		$query    = 'query( $id: ID! ) { gfEntry( id: $id, idType: DATABASE_ID ) { ... on GfSubmittedEntry { databaseId } } }';
+		$can_view = function ( int $viewer_id, int $entry_id ) use ( $query ): bool {
+			wp_set_current_user( $viewer_id );
+			$variables = [ 'id' => $entry_id ];
+			$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+			return ! empty( $actual['data']['gfEntry']['databaseId'] );
+		};
+
+		$this->assertTrue( $can_view( $user_id, $entry_id ) );
+		$this->assertFalse( $can_view( $other_user_id, $entry_id ) );
+		$this->assertFalse( $can_view( 0, $entry_id ) );
+		$this->assertFalse( $can_view( 0, $guest_entry ) );
+
+		$this->factory->entry->delete( [ $entry_id, $guest_entry ] );
+	}
 }

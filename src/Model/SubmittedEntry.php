@@ -76,7 +76,7 @@ class SubmittedEntry extends Model {
 		if (
 			current_user_can( 'gravityforms_view_entries' ) ||
 			current_user_can( 'gform_full_access' ) ||
-			get_current_user_id() === $this->data['created_by'] ) {
+			( is_user_logged_in() && get_current_user_id() === absint( $this->data['created_by'] ) ) ) {
 			$can_view = true;
 		}
 

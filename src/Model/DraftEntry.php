@@ -20,8 +20,8 @@ use WPGraphQL\Model\Model;
  *
  * @property ?int                     $createdByDatabaseId The database ID of the user who created the draft entry.
  * @property ?string                  $createdById         The Global ID of the user who created the draft entry.
- * @property ?string                  $dateCreated         The date the draft entry was created.
- * @property ?string                  $dateCreatedGmt      The date the draft entry was created in GMT.
+ * @property string                   $dateCreated         The date the draft entry was created.
+ * @property string                   $dateCreatedGmt      The date the draft entry was created in GMT.
  * @property ?string                  $dateUpdated         The date the draft entry was updated.
  * @property ?string                  $dateUpdatedGmt      The date the draft entry was updated in GMT.
  * @property array<int|string,mixed>  $entry               The underlying DraftEntry to be modeled.
@@ -98,12 +98,19 @@ class DraftEntry extends Model {
 	 */
 	protected function init(): void {
 		if ( empty( $this->fields ) ) {
+			// Gravity Forms stores 'NULL' if the draft was created by a guest.
+			$created_by = absint( $this->submission['partial_entry']['created_by'] ?? 0 ) ?: null;
+
+			// Null unless it was provided to the mutation. Older drafts can have an integer here.
+			$date_created = $this->submission['partial_entry']['date_created'] ?? null;
+			$date_created = ! empty( $date_created ) && is_string( $date_created ) ? $date_created : $this->data['date_created'];
+
 			$this->fields = [
 				// Interface fields.
-				'createdByDatabaseId' => fn (): ?int => ! empty( $this->submission['partial_entry']['created_by'] ) ? (int) $this->submission['partial_entry']['created_by'] : null,
-				'createdById'         => fn (): ?string => ! empty( $this->data['created_by'] ) ? Relay::toGlobalId( 'user', $this->data['created_by'] ) : null,
-				'dateCreated'         => fn (): ?string => ! empty( $this->data['date_created'] ) ? get_date_from_gmt( $this->data['date_created'] ) : null,
-				'dateCreatedGmt'      => fn (): ?string => ! empty( $this->data['date_created'] ) ? $this->data['date_created'] : null,
+				'createdByDatabaseId' => static fn (): ?int => $created_by,
+				'createdById'         => static fn (): ?string => null !== $created_by ? Relay::toGlobalId( 'user', (string) $created_by ) : null,
+				'dateCreated'         => static fn (): string => get_date_from_gmt( $date_created ),
+				'dateCreatedGmt'      => static fn (): string => $date_created,
 				'dateUpdated'         => fn (): ?string => ! empty( $this->submission['partial_entry']['date_updated'] ) ? get_date_from_gmt( $this->submission['partial_entry']['date_updated'] ) : null,
 				'dateUpdatedGmt'      => fn (): ?string => ! empty( $this->submission['partial_entry']['date_updated'] ) ? $this->submission['partial_entry']['date_updated'] : null,
 				'entry'               => fn (): array => $this->submission['partial_entry'],

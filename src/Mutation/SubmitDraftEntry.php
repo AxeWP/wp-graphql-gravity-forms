@@ -12,6 +12,7 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Mutation;
 
+use GFAPI;
 use GFFormsModel;
 
 use WPGraphQL\AppContext;
@@ -101,6 +102,8 @@ class SubmitDraftEntry extends AbstractMutation {
 			);
 
 			if ( ! empty( $result['entry_id'] ) ) {
+				self::update_entry_meta( (int) $result['entry_id'], $submission['partial_entry'], $form );
+
 				GFFormsModel::delete_draft_submission( $resume_token );
 				GFFormsModel::purge_expired_draft_submissions();
 			}
@@ -111,5 +114,26 @@ class SubmitDraftEntry extends AbstractMutation {
 				'errors'       => isset( $result['validation_messages'] ) ? EntryObjectMutation::get_submission_errors( $result['validation_messages'], (int) $form['id'] ) : null,
 			];
 		};
+	}
+
+	/**
+	 * Keeps the request data saved to the draft, instead of the data of the request that submits it.
+	 *
+	 * @param int                     $entry_id    The submitted entry ID.
+	 * @param array<int|string,mixed> $draft_entry The entry data from the draft.
+	 * @param array<string,mixed>     $form        The form object.
+	 */
+	private static function update_entry_meta( int $entry_id, array $draft_entry, array $form ): void {
+		$properties = [ 'source_url', 'user_agent' ];
+
+		if ( empty( $form['personalData']['preventIP'] ) ) {
+			$properties[] = 'ip';
+		}
+
+		foreach ( $properties as $property ) {
+			if ( ! empty( $draft_entry[ $property ] ) ) {
+				GFAPI::update_entry_property( $entry_id, $property, $draft_entry[ $property ] );
+			}
+		}
 	}
 }
