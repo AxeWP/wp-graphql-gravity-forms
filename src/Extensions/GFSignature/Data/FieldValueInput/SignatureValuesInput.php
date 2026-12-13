@@ -35,10 +35,6 @@ class SignatureValuesInput extends ValueInput {
 
 		$filename = $this->save_signature( $value );
 
-		if ( ! empty( $this->entry[ $this->field->id ] ) ) {
-			$this->delete_previous_signature_image( $this->entry[ $this->field->id ] );
-		}
-
 		// Save values to $_POST for GF validation.
 		if ( ! empty( $filename ) ) {
 			$_POST[ 'input_' . $this->field->formId . '_' . $this->field->id . '_signature_filename' ] = $filename;
@@ -46,6 +42,15 @@ class SignatureValuesInput extends ValueInput {
 		}
 
 		return $filename;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * Deletes the previous signature.
+	 */
+	public function after_update(): void {
+		$this->delete_previous_signature_image( $this->entry[ $this->field->id ] ?? null );
 	}
 
 	/**

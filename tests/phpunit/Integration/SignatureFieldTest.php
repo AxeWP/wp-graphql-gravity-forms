@@ -9,6 +9,7 @@ namespace Tests\WPGraphQL\GF\Integration;
 
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
+use WPGraphQL\GF\Utils\GFUtils;
 
 /**
  * Class -SignatureFieldTest.
@@ -62,6 +63,77 @@ class SignatureFieldTest extends FormFieldTestCase implements FormFieldTestCaseI
 	}
 
 	/**
+	 * Tests that updateGfEntry only deletes the previous signature once the entry is updated.
+	 */
+	public function testUpdateEntryDeletesPreviousSignature(): void {
+		$previous = \GFSignature::get_signatures_folder() . 'previous.png';
+		wp_mkdir_p( dirname( $previous ) );
+		file_put_contents( $previous, 'previous' );
+		\GFAPI::update_entry_field( $this->entry_id, $this->field_id, 'previous.png' );
+
+		$query     = $this->update_entry_mutation();
+		$variables = [
+			'entryId' => $this->entry_id,
+			'fieldId' => $this->field_id,
+			'value'   => '',
+		];
+
+		// The field is required, so an empty value fails validation.
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertEquals( $this->field_id, $actual['data']['updateGfEntry']['errors'][0]['id'] );
+		$this->assertSame( 'previous.png', \GFAPI::get_entry( $this->entry_id )[ $this->field_id ] );
+		$this->assertFileExists( $previous );
+
+		// Update it with a valid value, in what would be a new request.
+		\GFFormsModel::flush_current_forms();
+		$variables['value'] = $this->updated_field_value_input;
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertEmpty( $actual['data']['updateGfEntry']['errors'] );
+		$this->assertFileDoesNotExist( $previous );
+	}
+
+	/**
+	 * Tests that updateGfDraftEntry only deletes the previous signature once the draft is updated.
+	 */
+	public function testUpdateDraftDeletesPreviousSignature(): void {
+		$previous = \GFSignature::get_signatures_folder() . 'previous.png';
+		wp_mkdir_p( dirname( $previous ) );
+		file_put_contents( $previous, 'previous' );
+
+		$this->factory->draft_entry->delete( $this->draft_token );
+		$this->value       = [ $this->field_id => 'previous.png' ];
+		$this->draft_token = $this->createDraftEntry();
+
+		$query     = $this->update_draft_entry_mutation();
+		$variables = [
+			'resumeToken' => $this->draft_token,
+			'fieldId'     => $this->field_id,
+			'value'       => '',
+		];
+
+		// The field is required, so an empty value fails validation.
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertEquals( $this->field_id, $actual['data']['updateGfDraftEntry']['errors'][0]['id'] );
+		$this->assertSame( 'previous.png', GFUtils::get_draft_submission( $this->draft_token )['partial_entry'][ $this->field_id ] );
+		$this->assertFileExists( $previous );
+
+		// Update it with a valid value, in what would be a new request.
+		\GFFormsModel::flush_current_forms();
+		$variables['value'] = $this->updated_field_value_input;
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertEmpty( $actual['data']['updateGfDraftEntry']['errors'] );
+		$this->assertFileDoesNotExist( $previous );
+	}
+
+	/**
 	 * Sets the correct Field Helper.
 	 */
 	public function field_helper() {
@@ -72,7 +144,14 @@ class SignatureFieldTest extends FormFieldTestCase implements FormFieldTestCaseI
 	 * Generates the form fields from factory. Must be wrappend in an array.
 	 */
 	public function generate_fields(): array {
-		return [ $this->factory->field->create( $this->property_helper->values ) ];
+		return [
+			$this->factory->field->create(
+				array_merge(
+					$this->property_helper->values,
+					[ 'isRequired' => true ]
+				)
+			),
+		];
 	}
 
 	/**

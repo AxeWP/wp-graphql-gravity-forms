@@ -233,4 +233,11 @@ abstract class AbstractFieldValueInput {
 	public function add_value_to_submission( array &$field_values ): void {
 		$field_values[ $this->field->id ] = $this->value;
 	}
+
+	/**
+	 * Runs after an update mutation saved the value, e.g. to clean up the files it replaced.
+	 */
+	public function after_update(): void {
+		// Most fields have nothing to clean up.
+	}
 }

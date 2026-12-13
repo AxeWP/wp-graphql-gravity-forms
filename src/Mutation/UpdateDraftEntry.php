@@ -42,6 +42,13 @@ class UpdateDraftEntry extends AbstractMutation {
 	protected static array $errors = [];
 
 	/**
+	 * The field value inputs of the current mutation.
+	 *
+	 * @var \WPGraphQL\GF\Data\FieldValueInput\AbstractFieldValueInput[]
+	 */
+	private static array $field_value_inputs = [];
+
+	/**
 	 * {@inheritDoc}
 	 */
 	public static function get_input_fields(): array {
@@ -100,8 +107,9 @@ class UpdateDraftEntry extends AbstractMutation {
 	 */
 	public static function mutate_and_get_payload(): callable {
 		return static function ( $input ): array {
-			// Reset errors from any previous mutation in the same request.
-			self::$errors = [];
+			// Reset the state from any previous mutation in the same request.
+			self::$errors             = [];
+			self::$field_value_inputs = [];
 
 			// Check for required fields.
 			static::check_required_inputs( $input );
@@ -133,6 +141,10 @@ class UpdateDraftEntry extends AbstractMutation {
 				$entry_data['source_url'],
 				$resume_token
 			);
+
+			foreach ( self::$field_value_inputs as $field_value_input ) {
+				$field_value_input->after_update();
+			}
 
 			return [
 				'resumeToken' => $resume_token,
@@ -217,6 +229,8 @@ class UpdateDraftEntry extends AbstractMutation {
 
 		foreach ( $field_values as $values ) {
 			$field_value_input = EntryObjectMutation::get_field_value_input( $values, $form, true, $entry );
+
+			self::$field_value_inputs[] = $field_value_input;
 
 			if ( $should_validate ) {
 				$field_value_input->validate_value( self::$errors );

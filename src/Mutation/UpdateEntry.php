@@ -46,6 +46,13 @@ class UpdateEntry extends AbstractMutation {
 	protected static array $errors = [];
 
 	/**
+	 * The field value inputs of the current mutation.
+	 *
+	 * @var \WPGraphQL\GF\Data\FieldValueInput\AbstractFieldValueInput[]
+	 */
+	private static array $field_value_inputs = [];
+
+	/**
 	 * {@inheritDoc}
 	 */
 	public static function get_input_fields(): array {
@@ -97,8 +104,9 @@ class UpdateEntry extends AbstractMutation {
 	 */
 	public static function mutate_and_get_payload(): callable {
 		return static function ( $input ): array {
-			// Reset errors from any previous mutation in the same request.
-			self::$errors = [];
+			// Reset the state from any previous mutation in the same request.
+			self::$errors             = [];
+			self::$field_value_inputs = [];
 
 			// Check for required fields.
 			static::check_required_inputs( $input );
@@ -129,6 +137,11 @@ class UpdateEntry extends AbstractMutation {
 			}
 
 			$updated_entry_id = GFUtils::update_entry( $entry_data );
+
+			// Run any after_update routines for the field value inputs.
+			foreach ( self::$field_value_inputs as $field_value_input ) {
+				$field_value_input->after_update();
+			}
 
 			if ( null !== $new_status ) {
 				// Use GFAPI to ensure the status change triggers the appropriate Gravity Forms hooks.
@@ -272,6 +285,8 @@ class UpdateEntry extends AbstractMutation {
 
 		foreach ( $field_values as $values ) {
 			$field_value_input = EntryObjectMutation::get_field_value_input( $values, $form, false, $entry );
+
+			self::$field_value_inputs[] = $field_value_input;
 
 			if ( $should_validate ) {
 				$field_value_input->validate_value( self::$errors );
