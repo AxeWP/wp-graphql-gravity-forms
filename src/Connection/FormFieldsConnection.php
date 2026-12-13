@@ -19,7 +19,6 @@ use WPGraphQL\GF\Data\Loader\FormsLoader;
 use WPGraphQL\GF\Mutation\SubmitForm;
 use WPGraphQL\GF\Type\Enum\FormFieldTypeEnum;
 use WPGraphQL\GF\Type\WPInterface\FormField;
-use WPGraphQL\GF\Utils\Compat;
 
 /**
  * Class - FormFieldsConnection
@@ -31,34 +30,32 @@ class FormFieldsConnection extends AbstractConnection {
 	public static function register(): void {
 		// SubmitGfFormPayload to FormFields.
 		register_graphql_connection(
-			Compat::resolve_graphql_config(
-				[
-					'fromType'      => SubmitForm::get_type_name() . 'Payload',
-					'toType'        => FormField::get_type_name(),
-					'fromFieldName' => 'targetPageFormFields',
-					'resolve'       => static function ( $source, array $args, AppContext $context, ResolveInfo $info ) {
-						// If the source doesn't have a targetPageNumber, we can't resolve the connection.
-						if ( empty( $source['targetPageNumber'] ) || empty( $source['form_id'] ) ) {
-							return null;
-						}
+			[
+				'fromType'      => SubmitForm::get_type_name() . 'Payload',
+				'toType'        => FormField::get_type_name(),
+				'fromFieldName' => 'targetPageFormFields',
+				'resolve'       => static function ( $source, array $args, AppContext $context, ResolveInfo $info ) {
+					// If the source doesn't have a targetPageNumber, we can't resolve the connection.
+					if ( empty( $source['targetPageNumber'] ) || empty( $source['form_id'] ) ) {
+						return null;
+					}
 
-						/** @var ?\WPGraphQL\GF\Model\Form $form */
-						$form = $context->get_loader( FormsLoader::$name )->load( (int) $source['form_id'] );
+					/** @var ?\WPGraphQL\GF\Model\Form $form */
+					$form = $context->get_loader( FormsLoader::$name )->load( (int) $source['form_id'] );
 
-						if ( empty( $form->formFields ) ) {
-							return null;
-						}
+					if ( empty( $form->formFields ) ) {
+						return null;
+					}
 
-						// Deprecated, for extensions that read the AppContext. @todo Remove in the next breaking release.
-						Compat::set_app_context( $context, 'gfForm', $form );
+					// Deprecated, for extensions that read the AppContext. @todo Remove in the next breaking release.
+					$context->set( 'gf', 'gfForm', $form );
 
-						// Set the Args for the connection resolver.
-						$args['where']['pageNumber'] = $source['targetPageNumber'];
+					// Set the Args for the connection resolver.
+					$args['where']['pageNumber'] = $source['targetPageNumber'];
 
-						return Factory::resolve_form_fields_connection( $form, $args, $context, $info );
-					},
-				]
-			)
+					return Factory::resolve_form_fields_connection( $form, $args, $context, $info );
+				},
+			]
 		);
 	}
 

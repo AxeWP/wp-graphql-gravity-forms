@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat!: bump minimum required WordPress version to 6.9, PHP version to 8.2, and WPGraphQL version to 2.21.1.
+
 ## [v0.13.5]
 
 This _minor_ release fixes several security issues that exposed restricted form, entry and quiz data to users without the matching Gravity Forms capabilities. It also adds compatibility with Gravity Forms 3.x and WPGraphQL Smart Cache, exposes more form, entry and field settings, and fixes a long list of bugs in entry queries, form submissions and entry updates.

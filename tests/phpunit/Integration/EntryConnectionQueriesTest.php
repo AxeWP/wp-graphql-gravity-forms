@@ -138,7 +138,7 @@ class EntryConnectionQueriesTest extends GFGraphQLTestCase {
 						'toType'        => 'FormField',
 						'fromFieldName' => 'legacyFormFields',
 						'resolve'       => static function ( $source, array $args, \WPGraphQL\AppContext $context, \GraphQL\Type\Definition\ResolveInfo $info ) {
-							\WPGraphQL\GF\Utils\Compat::set_app_context( $context, 'gfEntry', $source );
+							$context->set( 'gf', 'gfEntry', $source );
 
 							$form = $context->get_loader( \WPGraphQL\GF\Data\Loader\FormsLoader::$name )->load( $source->formDatabaseId );
 

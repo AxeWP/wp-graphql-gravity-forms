@@ -26,7 +26,7 @@
 			"phpstan/extension-installer": true
 		},
 		"platform": {
-			"php": "7.4"
+			"php": "8.2"
 		},
 		"optimize-autoloader": true,
 		"preferred-install": "dist",
@@ -44,7 +44,7 @@
 		}
 	},
 	"require": {
-		"php": ">=7.4",
+		"php": ">=8.2",
 		"yahnis-elsts/plugin-update-checker": "^5.2.0"
 	},
 	"require-dev": {

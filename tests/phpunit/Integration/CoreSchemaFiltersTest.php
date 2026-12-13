@@ -25,10 +25,6 @@ class CoreSchemaFiltersTest extends TestCase {
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'contentTypeProvider' )]
 	public function testHttpContentType( bool $is_valid, string $content_type, bool $expected ): void {
-		if ( version_compare( WPGRAPHQL_VERSION, '2.5.4', '<' ) ) {
-			$this->markTestSkipped( 'Multipart requests are only allowed on WPGraphQL 2.5.4+.' );
-		}
-
 		if ( ! Utils::is_graphql_upload_enabled() ) {
 			$this->markTestSkipped( 'WPGraphQL Upload is not active.' );
 		}

@@ -16,11 +16,7 @@ class FormsLoader {}
 class FormFieldsLoader {}
 
 namespace WPGraphQL;
-/**
- * @property ?\WPGraphQL\GF\Model\Form $gfForm
- * @property \WPGraphQL\GF\Model\SubmittedEntry|\WPGraphQL\GF\Model\DraftEntry|null $gfEntry
- * @property ?\WPGraphQL\GF\Model\FormField $gfField
- */
+
 class AppContext {
 	/**
 	 * @param string $key
@@ -33,4 +29,19 @@ class AppContext {
 	 *                 )
 	 */
 	public function get_loader($key){}
+
+	/**
+	 * @param string $namespace
+	 * @param string $key
+	 * @param mixed  $default
+	 *
+	 * @return ( $namespace is 'gf' ?
+	 *   ( $key is 'gfForm' ? ?\WPGraphQL\GF\Model\Form :
+	 *     ( $key is 'gfEntry' ? \WPGraphQL\GF\Model\SubmittedEntry|\WPGraphQL\GF\Model\DraftEntry|null :
+	 *       ( $key is 'gfField' ? ?\WPGraphQL\GF\Model\FormField : mixed )
+	 *     )
+	 *   ) : mixed
+	 * )
+	 */
+	public function get( string $namespace, string $key, $default = null ) {}
 }

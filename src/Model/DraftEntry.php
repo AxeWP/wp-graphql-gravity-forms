@@ -43,8 +43,6 @@ use WPGraphQL\Model\Model;
  * @extends \WPGraphQL\Model\Model<array<int|string,mixed>>
  */
 class DraftEntry extends Model {
-	use ResolvedFieldsTrait;
-
 	/**
 	 * Stores the decoded draft entry Submission.
 	 *
