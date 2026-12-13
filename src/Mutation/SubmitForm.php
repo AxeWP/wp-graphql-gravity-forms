@@ -161,7 +161,7 @@ class SubmitForm extends AbstractMutation {
 				$source_page,
 			);
 
-			$entry_data = self::prepare_entry_data( $input );
+			$entry_data = self::prepare_entry_data( $input, $form );
 
 			if ( $submission['is_valid'] ) {
 				self::update_entry_properties( $form, $submission, $entry_data );
@@ -183,10 +183,11 @@ class SubmitForm extends AbstractMutation {
 	 * Prepares draft entry object for update.
 	 *
 	 * @param array<string|int,mixed> $input The input values.
+	 * @param array<string,mixed>     $form  The form object.
 	 *
 	 * @return array{created_by?:int,date_created?:string,ip?:string,source_url?:string,user_agent?:string}
 	 */
-	private static function prepare_entry_data( array $input ): array {
+	private static function prepare_entry_data( array $input, array $form ): array {
 		$data = [];
 
 		// Update Created by id.
@@ -199,7 +200,7 @@ class SubmitForm extends AbstractMutation {
 			$data['date_created'] = sanitize_text_field( $input['entryMeta']['dateCreatedGmt'] );
 		}
 		// Update IP created.
-		if ( isset( $input['entryMeta']['ip'] ) ) {
+		if ( isset( $input['entryMeta']['ip'] ) && empty( $form['personalData']['preventIP'] ) ) {
 			$data['ip'] = GFUtils::get_ip( $input['entryMeta']['ip'] );
 		}
 
