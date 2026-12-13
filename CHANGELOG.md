@@ -64,6 +64,12 @@
 - fix: return `null` for a confirmation `page` if none is set, for an empty `saveAndContinue.buttonText`, and for `identificationFieldDatabaseId` if entries are identified by the user.
 - fix: return the correct `isIdentificationField`, `maxFileSize` and `allowedExtensions` for form fields, and `hasChoiceValue` for the inputs of Name fields.
 - fix: pass all the arguments to the `gform_pre_render` filter.
+- fix: sort entries by the `orderby.field` connection arg, instead of always by ID.
+- fix: apply `fieldFiltersMode: ANY` only to the `fieldFilters`, and not to `isRead` and `isStarred`.
+- fix: return the correct entries when switching between forward and backward pagination, and when using `after` without `first`.
+- fix: return an error when querying `gfEntries` with an unsupported `entryType`, instead of ignoring it.
+- fix: return the last forms when querying `gfForms` with both `formIds` and `last`.
+- fix: skip `formIds` that do not exist when querying `gfForms`, instead of returning an error.
 - tests: Migrate tests from Codeception to PHPUnit.
 
 ## [v0.13.4]

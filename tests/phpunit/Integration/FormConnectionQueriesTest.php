@@ -250,6 +250,49 @@ class FormConnectionQueriesTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests paginating backwards through specific forms.
+	 */
+	public function testFormIdsWithLast(): void {
+		$query    = $this->getQuery();
+		$form_ids = [ $this->form_ids[3], $this->form_ids[0], $this->form_ids[2] ];
+
+		$variables = [
+			'last'  => 2,
+			'where' => [ 'formIds' => $form_ids ],
+		];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertEquals( [ $form_ids[1], $form_ids[2] ], array_column( $actual['data']['gfForms']['nodes'], 'databaseId' ) );
+
+		$variables['before'] = $actual['data']['gfForms']['pageInfo']['startCursor'];
+		$actual              = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertEquals( [ $form_ids[0] ], array_column( $actual['data']['gfForms']['nodes'], 'databaseId' ) );
+	}
+
+	/**
+	 * Tests that missing forms are skipped.
+	 */
+	public function testFormIdsWithMissingForm(): void {
+		$query     = $this->getQuery();
+		$variables = [
+			'where' => [ 'formIds' => [ 999999, $this->form_ids[0] ] ],
+		];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertEquals( [ $this->form_ids[0] ], array_column( $actual['data']['gfForms']['nodes'], 'databaseId' ) );
+
+		// It doesn't fall back to all the forms.
+		$variables['where']['formIds'] = [ 999999 ];
+		$actual                        = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( [], $actual['data']['gfForms']['nodes'] );
+	}
+
+	/**
 	 * Test `gfForms` with query args.
 	 */
 	public function testStatusWhereArgs() {

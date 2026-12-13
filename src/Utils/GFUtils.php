@@ -102,7 +102,12 @@ class GFUtils {
 		$forms = [];
 
 		foreach ( $form_ids as $form_id ) {
-			$forms[] = self::get_form( (int) $form_id, false );
+			// Skip forms that were deleted or never existed.
+			try {
+				$forms[] = self::get_form( (int) $form_id, false );
+			} catch ( UserError $e ) {
+				continue;
+			}
 		}
 
 		return $forms;

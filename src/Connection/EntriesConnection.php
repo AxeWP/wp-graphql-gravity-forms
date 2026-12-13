@@ -43,7 +43,7 @@ class EntriesConnection extends AbstractConnection {
 					'fromFieldName'  => 'gfEntries',
 					'connectionArgs' => self::get_filtered_connection_args(),
 					'resolve'        => static function ( $root, array $args, AppContext $context, ResolveInfo $info ) {
-						if ( isset( $args['entryType'] ) && EntryTypeEnum::SUBMITTED !== $args['entryType'] ) {
+						if ( isset( $args['where']['entryType'] ) && EntryTypeEnum::SUBMITTED !== $args['where']['entryType'] ) {
 							throw new UserError( esc_html__( 'Only lists of `SUBMITTED` entries may currently be queried.', 'wp-graphql-gravity-forms' ) );
 						}
 
