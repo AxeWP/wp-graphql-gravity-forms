@@ -3,7 +3,7 @@
  * Trait for models that return resolved field values without calling them.
  *
  * @package WPGraphQL\GF\Model
- * @since   @todo
+ * @since   0.13.5
  */
 
 declare( strict_types = 1 );

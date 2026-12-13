@@ -588,6 +588,7 @@ class FieldValues {
 	/**
 	 * Gets the entry to resolve the field's values from.
 	 *
+	 * @since 0.13.5
 	 * @todo Remove the `gfEntry` fallback in the next breaking release, and use `FormField::get_source_entry()` instead.
 	 *
 	 * @param mixed                 $source  The form field model.

@@ -147,7 +147,7 @@ class QuizResults extends AbstractObject implements Field {
 		 *
 		 * Applied to each entry, and once per form to entry connections and `quizResults`, with a null `$entry`.
 		 *
-		 * @since @todo
+		 * @since 0.13.5
 		 *
 		 * @param bool                     $can_view Whether the current user can view the entries.
 		 * @param int                      $form_id  The form ID.

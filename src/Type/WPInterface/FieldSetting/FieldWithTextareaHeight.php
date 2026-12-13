@@ -3,7 +3,7 @@
  * GraphQL Interface for a FormField with the `textarea_height_setting` setting.
  *
  * @package WPGraphQL\GF\Type\WPInterface\FieldSetting
- * @since   @todo
+ * @since   0.13.5
  */
 
 declare( strict_types = 1 );
