@@ -148,9 +148,9 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 	 */
 	public function after_save_form( array $form, bool $is_new ): void {
 		if ( $is_new ) {
-			$this->after_create_form( $form['id'] );
+			$this->after_create_form( (int) $form['id'] );
 		} else {
-			$this->after_update_form( $form['id'] );
+			$this->after_update_form( (int) $form['id'] );
 		}
 	}
 
@@ -182,7 +182,7 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 		$args = [
 			'action_type'         => 'CREATE',
 			'title'               => sprintf( 'Entry #%s', $entry['id'] ),
-			'node_id'             => $entry['id'],
+			'node_id'             => (int) $entry['id'],
 			'relay_id'            => Relay::toGlobalId( EntriesLoader::$name, (string) $entry['id'] ),
 			'graphql_single_name' => SubmittedEntry::$type,
 			'graphql_plural_name' => SubmittedEntry::$type . 's',
@@ -218,7 +218,7 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 	 * @param array<int|string,mixed> $entry The entry array.
 	 */
 	public function post_update_entry( array $entry ): void {
-		$this->after_update_entry( [], $entry['id'] );
+		$this->after_update_entry( [], (int) $entry['id'] );
 	}
 
 	/**
