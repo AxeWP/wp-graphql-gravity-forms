@@ -137,7 +137,10 @@ class Form extends Model {
 					];
 				},
 				'markupVersion'                => fn (): ?string => isset( $this->data['markupVersion'] ) ? (string) $this->data['markupVersion'] : null,
-				'notifications'                => fn (): ?array => ! empty( $this->data['notifications'] ) ? $this->data['notifications'] : null,
+				'notifications'                => [
+					'callback'   => fn (): ?array => ! empty( $this->data['notifications'] ) ? $this->data['notifications'] : null,
+					'capability' => current_user_can( 'gform_full_access' ) ? 'gform_full_access' : 'gravityforms_edit_forms',
+				],
 				'nextFieldId'                  => fn (): ?int => isset( $this->data['nextFieldId'] ) ? (int) $this->data['nextFieldId'] : null,
 				'pagination'                   => function (): ?array {
 					if ( ! isset( $this->data['pagination'] ) ) {

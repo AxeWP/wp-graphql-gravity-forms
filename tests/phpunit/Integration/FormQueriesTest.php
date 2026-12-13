@@ -44,6 +44,9 @@ class FormQueriesTest extends GFGraphQLTestCase {
 				$this->tester->getFormDefaultArgs()
 			)
 		);
+		// Form notifications require a capability.
+		wp_set_current_user( $this->admin->ID );
+
 		$this->clearSchema();
 	}
 
@@ -56,6 +59,27 @@ class FormQueriesTest extends GFGraphQLTestCase {
 
 		// Then...
 		parent::tearDown();
+	}
+
+	/**
+	 * Tests that guests can query a form, but not its notifications.
+	 */
+	public function testFormNotificationsPermissions(): void {
+		$query     = 'query( $id: ID! ) { gfForm( id: $id, idType: DATABASE_ID ) { databaseId confirmations { id } notifications { to } } }';
+		$variables = [ 'id' => $this->form_id ];
+
+		wp_set_current_user( 0 );
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( $this->form_id, $actual['data']['gfForm']['databaseId'] );
+		$this->assertNotEmpty( $actual['data']['gfForm']['confirmations'] );
+		$this->assertNull( $actual['data']['gfForm']['notifications'] );
+
+		wp_set_current_user( $this->admin->ID );
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertNotEmpty( $actual['data']['gfForm']['notifications'] );
 	}
 
 	/**
