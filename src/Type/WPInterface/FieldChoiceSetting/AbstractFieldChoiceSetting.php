@@ -69,7 +69,7 @@ abstract class AbstractFieldChoiceSetting extends AbstractInterface implements T
 	 */
 	public static function get_interfaces(): array {
 		return [
-			FieldChoice::$type,
+			FieldChoice::get_type_name(),
 		];
 	}
 }

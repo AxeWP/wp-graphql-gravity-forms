@@ -61,7 +61,7 @@ class DeleteEntry extends AbstractMutation {
 				},
 			],
 			'entry'     => [
-				'type'        => SubmittedEntry::$type,
+				'type'        => SubmittedEntry::get_type_name(),
 				'description' => static fn () => __( 'The entry object before it was deleted.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn ( $payload ) => $payload['deletedEntry'] ?? null,
 			],

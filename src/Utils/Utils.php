@@ -225,8 +225,8 @@ class Utils {
 	 */
 	public static function get_registered_entry_types(): array {
 		$types = [
-			EntriesLoader::$name      => SubmittedEntry::$type,
-			DraftEntriesLoader::$name => DraftEntry::$type,
+			EntriesLoader::$name      => SubmittedEntry::get_type_name(),
+			DraftEntriesLoader::$name => DraftEntry::get_type_name(),
 		];
 
 		/**

@@ -84,7 +84,7 @@ class SubmissionConfirmation extends AbstractObject implements TypeWithConnectio
 				'description' => static fn () => __( 'Contains the confirmation message HTML to display. Only applicable when type is set to `MESSAGE`.', 'wp-graphql-gravity-forms' ),
 			],
 			'type'        => [
-				'type'        => SubmissionConfirmationTypeEnum::$type,
+				'type'        => SubmissionConfirmationTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'Determines the type of confirmation to be used.', 'wp-graphql-gravity-forms' ),
 			],
 			'url'         => [

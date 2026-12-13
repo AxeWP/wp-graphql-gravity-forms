@@ -64,7 +64,7 @@ class FormPostCreation extends AbstractObject {
 				'description' => static fn () => __( 'Template to be used when creating the post content. Field variables (i.e. {Name:3} ) can be added to the template to insert user submitted values into the post content. Only applicable when `hasContentTemplate` is `true`.', 'wp-graphql-gravity-forms' ),
 			],
 			'format'                       => [
-				'type'        => PostFormatTypeEnum::$type,
+				'type'        => PostFormatTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'Determines the format that the Post should be created with.', 'wp-graphql-gravity-forms' ),
 			],
 			'hasContentTemplate'           => [

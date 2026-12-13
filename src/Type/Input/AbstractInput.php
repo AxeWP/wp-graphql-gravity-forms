@@ -32,7 +32,7 @@ abstract class AbstractInput extends AbstractType implements TypeWithDescription
 	public static function register(): void {
 		$config = static::get_type_config();
 
-		register_graphql_input_type( static::$type, Compat::resolve_graphql_config( $config ) );
+		register_graphql_input_type( static::get_type_name(), Compat::resolve_graphql_config( $config ) );
 	}
 
 	/**

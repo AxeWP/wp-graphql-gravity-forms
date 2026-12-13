@@ -57,7 +57,7 @@ class CreditCardFieldInput extends AbstractInput {
 				'description' => static fn () => __( 'Credit Card cardholder name.', 'wp-graphql-gravity-forms' ),
 			],
 			'cardType'        => [
-				'type'        => FormCreditCardTypeEnum::$type,
+				'type'        => FormCreditCardTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'The credit card type.', 'wp-graphql-gravity-forms' ),
 			],
 		];

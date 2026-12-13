@@ -40,7 +40,7 @@ class FormSchedule extends AbstractObject {
 				'description' => static fn () => __( 'Message to be displayed when form is no longer available.', 'wp-graphql-gravity-forms' ),
 			],
 			'endDetails'     => [
-				'type'        => FormScheduleDetails::$type,
+				'type'        => FormScheduleDetails::get_type_name(),
 				'description' => static fn () => __( 'The Date/time details when the form will become inactive.', 'wp-graphql-gravity-forms' ),
 			],
 			'hasSchedule'    => [
@@ -52,7 +52,7 @@ class FormSchedule extends AbstractObject {
 				'description' => static fn () => __( 'Message to be displayed when form is not yet available.', 'wp-graphql-gravity-forms' ),
 			],
 			'startDetails'   => [
-				'type'        => FormScheduleDetails::$type,
+				'type'        => FormScheduleDetails::get_type_name(),
 				'description' => static fn () => __( 'The Date/time details when the form will become active/visible.', 'wp-graphql-gravity-forms' ),
 			],
 		];

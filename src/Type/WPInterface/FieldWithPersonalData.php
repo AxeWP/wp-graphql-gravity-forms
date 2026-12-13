@@ -38,7 +38,7 @@ class FieldWithPersonalData extends AbstractInterface {
 	public static function get_fields(): array {
 		return [
 			'personalData' => [
-				'type'        => FormFieldDataPolicy::$type,
+				'type'        => FormFieldDataPolicy::get_type_name(),
 				'description' => static fn () => __( 'The form field-specifc policies for exporting and erasing personal data.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
 					/** @var ?\WPGraphQL\GF\Model\Form $form_model */

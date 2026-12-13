@@ -39,7 +39,7 @@ class EntriesConnection extends AbstractConnection {
 			Compat::resolve_graphql_config(
 				[
 					'fromType'       => 'RootQuery',
-					'toType'         => Entry::$type,
+					'toType'         => Entry::get_type_name(),
 					'fromFieldName'  => 'gfEntries',
 					'connectionArgs' => self::get_filtered_connection_args(),
 					'resolve'        => static function ( $root, array $args, AppContext $context, ResolveInfo $info ) {
@@ -58,7 +58,7 @@ class EntriesConnection extends AbstractConnection {
 			Compat::resolve_graphql_config(
 				[
 					'fromType'       => 'RootQuery',
-					'toType'         => SubmittedEntry::$type,
+					'toType'         => SubmittedEntry::get_type_name(),
 					'fromFieldName'  => 'gfSubmittedEntries',
 					'connectionArgs' => self::get_filtered_connection_args( [ 'formIds', 'dateFilters', 'fieldFilters', 'fieldFiltersMode', 'isRead', 'isStarred', 'orderby', 'status', 'statusIn' ] ),
 					'resolve'        => static function ( $root, array $args, AppContext $context, ResolveInfo $info ) {
@@ -75,19 +75,19 @@ class EntriesConnection extends AbstractConnection {
 	public static function get_connection_args(): array {
 		return [
 			'dateFilters'      => [
-				'type'        => EntriesDateFiltersInput::$type,
+				'type'        => EntriesDateFiltersInput::get_type_name(),
 				'description' => static fn () => __( 'Date filters to apply.', 'wp-graphql-gravity-forms' ),
 			],
 			'entryType'        => [
-				'type'        => EntryTypeEnum::$type,
+				'type'        => EntryTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'Entry status. Default is `SUBMITTED`. Currently no other types are supported.', 'wp-graphql-gravity-forms' ),
 			],
 			'fieldFilters'     => [
-				'type'        => [ 'list_of' => EntriesFieldFiltersInput::$type ],
+				'type'        => [ 'list_of' => EntriesFieldFiltersInput::get_type_name() ],
 				'description' => static fn () => __( 'Field-specific filters to apply.', 'wp-graphql-gravity-forms' ),
 			],
 			'fieldFiltersMode' => [
-				'type'        => FieldFiltersModeEnum::$type,
+				'type'        => FieldFiltersModeEnum::get_type_name(),
 				'description' => static fn () => __( 'Whether to filter by ALL or ANY of the field filters. Default is ALL.', 'wp-graphql-gravity-forms' ),
 			],
 			'formIds'          => [
@@ -103,15 +103,15 @@ class EntriesConnection extends AbstractConnection {
 				'description' => static fn () => __( 'Whether to limit to starred or unstarred entries. Default is to include both.', 'wp-graphql-gravity-forms' ),
 			],
 			'orderby'          => [
-				'type'        => EntriesConnectionOrderbyInput::$type,
+				'type'        => EntriesConnectionOrderbyInput::get_type_name(),
 				'description' => static fn () => __( 'How to sort the entries.', 'wp-graphql-gravity-forms' ),
 			],
 			'status'           => [
-				'type'        => EntryStatusEnum::$type,
+				'type'        => EntryStatusEnum::get_type_name(),
 				'description' => static fn () => __( 'Entry status. Default is "ACTIVE". Ignored if `statusIn` is set.', 'wp-graphql-gravity-forms' ),
 			],
 			'statusIn'         => [
-				'type'        => [ 'list_of' => [ 'non_null' => EntryStatusEnum::$type ] ],
+				'type'        => [ 'list_of' => [ 'non_null' => EntryStatusEnum::get_type_name() ] ],
 				'description' => static fn () => __( 'Limit results to entries with one of these statuses. Takes precedence over `status`.', 'wp-graphql-gravity-forms' ),
 			],
 		];

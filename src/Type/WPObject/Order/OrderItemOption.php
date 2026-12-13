@@ -38,7 +38,7 @@ class OrderItemOption extends AbstractObject {
 	public static function get_fields(): array {
 		return [
 			'connectedFormField' => [
-				'type'        => FormField::$type,
+				'type'        => FormField::get_type_name(),
 				'description' => static fn () => __( 'The form field that the order item is connected to', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
 					if ( ! isset( $source['gf_entry'] ) || empty( $source['id'] ) ) {

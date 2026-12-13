@@ -90,6 +90,6 @@ class FormRuleOperatorEnum extends AbstractEnum {
 			$operator = $aliases[ $operator ] ?? $operator;
 		}
 
-		return Utils::get_supported_enum_value( self::$type, $operator );
+		return Utils::get_supported_enum_value( self::get_type_name(), $operator );
 	}
 }

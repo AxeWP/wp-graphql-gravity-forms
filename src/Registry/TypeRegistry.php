@@ -548,11 +548,8 @@ class TypeRegistry {
 			$class::register_hooks();
 
 			// Saves the Type => ClassName to the local registry.
-			if ( isset( $class::$type ) ) {
-				/** @var string $type */
-				$type = $class::$type;
-
-				self::$registry[ $type ] = $class;
+			if ( method_exists( $class, 'get_type_name' ) ) {
+				self::$registry[ $class::get_type_name() ] = $class;
 			}
 		}
 	}

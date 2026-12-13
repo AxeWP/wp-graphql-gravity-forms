@@ -82,7 +82,7 @@ class FormField extends AbstractInterface implements TypeWithInterfaces {
 				'description' => static fn () => __( 'Field database ID.', 'wp-graphql-gravity-forms' ),
 			],
 			'inputType'                  => [
-				'type'        => FormFieldTypeEnum::$type,
+				'type'        => FormFieldTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'The base form field type used to display the input. A good example is the Post Custom Field that can be displayed as various different types of fields.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn ( $source ) => ! empty( $source->inputType ) ? $source->inputType : null,
 			],
@@ -105,11 +105,11 @@ class FormField extends AbstractInterface implements TypeWithInterfaces {
 			],
 			// @todo make non-null once gatsby-source-wordpress supports it: https://github.com/gatsbyjs/gatsby/issues/34489 .
 			'type'                       => [
-				'type'        => FormFieldTypeEnum::$type,
+				'type'        => FormFieldTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'The type of field to be displayed.', 'wp-graphql-gravity-forms' ),
 			],
 			'visibility'                 => [
-				'type'        => FormFieldVisibilityEnum::$type,
+				'type'        => FormFieldVisibilityEnum::get_type_name(),
 				'description' => static fn () => __( 'Field visibility.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn ( $source ): string => ! empty( $source->visibility ) ? $source->visibility : ( ! empty( $source->adminOnly ) ? 'administrative' : 'visible' ),
 			],

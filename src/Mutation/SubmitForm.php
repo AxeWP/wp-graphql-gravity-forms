@@ -48,11 +48,11 @@ class SubmitForm extends AbstractMutation {
 				'description' => static fn () => __( 'The form ID. Accepts either a global or Database ID.', 'wp-graphql-gravity-forms' ),
 			],
 			'entryMeta'   => [
-				'type'        => SubmitFormMetaInput::$type,
+				'type'        => SubmitFormMetaInput::get_type_name(),
 				'description' => static fn () => __( 'The entry meta associated with the submission.', 'wp-graphql-gravity-forms' ),
 			],
 			'fieldValues' => [
-				'type'        => [ 'non_null' => [ 'list_of' => FormFieldValuesInput::$type ] ],
+				'type'        => [ 'non_null' => [ 'list_of' => FormFieldValuesInput::get_type_name() ] ],
 				'description' => static fn () => __( 'The field ids and their values.', 'wp-graphql-gravity-forms' ),
 			],
 			'saveAsDraft' => [
@@ -76,11 +76,11 @@ class SubmitForm extends AbstractMutation {
 	public static function get_output_fields(): array {
 		return [
 			'confirmation'     => [
-				'type'        => SubmissionConfirmation::$type,
+				'type'        => SubmissionConfirmation::get_type_name(),
 				'description' => static fn () => __( 'The form confirmation data. Null if the submission has `errors`', 'wp-graphql-gravity-forms' ),
 			],
 			'entry'            => [
-				'type'        => Entry::$type,
+				'type'        => Entry::get_type_name(),
 				'description' => static fn () => __( 'The entry that was created.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( array $payload, array $args, AppContext $context ) {
 					// Return early if bad or nonexistent entry.
@@ -119,7 +119,7 @@ class SubmitForm extends AbstractMutation {
 				},
 			],
 			'errors'           => [
-				'type'        => [ 'list_of' => FieldError::$type ],
+				'type'        => [ 'list_of' => FieldError::get_type_name() ],
 				'description' => static fn () => __( 'Field errors.', 'wp-graphql-gravity-forms' ),
 			],
 			'resumeUrl'        => [

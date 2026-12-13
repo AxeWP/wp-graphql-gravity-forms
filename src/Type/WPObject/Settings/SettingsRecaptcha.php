@@ -42,7 +42,7 @@ class SettingsRecaptcha extends AbstractObject {
 				'resolve'     => static fn (): ?string => get_option( 'rg_gforms_captcha_public_key', null ),
 			],
 			'type'      => [
-				'type'        => RecaptchaTypeEnum::$type,
+				'type'        => RecaptchaTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'The type of of reCAPTCHA v2 to be used', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn (): string => get_option( 'rg_gforms_captcha_type', 'checkbox' ),
 			],

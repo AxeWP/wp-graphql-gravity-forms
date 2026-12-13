@@ -52,7 +52,7 @@ class PhoneFormat extends AbstractObject {
 				'description' => static fn () => __( 'The instruction text displayed to users for this phone format.', 'wp-graphql-gravity-forms' ),
 			],
 			'type'        => [
-				'type'        => PhoneFieldFormatEnum::$type,
+				'type'        => PhoneFieldFormatEnum::get_type_name(),
 				'description' => static fn () => __( 'The internal type identifier for the phone format.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn ( $source ) => PhoneFieldFormatEnum::normalize( $source['type'] ?? null ),
 			],

@@ -37,7 +37,7 @@ class FieldWithDateInputType extends AbstractFieldSetting {
 	public static function get_fields(): array {
 		return [
 			'calendarIconType' => [
-				'type'        => FormFieldCalendarIconTypeEnum::$type,
+				'type'        => FormFieldCalendarIconTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'Determines how the date field displays it’s calendar icon.', 'wp-graphql-gravity-forms' ),
 			],
 			'calendarIconUrl'  => [
@@ -45,7 +45,7 @@ class FieldWithDateInputType extends AbstractFieldSetting {
 				'description' => static fn () => __( 'Contains the URL to the custom calendar icon. Only applicable when calendarIconType is set to custom.', 'wp-graphql-gravity-forms' ),
 			],
 			'dateType'         => [
-				'type'        => DateFieldTypeEnum::$type,
+				'type'        => DateFieldTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'The type of date field to display.', 'wp-graphql-gravity-forms' ),
 			],
 		];

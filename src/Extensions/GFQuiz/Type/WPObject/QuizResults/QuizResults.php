@@ -80,11 +80,11 @@ class QuizResults extends AbstractObject implements Field {
 				'description' => static fn () => __( 'Quantity of all the entries received for this quiz.', 'wp-graphql-gravity-forms' ),
 			],
 			'fieldCounts'       => [
-				'type'        => [ 'list_of' => QuizResultsFieldCount::$type ],
+				'type'        => [ 'list_of' => QuizResultsFieldCount::get_type_name() ],
 				'description' => static fn () => __( 'A list of fields and frequency of each answer provided.', 'wp-graphql-gravity-forms' ),
 			],
 			'gradeCounts'       => [
-				'type'        => [ 'list_of' => QuizResultsGradeCount::$type ],
+				'type'        => [ 'list_of' => QuizResultsGradeCount::get_type_name() ],
 				'description' => static fn () => __( 'If using letter grades, will show the frequency of each letter grade across all entries received.', 'wp-graphql-gravity-forms' ),
 			],
 			'passRate'          => [
@@ -92,7 +92,7 @@ class QuizResults extends AbstractObject implements Field {
 				'description' => static fn () => __( 'The pass-fail rate for all the entries received for this quiz.', 'wp-graphql-gravity-forms' ),
 			],
 			'scoreCounts'       => [
-				'type'        => [ 'list_of' => QuizResultsScoreCount::$type ],
+				'type'        => [ 'list_of' => QuizResultsScoreCount::get_type_name() ],
 				'description' => static fn () => __( 'Displays a frequency bar chart showing the spread of each quiz score.', 'wp-graphql-gravity-forms' ),
 			],
 			'sum'               => [
@@ -106,14 +106,14 @@ class QuizResults extends AbstractObject implements Field {
 	 * Register quizResults.
 	 */
 	public static function register_field(): void {
-		$from_type = sprintf( '%1$sTo%2$sConnection', Form::$type, Entry::$type );
+		$from_type = sprintf( '%1$sTo%2$sConnection', Form::get_type_name(), Entry::get_type_name() );
 
 		register_graphql_field(
 			$from_type,
 			self::$field_name,
 			Compat::resolve_graphql_config(
 				[
-					'type'        => static::$type,
+					'type'        => static::get_type_name(),
 					'description' => static fn () => __( 'The quiz results for the given form.', 'wp-graphql-gravity-forms' ),
 					'resolve'     => static function ( $source ) {
 						$form_model = $source['gf_form'] ?? null;

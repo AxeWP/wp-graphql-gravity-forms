@@ -37,7 +37,7 @@ class FormScheduleDetails extends AbstractObject {
 	public static function get_fields(): array {
 		return [
 			'amPm'    => [
-				'type'        => AmPmEnum::$type,
+				'type'        => AmPmEnum::get_type_name(),
 				'description' => static fn () => __( 'Whether the date is in the AM or PM of a 12-hour clock.', 'wp-graphql-gravity-forms' ),
 			],
 			'date'    => [

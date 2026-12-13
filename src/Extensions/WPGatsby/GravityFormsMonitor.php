@@ -93,8 +93,8 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 			'title'               => sprintf( 'Form #%d', $form_id ),
 			'node_id'             => $form_id,
 			'relay_id'            => Relay::toGlobalId( FormsLoader::$name, (string) $form_id ),
-			'graphql_single_name' => Form::$type,
-			'graphql_plural_name' => Form::$type . 's',
+			'graphql_single_name' => Form::get_type_name(),
+			'graphql_plural_name' => Form::get_type_name() . 's',
 			// Forms don't have post status. This is for Gatsby.
 			'status'              => 'publish',
 		];
@@ -122,8 +122,8 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 			'title'               => sprintf( 'Form #%d', $form_id ),
 			'node_id'             => $form_id,
 			'relay_id'            => Relay::toGlobalId( FormsLoader::$name, (string) $form_id ),
-			'graphql_single_name' => Form::$type,
-			'graphql_plural_name' => Form::$type . 's',
+			'graphql_single_name' => Form::get_type_name(),
+			'graphql_plural_name' => Form::get_type_name() . 's',
 			// Forms don't have post status. This is for Gatsby.
 			'status'              => 'publish',
 		];
@@ -165,8 +165,8 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 			'title'               => sprintf( 'Form #%d', $form_id ),
 			'node_id'             => $form_id,
 			'relay_id'            => Relay::toGlobalId( FormsLoader::$name, (string) $form_id ),
-			'graphql_single_name' => Form::$type,
-			'graphql_plural_name' => Form::$type . 's',
+			'graphql_single_name' => Form::get_type_name(),
+			'graphql_plural_name' => Form::get_type_name() . 's',
 			// Forms don't have post status. This is for Gatsby.
 			'status'              => 'trash',
 		];
@@ -184,8 +184,8 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 			'title'               => sprintf( 'Entry #%s', $entry['id'] ),
 			'node_id'             => (int) $entry['id'],
 			'relay_id'            => Relay::toGlobalId( EntriesLoader::$name, (string) $entry['id'] ),
-			'graphql_single_name' => SubmittedEntry::$type,
-			'graphql_plural_name' => SubmittedEntry::$type . 's',
+			'graphql_single_name' => SubmittedEntry::get_type_name(),
+			'graphql_plural_name' => SubmittedEntry::get_type_name() . 's',
 			// Forms don't have post status. This is for Gatsby.
 			'status'              => 'publish',
 		];
@@ -204,8 +204,8 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 			'title'               => sprintf( 'Entry #%d', $entry_id ),
 			'node_id'             => $entry_id,
 			'relay_id'            => Relay::toGlobalId( EntriesLoader::$name, (string) $entry_id ),
-			'graphql_single_name' => SubmittedEntry::$type,
-			'graphql_plural_name' => SubmittedEntry::$type . 's',
+			'graphql_single_name' => SubmittedEntry::get_type_name(),
+			'graphql_plural_name' => SubmittedEntry::get_type_name() . 's',
 			// Forms don't have post status. This is for Gatsby.
 			'status'              => 'publish',
 		];
@@ -235,8 +235,8 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 			'title'               => sprintf( 'Draft Entry #%s', $resume_token ),
 			'node_id'             => $resume_token,
 			'relay_id'            => Relay::toGlobalId( DraftEntriesLoader::$name, $resume_token ),
-			'graphql_single_name' => DraftEntry::$type,
-			'graphql_plural_name' => DraftEntry::$type . 's',
+			'graphql_single_name' => DraftEntry::get_type_name(),
+			'graphql_plural_name' => DraftEntry::get_type_name() . 's',
 			// Forms don't have post status. This is for Gatsby.
 			'status'              => 'publish',
 		];

@@ -20,7 +20,7 @@ trait ExpectedFormFields {
 	}
 
 	public function address_setting( GF_Field $field, array &$properties ): void {
-		$properties[] = $this->expectedField( 'addressType', ! empty( $field->addressType ) ? GFHelpers::get_enum_for_value( Enum\AddressFieldTypeEnum::$type, $field->addressType ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'addressType', ! empty( $field->addressType ) ? GFHelpers::get_enum_for_value( Enum\AddressFieldTypeEnum::get_type_name(), $field->addressType ) : self::IS_NULL );
 
 		/**
 		 * Gravity Forms < 3.0.3 stores the country name instead of the country code, so we fall back to the stored value.
@@ -28,18 +28,18 @@ trait ExpectedFormFields {
 		 * @todo Remove the fallback when Gravity Forms < 3.0.3 is no longer supported.
 		 */
 		$default_country = ! empty( $field->defaultCountry ) ? ( $field->get_default_countries()[ $field->defaultCountry ] ?? $field->defaultCountry ) : null;
-		$properties[]    = $this->expectedField( 'defaultCountry', ! empty( $default_country ) ? GFHelpers::get_enum_for_value( Enum\AddressFieldCountryEnum::$type, $default_country ) : self::IS_NULL );
+		$properties[]    = $this->expectedField( 'defaultCountry', ! empty( $default_country ) ? GFHelpers::get_enum_for_value( Enum\AddressFieldCountryEnum::get_type_name(), $default_country ) : self::IS_NULL );
 
 		// For Canadian addresses, defaultProvince should return defaultProvince or fallback to defaultState.
 		$default_province = null;
 		if ( 'canadian' === $field->addressType ) {
 			$default_province = ! empty( $field->defaultProvince ) ? $field->defaultProvince : ( $field->defaultState ?? null );
 		}
-		$properties[] = $this->expectedField( 'defaultProvince', ! empty( $default_province ) ? GFHelpers::get_enum_for_value( Enum\AddressFieldProvinceEnum::$type, $default_province ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'defaultProvince', ! empty( $default_province ) ? GFHelpers::get_enum_for_value( Enum\AddressFieldProvinceEnum::get_type_name(), $default_province ) : self::IS_NULL );
 
 		// For US addresses, defaultState returns the value; for others it's null.
 		$default_state = 'us' === $field->addressType && ! empty( $field->defaultState ) ? $field->defaultState : null;
-		$properties[]  = $this->expectedField( 'defaultState', ! empty( $default_state ) ? GFHelpers::get_enum_for_value( Enum\AddressFieldStateEnum::$type, $default_state ) : self::IS_NULL );
+		$properties[]  = $this->expectedField( 'defaultState', ! empty( $default_state ) ? GFHelpers::get_enum_for_value( Enum\AddressFieldStateEnum::get_type_name(), $default_state ) : self::IS_NULL );
 
 		$input_keys = [
 			'autocompleteAttribute' => 'autocompleteAttribute',
@@ -125,11 +125,11 @@ trait ExpectedFormFields {
 	}
 
 	public function border_style_setting( GF_Field $field, array &$properties ): void {
-		$properties[] = $this->expectedField( 'borderStyle', ! empty( $field->borderStyle ) ? GFHelpers::get_enum_for_value( SignatureFieldBorderStyleEnum::$type, $field->borderStyle ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'borderStyle', ! empty( $field->borderStyle ) ? GFHelpers::get_enum_for_value( SignatureFieldBorderStyleEnum::get_type_name(), $field->borderStyle ) : self::IS_NULL );
 	}
 
 	public function border_width_setting( GF_Field $field, array &$properties ): void {
-		$properties[] = $this->expectedField( 'borderWidth', GFHelpers::get_enum_for_value( SignatureFieldBorderWidthEnum::$type, $field->borderWidth ?? 0 ) );
+		$properties[] = $this->expectedField( 'borderWidth', GFHelpers::get_enum_for_value( SignatureFieldBorderWidthEnum::get_type_name(), $field->borderWidth ?? 0 ) );
 	}
 
 	public function box_width_setting( GF_Field $field, array &$properties ): void {
@@ -143,7 +143,7 @@ trait ExpectedFormFields {
 	}
 
 	public function captcha_badge_setting( GF_Field $field, array &$properties ): void {
-		$properties[] = $this->expectedField( 'captchaBadgePosition', GFHelpers::get_enum_for_value( Enum\CaptchaFieldBadgePositionEnum::$type, $field->captchaBadge ?? 'bottomright' ) );
+		$properties[] = $this->expectedField( 'captchaBadgePosition', GFHelpers::get_enum_for_value( Enum\CaptchaFieldBadgePositionEnum::get_type_name(), $field->captchaBadge ?? 'bottomright' ) );
 	}
 
 	public function captcha_bg_setting( GF_Field $field, array &$properties ): void {
@@ -159,19 +159,19 @@ trait ExpectedFormFields {
 	}
 
 	public function captcha_size_setting( GF_Field $field, array &$properties ): void {
-		$properties[] = $this->expectedField( 'simpleCaptchaSize', ! empty( $field->simpleCaptchaSize ) ? GFHelpers::get_enum_for_value( Enum\FormFieldSizeEnum::$type, $field->simpleCaptchaSize ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'simpleCaptchaSize', ! empty( $field->simpleCaptchaSize ) ? GFHelpers::get_enum_for_value( Enum\FormFieldSizeEnum::get_type_name(), $field->simpleCaptchaSize ) : self::IS_NULL );
 	}
 
 	public function captcha_theme_setting( GF_Field $field, array &$properties ): void {
-		$properties[] = $this->expectedField( 'captchaTheme', ! empty( $field->captchaTheme ) ? GFHelpers::get_enum_for_value( Enum\CaptchaFieldThemeEnum::$type, $field->captchaTheme ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'captchaTheme', ! empty( $field->captchaTheme ) ? GFHelpers::get_enum_for_value( Enum\CaptchaFieldThemeEnum::get_type_name(), $field->captchaTheme ) : self::IS_NULL );
 	}
 
 	public function captcha_type_setting( GF_Field $field, array &$properties ): void {
-		$properties[] = $this->expectedField( 'captchaType', ! empty( $field->captchaType ) ? GFHelpers::get_enum_for_value( Enum\CaptchaFieldTypeEnum::$type, $field->captchaType ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'captchaType', ! empty( $field->captchaType ) ? GFHelpers::get_enum_for_value( Enum\CaptchaFieldTypeEnum::get_type_name(), $field->captchaType ) : self::IS_NULL );
 	}
 
 	public function chained_selects_alignment_setting( GF_Field $field, array &$properties ): void {
-		$properties[] = $this->expectedField( 'chainedSelectsAlignment', ! empty( $field->chainedSelectsAlignment ) ? GFHelpers::get_enum_for_value( ChainedSelectFieldAlignmentEnum::$type, $field->chainedSelectsAlignment ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'chainedSelectsAlignment', ! empty( $field->chainedSelectsAlignment ) ? GFHelpers::get_enum_for_value( ChainedSelectFieldAlignmentEnum::get_type_name(), $field->chainedSelectsAlignment ) : self::IS_NULL );
 	}
 
 	public function chained_selects_hide_inactive_setting( GF_Field $field, array &$properties ): void {
@@ -260,7 +260,7 @@ trait ExpectedFormFields {
 	}
 
 	public function date_format_setting( GF_Field $field, array &$properties ): void {
-		$properties[] = $this->expectedField( 'dateFormat', ! empty( $field->dateFormat ) ? GFHelpers::get_enum_for_value( Enum\DateFieldFormatEnum::$type, $field->dateFormat ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'dateFormat', ! empty( $field->dateFormat ) ? GFHelpers::get_enum_for_value( Enum\DateFieldFormatEnum::get_type_name(), $field->dateFormat ) : self::IS_NULL );
 
 		$keys = [
 			'autocompleteAttribute' => 'autocompleteAttribute',
@@ -275,8 +275,8 @@ trait ExpectedFormFields {
 	}
 
 	public function date_input_type_setting( GF_Field $field, array &$properties ): void {
-		$properties[] = $this->expectedField( 'dateType', ! empty( $field->dateType ) ? GFHelpers::get_enum_for_value( Enum\DateFieldTypeEnum::$type, $field->dateType ) : self::IS_NULL );
-		$properties[] = $this->expectedField( 'calendarIconType', ! empty( $field->calendarIconType ) ? GFHelpers::get_enum_for_value( Enum\FormFieldCalendarIconTypeEnum::$type, $field->calendarIconType ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'dateType', ! empty( $field->dateType ) ? GFHelpers::get_enum_for_value( Enum\DateFieldTypeEnum::get_type_name(), $field->dateType ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'calendarIconType', ! empty( $field->calendarIconType ) ? GFHelpers::get_enum_for_value( Enum\FormFieldCalendarIconTypeEnum::get_type_name(), $field->calendarIconType ) : self::IS_NULL );
 		$properties[] = $this->expectedField( 'calendarIconUrl', ! empty( $field->calendarIconUrl ) ? $field->calendarIconUrl : self::IS_NULL );
 	}
 
@@ -296,7 +296,7 @@ trait ExpectedFormFields {
 
 	public function description_setting( GF_Field $field, array &$properties ): void {
 		$properties[] = $this->expectedField( 'description', ! empty( $field->description ) ? $field->description : self::IS_NULL );
-		$properties[] = $this->expectedField( 'descriptionPlacement', ! empty( $field->descriptionPlacement ) ? GFHelpers::get_enum_for_value( Enum\FormFieldDescriptionPlacementEnum::$type, $field->descriptionPlacement ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'descriptionPlacement', ! empty( $field->descriptionPlacement ) ? GFHelpers::get_enum_for_value( Enum\FormFieldDescriptionPlacementEnum::get_type_name(), $field->descriptionPlacement ) : self::IS_NULL );
 	}
 
 	public function disable_margins_setting( GF_Field $field, array &$properties ): void {
@@ -390,7 +390,7 @@ trait ExpectedFormFields {
 	}
 
 	public function label_placement_setting( GF_Field $field, array &$properties ): void {
-		$properties[] = $this->expectedField( 'labelPlacement', ! empty( $field->labelPlacement ) ? GFHelpers::get_enum_for_value( Enum\FormFieldLabelPlacementEnum::$type, $field->labelPlacement ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'labelPlacement', ! empty( $field->labelPlacement ) ? GFHelpers::get_enum_for_value( Enum\FormFieldLabelPlacementEnum::get_type_name(), $field->labelPlacement ) : self::IS_NULL );
 	}
 
 	public function maxlen_setting( GF_Field $field, array &$properties ): void {
@@ -434,7 +434,7 @@ trait ExpectedFormFields {
 		$properties[] = $this->expectedObject(
 			'nextButton',
 			[
-				$this->expectedField( 'type', ! empty( $field->nextButton['type'] ) ? GFHelpers::get_enum_for_value( Enum\FormButtonTypeEnum::$type, $field->nextButton['type'] ) : self::IS_NULL ),
+				$this->expectedField( 'type', ! empty( $field->nextButton['type'] ) ? GFHelpers::get_enum_for_value( Enum\FormButtonTypeEnum::get_type_name(), $field->nextButton['type'] ) : self::IS_NULL ),
 				$this->expectedField( 'text', ! empty( $field->nextButton['text'] ) ? $field->nextButton['text'] : self::IS_NULL ),
 				$this->expectedField( 'imageUrl', ! empty( $field->nextButton['imageUrl'] ) ? $field->nextButton['imageUrl'] : self::IS_NULL ),
 				$this->get_expected_conditional_logic_fields( ! empty( $field->nextButton['conditionalLogic'] ) ? $field->nextButton['conditionalLogic'] : [] ),
@@ -443,7 +443,7 @@ trait ExpectedFormFields {
 	}
 
 	public function number_format_setting( GF_Field $field, array &$properties ): void {
-		$properties[] = $this->expectedField( 'numberFormat', ! empty( $field->numberFormat ) ? GFHelpers::get_enum_for_value( Enum\NumberFieldFormatEnum::$type, $field->numberFormat ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'numberFormat', ! empty( $field->numberFormat ) ? GFHelpers::get_enum_for_value( Enum\NumberFieldFormatEnum::get_type_name(), $field->numberFormat ) : self::IS_NULL );
 	}
 
 	public function other_choice_setting( GF_Field $field, array &$properties ): void {
@@ -472,7 +472,7 @@ trait ExpectedFormFields {
 
 	public function password_strength_setting( GF_Field $field, array &$properties ): void {
 		$properties[] = $this->expectedField( 'hasPasswordStrengthIndicator', ! empty( $field->passwordStrengthEnabled ) );
-		$properties[] = $this->expectedField( 'minPasswordStrength', ! empty( $field->minPasswordStrength ) ? GFHelpers::get_enum_for_value( Enum\PasswordFieldMinStrengthEnum::$type, $field->minPasswordStrength ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'minPasswordStrength', ! empty( $field->minPasswordStrength ) ? GFHelpers::get_enum_for_value( Enum\PasswordFieldMinStrengthEnum::get_type_name(), $field->minPasswordStrength ) : self::IS_NULL );
 	}
 
 	public function password_visibility_setting( GF_Field $field, array &$properties ): void {
@@ -488,7 +488,7 @@ trait ExpectedFormFields {
 	}
 
 	public function phone_format_setting( GF_Field $field, array &$properties ): void {
-		$properties[] = $this->expectedField( 'phoneFormatType', ! empty( $field->phoneFormat ) ? GFHelpers::get_enum_for_value( Enum\PhoneFieldFormatEnum::$type, $field->phoneFormat ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'phoneFormatType', ! empty( $field->phoneFormat ) ? GFHelpers::get_enum_for_value( Enum\PhoneFieldFormatEnum::get_type_name(), $field->phoneFormat ) : self::IS_NULL );
 
 		// Add _phoneFormatExperimental field.
 		if ( ! empty( $field->phoneFormat ) ) {
@@ -552,7 +552,7 @@ trait ExpectedFormFields {
 		$properties[] = $this->expectedObject(
 			'previousButton',
 			[
-				$this->expectedField( 'type', ! empty( $field->previousButton['type'] ) ? GFHelpers::get_enum_for_value( Enum\FormButtonTypeEnum::$type, $field->previousButton['type'] ) : self::IS_NULL ),
+				$this->expectedField( 'type', ! empty( $field->previousButton['type'] ) ? GFHelpers::get_enum_for_value( Enum\FormButtonTypeEnum::get_type_name(), $field->previousButton['type'] ) : self::IS_NULL ),
 				$this->expectedField( 'text', ! empty( $field->previousButton['text'] ) ? $field->previousButton['text'] : self::IS_NULL ),
 				$this->expectedField( 'imageUrl', ! empty( $field->previousButton['imageUrl'] ) ? $field->previousButton['imageUrl'] : self::IS_NULL ),
 				$this->get_expected_conditional_logic_fields( ! empty( $field->previousButton['conditionalLogic'] ) ? $field->previousButton['conditionalLogic'] : [] ),
@@ -578,7 +578,7 @@ trait ExpectedFormFields {
 	}
 
 	public function size_setting( GF_Field $field, array &$properties ): void {
-		$properties[] = $this->expectedField( 'size', ! empty( $field->size ) ? GFHelpers::get_enum_for_value( Enum\FormFieldSizeEnum::$type, $field->size ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'size', ! empty( $field->size ) ? GFHelpers::get_enum_for_value( Enum\FormFieldSizeEnum::get_type_name(), $field->size ) : self::IS_NULL );
 	}
 
 	public function select_all_choices_setting( GF_Field $field, array &$properties ): void {
@@ -594,17 +594,17 @@ trait ExpectedFormFields {
 	}
 
 	public function sub_label_placement_setting( GF_Field $field, array &$properties ): void {
-		$properties[] = $this->expectedField( 'subLabelPlacement', GFHelpers::get_enum_for_value( Enum\FormFieldSubLabelPlacementEnum::$type, ! empty( $field->subLabelPlacement ) ? $field->subLabelPlacement : 'inherit' ) );
+		$properties[] = $this->expectedField( 'subLabelPlacement', GFHelpers::get_enum_for_value( Enum\FormFieldSubLabelPlacementEnum::get_type_name(), ! empty( $field->subLabelPlacement ) ? $field->subLabelPlacement : 'inherit' ) );
 	}
 
 	public function textarea_height_setting( GF_Field $field, array &$properties ): void {
 		$height = $field->textareaHeight ?: $field->size;
 
-		$properties[] = $this->expectedField( 'textareaHeight', ! empty( $height ) ? GFHelpers::get_enum_for_value( Enum\FormFieldSizeEnum::$type, $height ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'textareaHeight', ! empty( $height ) ? GFHelpers::get_enum_for_value( Enum\FormFieldSizeEnum::get_type_name(), $height ) : self::IS_NULL );
 	}
 
 	public function time_format_setting( GF_Field $field, array &$properties ): void {
-		$properties[] = $this->expectedField( 'timeFormat', ! empty( $field->timeFormat ) ? GFHelpers::get_enum_for_value( Enum\TimeFieldFormatEnum::$type, $field->timeFormat ) : self::IS_NULL );
+		$properties[] = $this->expectedField( 'timeFormat', ! empty( $field->timeFormat ) ? GFHelpers::get_enum_for_value( Enum\TimeFieldFormatEnum::get_type_name(), $field->timeFormat ) : self::IS_NULL );
 
 		$keys = [
 			'autocompleteAtribute' => 'autocompleteAtribute',
@@ -713,7 +713,7 @@ trait ExpectedFormFields {
 				}
 				switch ( (string) $name ) {
 					case 'amPm':
-						$expected[] = $this->expectedField( $name, isset( $value ) ? GFHelpers::get_enum_for_value( AmPmEnum::$type, $value ) : self::IS_NULL );
+						$expected[] = $this->expectedField( $name, isset( $value ) ? GFHelpers::get_enum_for_value( AmPmEnum::get_type_name(), $value ) : self::IS_NULL );
 						break;
 					case 'url':
 						$expected[] = $this->expectedField( $name, ! empty( $value ) ? self::NOT_FALSY : self::IS_NULL );

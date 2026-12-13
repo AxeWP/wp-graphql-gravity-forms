@@ -56,7 +56,7 @@ class Settings extends AbstractObject implements Field {
 	public static function get_fields(): array {
 		return [
 			'currency'                   => [
-				'type'        => CurrencyEnum::$type,
+				'type'        => CurrencyEnum::get_type_name(),
 				'description' => static fn () => __( 'The default currency for your forms. Used for product, credit card, and other fields.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn (): string => GFCommon::get_currency(),
 			],
@@ -97,12 +97,12 @@ class Settings extends AbstractObject implements Field {
 				'resolve'     => static fn (): bool => (bool) get_option( 'gform_enable_noconflict' ),
 			],
 			'logging'                    => [
-				'type'        => SettingsLogging::$type,
+				'type'        => SettingsLogging::get_type_name(),
 				'description' => static fn () => __( 'Logging settings.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn () => [],
 			],
 			'recaptcha'                  => [
-				'type'              => SettingsRecaptcha::$type,
+				'type'              => SettingsRecaptcha::get_type_name(),
 				'description'       => static fn () => __( 'Recaptcha settings.', 'wp-graphql-gravity-forms' ),
 				'resolve'           => static fn () => [],
 				'deprecationReason' => static fn () => __( 'The reCAPTCHA integration in Gravity Forms core is deprecated in Gravity Forms 3.x, in favor of the reCAPTCHA Add-On.', 'wp-graphql-gravity-forms' ),
@@ -120,7 +120,7 @@ class Settings extends AbstractObject implements Field {
 			Compat::resolve_graphql_config(
 				[
 					'description' => static fn () => __( 'Gravity Forms settings.', 'wp-graphql-gravity-forms' ),
-					'type'        => self::$type,
+					'type'        => self::get_type_name(),
 					'resolve'     => static fn () => [],
 				]
 			)

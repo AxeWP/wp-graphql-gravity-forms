@@ -39,7 +39,7 @@ class FormLastPageButton extends AbstractObject {
 	public static function get_fields(): array {
 		return [
 			'type'     => [
-				'type'        => FormButtonTypeEnum::$type,
+				'type'        => FormButtonTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'Specifies the type of button to be displayed. Defaults to TEXT.', 'wp-graphql-gravity-forms' ),
 			],
 			'text'     => [

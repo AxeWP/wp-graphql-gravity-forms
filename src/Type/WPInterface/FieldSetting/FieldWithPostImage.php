@@ -74,6 +74,6 @@ class FieldWithPostImage extends AbstractFieldSetting implements TypeWithInterfa
 	 * {@inheritDoc}
 	 */
 	public static function get_interfaces(): array {
-		return [ FieldWithFileExtensions::$type ];
+		return [ FieldWithFileExtensions::get_type_name() ];
 	}
 }

@@ -41,7 +41,7 @@ class FormEntryLimits extends AbstractObject {
 				'description' => static fn () => __( 'Whether the form has a limit on the number of submissions.', 'wp-graphql-gravity-forms' ),
 			],
 			'limitationPeriod'    => [
-				'type'        => FormLimitEntriesPeriodEnum::$type,
+				'type'        => FormLimitEntriesPeriodEnum::get_type_name(),
 				'description' => static fn () => __( 'The time period during which submissions are allowed.', 'wp-graphql-gravity-forms' ),
 			],
 			'limitReachedMessage' => [

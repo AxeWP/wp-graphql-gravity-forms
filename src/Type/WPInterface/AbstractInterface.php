@@ -44,7 +44,7 @@ abstract class AbstractInterface extends AbstractType implements TypeWithDescrip
 	public static function register( ?TypeRegistry $type_registry = null ): void {
 		$config = static::get_type_config( $type_registry );
 
-		register_graphql_interface_type( static::$type, Compat::resolve_graphql_config( $config ) );
+		register_graphql_interface_type( static::get_type_name(), Compat::resolve_graphql_config( $config ) );
 	}
 
 	/**

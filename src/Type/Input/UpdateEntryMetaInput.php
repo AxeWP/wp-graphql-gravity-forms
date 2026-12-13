@@ -61,7 +61,7 @@ class UpdateEntryMetaInput extends AbstractInput {
 				'description' => static fn () => __( 'Used to overwrite the sourceUrl the form was submitted from.', 'wp-graphql-gravity-forms' ),
 			],
 			'status'         => [
-				'type'        => EntryStatusEnum::$type,
+				'type'        => EntryStatusEnum::get_type_name(),
 				'description' => static fn () => __( 'The current status of the entry.', 'wp-graphql-gravity-forms' ),
 			],
 			'userAgent'      => [

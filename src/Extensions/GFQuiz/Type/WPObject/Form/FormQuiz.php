@@ -59,7 +59,7 @@ class FormQuiz extends AbstractObject implements Field {
 	public static function get_fields(): array {
 		return [
 			'failConfirmation'               => [
-				'type'        => FormQuizConfirmation::$type,
+				'type'        => FormQuizConfirmation::get_type_name(),
 				'description' => static fn () => __( 'The message to display if the quiz grade is below the Pass Percentage. Only used if grading is set to `PASSFAIL`.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source ): ?array {
 					// Return null if the grading type is not PASSFAIL.
@@ -73,7 +73,7 @@ class FormQuiz extends AbstractObject implements Field {
 				},
 			],
 			'grades'                         => [
-				'type'        => [ 'list_of' => FormQuizGrades::$type ],
+				'type'        => [ 'list_of' => FormQuizGrades::get_type_name() ],
 				'description' => static fn () => __( 'The letter grades to be assigned based on the percentage score achieved. Only used if `grading` is set to `LETTER`.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source ) {
 					// Return null if the grading type is not LETTER.
@@ -84,7 +84,7 @@ class FormQuiz extends AbstractObject implements Field {
 				},
 			],
 			'gradingType'                    => [
-				'type'        => QuizFieldGradingTypeEnum::$type,
+				'type'        => QuizFieldGradingTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'The quiz grading type. Defaults to `NONE`.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn ( $source ) => empty( $source['grading'] ) ? null : $source['grading'],
 			],
@@ -123,7 +123,7 @@ class FormQuiz extends AbstractObject implements Field {
 				'resolve'     => static fn ( $source ) => ! empty( $source['shuffleFields'] ),
 			],
 			'letterConfirmation'             => [
-				'type'        => FormQuizConfirmation::$type,
+				'type'        => FormQuizConfirmation::get_type_name(),
 				'description' => static fn () => __( 'The confirmation message to display if `grading` is set to `LETTER`.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source ): ?array {
 					// Return null if the grading type is not LETTER.
@@ -161,7 +161,7 @@ class FormQuiz extends AbstractObject implements Field {
 				},
 			],
 			'passConfirmation'               => [
-				'type'        => FormQuizConfirmation::$type,
+				'type'        => FormQuizConfirmation::get_type_name(),
 				'description' => static fn () => __( 'The message to display if the quiz grade is above or equal to the Pass Percentage. Only used if grading is set to `PASSFAIL`.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source ): ?array {
 					// Return null if the grading type is not PASSFAIL.
@@ -182,11 +182,11 @@ class FormQuiz extends AbstractObject implements Field {
 	 */
 	public static function register_field(): void {
 		register_graphql_field(
-			Form::$type,
+			Form::get_type_name(),
 			self::$field_name,
 			Compat::resolve_graphql_config(
 				[
-					'type'        => static::$type,
+					'type'        => static::get_type_name(),
 					'description' => static fn () => __( 'Quiz-specific settings that will affect ALL Quiz fields in the form. Requires Gravity Forms Quiz addon.', 'wp-graphql-gravity-forms' ),
 					'resolve'     => static function ( $source, array $args, AppContext $context ): ?array {
 						// FYI: If a user doesn't explicitly save the quiz settings on the backend, this will be null.

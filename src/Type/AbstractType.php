@@ -20,6 +20,8 @@ abstract class AbstractType implements Hookable, Registrable {
 	/**
 	 * Type registered in WPGraphQL.
 	 *
+	 * @deprecated @todo Use `get_type_name()` instead. Will be removed in the next breaking release.
+	 *
 	 * @var string
 	 */
 	public static string $type;
@@ -38,6 +40,16 @@ abstract class AbstractType implements Hookable, Registrable {
 	 */
 	public static function register_hooks(): void {
 		add_action( 'graphql_register_types', [ static::class, 'register' ] );
+	}
+
+	/**
+	 * Gets the name of the type registered in WPGraphQL.
+	 *
+	 * @since @todo
+	 */
+	public static function get_type_name(): string {
+		// @phpstan-ignore staticProperty.deprecated (The replacement reads the property until it is removed.)
+		return static::$type;
 	}
 
 	/**

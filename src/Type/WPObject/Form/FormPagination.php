@@ -54,7 +54,7 @@ class FormPagination extends AbstractObject {
 				'resolve'     => static fn ( $source ) => ! empty( $source['displayProgressbarOnConfirmation'] ),
 			],
 			'lastPageButton'               => [
-				'type'        => FormLastPageButton::$type,
+				'type'        => FormLastPageButton::get_type_name(),
 				'description' => static fn () => __( 'Last page button data.', 'wp-graphql-gravity-forms' ),
 			],
 			'pageNames'                    => [
@@ -67,11 +67,11 @@ class FormPagination extends AbstractObject {
 				'description' => static fn () => __( 'The confirmation text to display once the end of the progress bar has been reached. Only applies when `hasProgressbarOnConfirmation` is set to true.', 'wp-graphql-gravity-forms' ),
 			],
 			'style'                        => [
-				'type'        => FormPageProgressStyleEnum::$type,
+				'type'        => FormPageProgressStyleEnum::get_type_name(),
 				'description' => static fn () => __( 'Style of progress bar.', 'wp-graphql-gravity-forms' ),
 			],
 			'type'                         => [
-				'type'        => FormPageProgressTypeEnum::$type,
+				'type'        => FormPageProgressTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'Type of progress indicator.', 'wp-graphql-gravity-forms' ),
 			],
 		];

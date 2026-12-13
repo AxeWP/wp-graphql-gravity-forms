@@ -45,7 +45,7 @@ class SubmitDraftEntry extends AbstractMutation {
 				'description' => static fn () => __( 'Either the global ID of the draft entry, or its resume token.', 'wp-graphql-gravity-forms' ),
 			],
 			'idType' => [
-				'type'        => DraftEntryIdTypeEnum::$type,
+				'type'        => DraftEntryIdTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'The ID type for the draft entry. Defaults to `ID` .', 'wp-graphql-gravity-forms' ),
 			],
 		];
@@ -57,11 +57,11 @@ class SubmitDraftEntry extends AbstractMutation {
 	public static function get_output_fields(): array {
 		return [
 			'confirmation' => [
-				'type'        => SubmissionConfirmation::$type,
+				'type'        => SubmissionConfirmation::get_type_name(),
 				'description' => static fn () => __( 'The form confirmation data. Null if the submission has `errors`', 'wp-graphql-gravity-forms' ),
 			],
 			'entry'        => [
-				'type'        => SubmittedEntry::$type,
+				'type'        => SubmittedEntry::get_type_name(),
 				'description' => static fn () => __( 'The entry that was created.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( array $payload, array $args, AppContext $context ) {
 					if ( ! empty( $payload['errors'] ) || empty( $payload['entryId'] ) ) {
@@ -72,7 +72,7 @@ class SubmitDraftEntry extends AbstractMutation {
 				},
 			],
 			'errors'       => [
-				'type'        => [ 'list_of' => FieldError::$type ],
+				'type'        => [ 'list_of' => FieldError::get_type_name() ],
 				'description' => static fn () => __( 'Field errors.', 'wp-graphql-gravity-forms' ),
 			],
 		];

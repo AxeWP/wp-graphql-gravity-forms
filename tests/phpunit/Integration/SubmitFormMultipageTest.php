@@ -196,7 +196,7 @@ class SubmitFormMultipageTest extends GFGraphQLTestCase {
 		$this->assertEquals( 3, $actual['data']['submitGfForm']['targetPageNumber'], 'The target page number should be the last page' );
 		$this->assertCount( 1, $actual['data']['submitGfForm']['targetPageFormFields']['nodes'] );
 		$this->assertEquals( $expected_fields[0]['id'], $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['databaseId'] );
-		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::$type, $expected_fields[0]['type'] ), $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['type'] );
+		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::get_type_name(), $expected_fields[0]['type'] ), $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['type'] );
 
 		// On a 2, the 2nd page should be the target page.
 		$this->clear_form_field_state();
@@ -218,9 +218,9 @@ class SubmitFormMultipageTest extends GFGraphQLTestCase {
 		$this->assertEquals( 2, $actual['data']['submitGfForm']['targetPageNumber'], 'The target page number should be the 2nd page' );
 		$this->assertCount( 2, $actual['data']['submitGfForm']['targetPageFormFields']['nodes'] );
 		$this->assertEquals( $expected_fields[0]['id'], $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['databaseId'] );
-		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::$type, $expected_fields[0]['type'] ), $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['type'] );
+		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::get_type_name(), $expected_fields[0]['type'] ), $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['type'] );
 		$this->assertEquals( $expected_fields[1]['id'], $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][1]['databaseId'] );
-		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::$type, $expected_fields[1]['type'] ), $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][1]['type'] );
+		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::get_type_name(), $expected_fields[1]['type'] ), $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][1]['type'] );
 
 		// Trying to proceed to the 3rd page, should return to the 2nd page.
 		$this->clear_form_field_state();
@@ -236,9 +236,9 @@ class SubmitFormMultipageTest extends GFGraphQLTestCase {
 		$this->assertEquals( 2, $actual['data']['submitGfForm']['targetPageNumber'], 'The target page number should be the 2nd page' );
 		$this->assertCount( 2, $actual['data']['submitGfForm']['targetPageFormFields']['nodes'] );
 		$this->assertEquals( $expected_fields[0]['id'], $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['databaseId'] );
-		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::$type, $expected_fields[0]['type'] ), $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['type'] );
+		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::get_type_name(), $expected_fields[0]['type'] ), $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['type'] );
 		$this->assertEquals( $expected_fields[1]['id'], $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][1]['databaseId'] );
-		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::$type, $expected_fields[1]['type'] ), $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][1]['type'] );
+		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::get_type_name(), $expected_fields[1]['type'] ), $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][1]['type'] );
 
 		// With the correct value, the 3rd page should be the target page.
 		$this->clear_form_field_state();
@@ -263,7 +263,7 @@ class SubmitFormMultipageTest extends GFGraphQLTestCase {
 		$this->assertEquals( 3, $actual['data']['submitGfForm']['targetPageNumber'], 'The target page number should be the 3nd page' );
 		$this->assertCount( 1, $actual['data']['submitGfForm']['targetPageFormFields']['nodes'] );
 		$this->assertEquals( $expected_fields[0]['id'], $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['databaseId'] );
-		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::$type, $expected_fields[0]['type'] ), $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['type'] );
+		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::get_type_name(), $expected_fields[0]['type'] ), $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['type'] );
 
 		// Test a target after our last page.
 		$this->clear_form_field_state();
@@ -278,7 +278,7 @@ class SubmitFormMultipageTest extends GFGraphQLTestCase {
 		$this->assertEquals( 3, $actual['data']['submitGfForm']['targetPageNumber'], 'The target page number should be the 3nd page' );
 		$this->assertCount( 1, $actual['data']['submitGfForm']['targetPageFormFields']['nodes'] );
 		$this->assertEquals( $expected_fields[0]['id'], $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['databaseId'] );
-		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::$type, $expected_fields[0]['type'] ), $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['type'] );
+		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::get_type_name(), $expected_fields[0]['type'] ), $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['type'] );
 
 		// Test with the required values.
 		$this->clear_form_field_state();
@@ -317,7 +317,7 @@ class SubmitFormMultipageTest extends GFGraphQLTestCase {
 		$this->assertEquals( 3, $actual['data']['submitGfForm']['targetPageNumber'], 'The target page number should be the 3nd page' );
 		$this->assertCount( 1, $actual['data']['submitGfForm']['targetPageFormFields']['nodes'] );
 		$this->assertEquals( $expected_fields[0]['id'], $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['databaseId'] );
-		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::$type, $expected_fields[0]['type'] ), $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['type'] );
+		$this->assertEquals( GFHelpers::get_enum_for_value( FormFieldTypeEnum::get_type_name(), $expected_fields[0]['type'] ), $actual['data']['submitGfForm']['targetPageFormFields']['nodes'][0]['type'] );
 	}
 
 	/**

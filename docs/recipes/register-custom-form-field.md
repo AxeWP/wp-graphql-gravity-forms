@@ -67,7 +67,7 @@ add_filter(
   function( array $fields, \GF_Field $field, array $settings, array $interfaces ) {
     // Bail early if the GF_Field doesn't meet certain conditions.
     if (
-      ! in_array( self::$type, $interfaces, true ) ||
+      ! in_array( 'GfFieldWithMyCustomSetting', $interfaces, true ) ||
       in_array( $field->type, [ 'address', 'email', 'name' ], true )
     ) {
       return $fields;

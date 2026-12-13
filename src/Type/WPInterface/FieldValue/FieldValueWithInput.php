@@ -37,7 +37,7 @@ class FieldValueWithInput extends AbstractInterface {
 	public static function get_fields(): array {
 		return [
 			'connectedInput' => [
-				'type'        => FieldInput::$type,
+				'type'        => FieldInput::get_type_name(),
 				'description' => static fn () => __( 'The selected Gravity Forms field input object.', 'wp-graphql-gravity-forms' ),
 			],
 		];

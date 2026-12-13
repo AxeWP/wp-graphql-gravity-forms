@@ -65,7 +65,7 @@ class FieldWithAutocomplete extends AbstractFieldSetting {
 	public static function add_fields_to_child_type( array $fields, GF_Field $field, array $settings, array $interfaces ): array {
 		// Bail early.
 		if (
-			! in_array( self::$type, $interfaces, true ) ||
+			! in_array( self::get_type_name(), $interfaces, true ) ||
 			in_array( $field->type, [ 'address', 'email', 'name' ], true )
 		) {
 			return $fields;

@@ -50,8 +50,8 @@ class CheckboxFieldValue extends AbstractObject implements TypeWithInterfaces {
 	 */
 	public static function get_interfaces(): array {
 		return [
-			FieldValueWithChoice::$type,
-			FieldValueWithInput::$type,
+			FieldValueWithChoice::get_type_name(),
+			FieldValueWithInput::get_type_name(),
 		];
 	}
 

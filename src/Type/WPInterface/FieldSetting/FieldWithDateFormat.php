@@ -50,7 +50,7 @@ class FieldWithDateFormat extends AbstractFieldSetting implements TypeWithInterf
 	public static function get_fields(): array {
 		return [
 			'dateFormat' => [
-				'type'        => DateFieldFormatEnum::$type,
+				'type'        => DateFieldFormatEnum::get_type_name(),
 				'description' => static fn () => __( 'Determines how the date is displayed.', 'wp-graphql-gravity-forms' ),
 			],
 		];
@@ -61,7 +61,7 @@ class FieldWithDateFormat extends AbstractFieldSetting implements TypeWithInterf
 	 */
 	public static function get_interfaces(): array {
 		return [
-			FieldWithInputs::$type,
+			FieldWithInputs::get_type_name(),
 		];
 	}
 }

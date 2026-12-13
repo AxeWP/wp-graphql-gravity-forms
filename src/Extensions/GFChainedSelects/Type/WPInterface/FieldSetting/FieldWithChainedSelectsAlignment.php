@@ -37,7 +37,7 @@ class FieldWithChainedSelectsAlignment extends AbstractFieldSetting {
 	public static function get_fields(): array {
 		return [
 			'chainedSelectsAlignment' => [
-				'type'        => ChainedSelectFieldAlignmentEnum::$type,
+				'type'        => ChainedSelectFieldAlignmentEnum::get_type_name(),
 				'description' => static fn () => __( 'Alignment of the dropdown fields.', 'wp-graphql-gravity-forms' ),
 			],
 		];

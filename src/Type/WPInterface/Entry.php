@@ -82,7 +82,7 @@ class Entry extends AbstractInterface implements TypeWithConnections, TypeWithIn
 	public static function get_connections(): array {
 		return [
 			'formFields' => [
-				'toType'         => FormField::$type,
+				'toType'         => FormField::get_type_name(),
 				'connectionArgs' => FormFieldsConnection::get_filtered_connection_args(),
 				'description'    => static fn () => __( 'The form fields associated with the entry.', 'wp-graphql-gravity-forms' ),
 				'resolve'        => static function ( $source, array $args, AppContext $context, ResolveInfo $info ) {
@@ -177,7 +177,7 @@ class Entry extends AbstractInterface implements TypeWithConnections, TypeWithIn
 				'description' => static fn () => __( 'Provides the name and version of both the browser and operating system from which the entry was submitted.', 'wp-graphql-gravity-forms' ),
 			],
 			'orderSummary'        => [
-				'type'        => OrderSummary::$type,
+				'type'        => OrderSummary::get_type_name(),
 				'description' => static fn () => __( 'The entry order summary. Null if the entry has no pricing fields', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
 					/** @var ?\WPGraphQL\GF\Model\Form $form_model */
@@ -226,7 +226,7 @@ class Entry extends AbstractInterface implements TypeWithConnections, TypeWithIn
 	 * {@inheritDoc}
 	 */
 	public static function get_interfaces(): array {
-		return [ 'Node', NodeWithForm::$type ];
+		return [ 'Node', NodeWithForm::get_type_name() ];
 	}
 
 	/**
@@ -268,14 +268,14 @@ class Entry extends AbstractInterface implements TypeWithConnections, TypeWithIn
 			Compat::resolve_graphql_config(
 				[
 					'description' => static fn () => __( 'Get a Gravity Forms entry.', 'wp-graphql-gravity-forms' ),
-					'type'        => self::$type,
+					'type'        => self::get_type_name(),
 					'args'        => [
 						'id'     => [
 							'type'        => [ 'non_null' => 'ID' ],
 							'description' => static fn () => __( 'Unique identifier for the object.', 'wp-graphql-gravity-forms' ),
 						],
 						'idType' => [
-							'type'        => EntryIdTypeEnum::$type,
+							'type'        => EntryIdTypeEnum::get_type_name(),
 							'description' => static fn () => __( 'Type of unique identifier to fetch a content node by. Default is Global ID.', 'wp-graphql-gravity-forms' ),
 						],
 					],

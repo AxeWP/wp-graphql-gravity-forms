@@ -42,7 +42,7 @@ class SettingsLogging extends AbstractObject {
 				'resolve'     => static fn (): bool => (bool) get_option( 'gform_enable_logging' ),
 			],
 			'loggers'          => [
-				'type'        => [ 'list_of' => Logger::$type ],
+				'type'        => [ 'list_of' => Logger::get_type_name() ],
 				'description' => static fn () => __( 'A list of registered Gravity Forms loggers and their configurations.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function () {
 					$logging_instance  = GFLogging::get_instance();

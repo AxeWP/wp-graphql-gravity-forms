@@ -36,7 +36,7 @@ class FieldWithNumberFormat extends AbstractFieldSetting {
 	public static function get_fields(): array {
 		return [
 			'numberFormat' => [
-				'type'        => NumberFieldFormatEnum::$type,
+				'type'        => NumberFieldFormatEnum::get_type_name(),
 				'description' => static fn () => __( 'Specifies the format allowed for the number field.', 'wp-graphql-gravity-forms' ),
 			],
 		];

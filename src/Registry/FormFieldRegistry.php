@@ -297,14 +297,14 @@ class FormFieldRegistry {
 	public static function get_config_from_settings( GF_Field $field, array $settings ): array {
 		// Every GF_field is a FormField.
 		$interfaces = [
-			FormField::$type,
+			FormField::get_type_name(),
 		];
 
 		$fields = [];
 
 		// Maybe add personal data interface.
 		if ( empty( $field->displayOnly ) && ! in_array( $field->type, [ 'html', 'page', 'section', 'captcha' ], true ) ) {
-			$interfaces[] = FieldWithPersonalData::$type;
+			$interfaces[] = FieldWithPersonalData::get_type_name();
 		}
 
 		// Loop through the individual settings.
@@ -318,11 +318,11 @@ class FormFieldRegistry {
 			$interface_class = self::get_setting_interface_class( $field, $setting );
 
 			// Skip if no interface, or if interface was already added.
-			if ( empty( $interface_class ) || in_array( $interface_class::$type, $interfaces, true ) ) {
+			if ( empty( $interface_class ) || in_array( $interface_class::get_type_name(), $interfaces, true ) ) {
 				continue;
 			}
 
-			$interfaces[] = $interface_class::$type;
+			$interfaces[] = $interface_class::get_type_name();
 		}
 
 		// Get any GraphQL fields fields specific to the settings.
@@ -380,6 +380,12 @@ class FormFieldRegistry {
 	 * @param string $field_name The name of the field.
 	 */
 	public static function get_description( string $field_name ): string {
+		// @todo Remove once these types are interfaces.
+		if ( in_array( $field_name, [ 'multi_choice', 'image_choice' ], true ) ) {
+			// translators: GF field type.
+			return sprintf( __( 'A Gravity Forms %s field. This type will become an interface in the next breaking release.', 'wp-graphql-gravity-forms' ), $field_name );
+		}
+
 		// translators: GF field type and possibly parent type.
 		return sprintf( __( 'A Gravity Forms %s field.', 'wp-graphql-gravity-forms' ), $field_name );
 	}

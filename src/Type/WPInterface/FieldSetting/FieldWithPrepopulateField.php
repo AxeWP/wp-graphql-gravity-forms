@@ -65,7 +65,7 @@ class FieldWithPrepopulateField extends AbstractFieldSetting {
 	public static function add_fields_to_child_type( array $fields, GF_Field $field, array $settings, array $interfaces ): array {
 		// Bail early.
 		if (
-			! in_array( self::$type, $interfaces, true ) ||
+			! in_array( self::get_type_name(), $interfaces, true ) ||
 			(
 				'checkbox' !== $field->type &&
 				( ! empty( $field->inputs ) || in_array( $field->inputType, [ 'email', 'time', 'password' ], true ) )

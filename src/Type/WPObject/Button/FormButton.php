@@ -40,7 +40,7 @@ class FormButton extends AbstractObject {
 	public static function get_fields(): array {
 		return [
 			'type'             => [
-				'type'        => FormButtonTypeEnum::$type,
+				'type'        => FormButtonTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'Specifies the type of button to be displayed. Defaults to TEXT.', 'wp-graphql-gravity-forms' ),
 			],
 			'text'             => [
@@ -52,7 +52,7 @@ class FormButton extends AbstractObject {
 				'description' => static fn () => __( 'Contains the URL for the image button. Only applicable when type is set to image.', 'wp-graphql-gravity-forms' ),
 			],
 			'conditionalLogic' => [
-				'type'        => ConditionalLogic::$type,
+				'type'        => ConditionalLogic::get_type_name(),
 				'description' => static fn () => __( 'Controls when the form button should be visible based on values selected on the form.', 'wp-graphql-gravity-forms' ),
 			],
 		];

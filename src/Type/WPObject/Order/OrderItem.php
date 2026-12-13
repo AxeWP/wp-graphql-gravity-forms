@@ -47,7 +47,7 @@ class OrderItem extends AbstractObject {
 				'resolve'     => static fn ( $source ) => $source['belongs_to'] ?? null,
 			],
 			'currency'           => [
-				'type'        => CurrencyEnum::$type,
+				'type'        => CurrencyEnum::get_type_name(),
 				'description' => static fn () => __( 'The currency used for the order item', 'wp-graphql-gravity-forms' ),
 			],
 			'description'        => [
@@ -89,7 +89,7 @@ class OrderItem extends AbstractObject {
 				'description' => static fn () => __( 'The item name', 'wp-graphql-gravity-forms' ),
 			],
 			'options'            => [
-				'type'        => [ 'list_of' => OrderItemOption::$type ],
+				'type'        => [ 'list_of' => OrderItemOption::get_type_name() ],
 				'description' => static fn () => __( 'The item options', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source ) {
 					if ( empty( $source['options'] ) ) {
@@ -114,7 +114,7 @@ class OrderItem extends AbstractObject {
 				'resolve'     => static fn ( $source ) => isset( $source['sub_total'] ) ? (float) $source['sub_total'] : null,
 			],
 			'connectedFormField' => [
-				'type'        => FormField::$type,
+				'type'        => FormField::get_type_name(),
 				'description' => static fn () => __( 'The form field that the order item is connected to', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
 					if ( ! isset( $source['gf_entry'] ) || empty( $source['id'] ) ) {

@@ -41,7 +41,7 @@ abstract class AbstractObject extends AbstractType implements TypeWithDescriptio
 	public static function register(): void {
 		$config = static::get_type_config();
 
-		register_graphql_object_type( static::$type, Compat::resolve_graphql_config( $config ) );
+		register_graphql_object_type( static::get_type_name(), Compat::resolve_graphql_config( $config ) );
 	}
 
 	/**

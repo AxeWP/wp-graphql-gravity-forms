@@ -42,7 +42,7 @@ class FormSubmitButton extends AbstractObject {
 	public static function get_fields(): array {
 		return [
 			'type'                 => [
-				'type'        => FormButtonTypeEnum::$type,
+				'type'        => FormButtonTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'Specifies the type of button to be displayed. Defaults to TEXT.', 'wp-graphql-gravity-forms' ),
 			],
 			'text'                 => [
@@ -54,7 +54,7 @@ class FormSubmitButton extends AbstractObject {
 				'description' => static fn () => __( 'Contains the URL for the image button. Only applicable when type is set to image.', 'wp-graphql-gravity-forms' ),
 			],
 			'conditionalLogic'     => [
-				'type'        => ConditionalLogic::$type,
+				'type'        => ConditionalLogic::get_type_name(),
 				'description' => static fn () => __( 'Controls when the form button should be visible based on values selected on the form.', 'wp-graphql-gravity-forms' ),
 			],
 			'layoutGridColumnSpan' => [
@@ -62,11 +62,11 @@ class FormSubmitButton extends AbstractObject {
 				'description' => static fn () => __( 'The number of CSS grid columns the field should span.', 'wp-graphql-gravity-forms' ),
 			],
 			'location'             => [
-				'type'        => FormSubmitButtonLocationEnum::$type,
+				'type'        => FormSubmitButtonLocationEnum::get_type_name(),
 				'description' => static fn () => __( 'Where the submit button should be located.', 'wp-graphql-gravity-forms' ),
 			],
 			'width'                => [
-				'type'        => FormSubmitButtonWidthEnum::$type,
+				'type'        => FormSubmitButtonWidthEnum::get_type_name(),
 				'description' => static fn () => __( 'The width of the submit button element.', 'wp-graphql-gravity-forms' ),
 			],
 		];

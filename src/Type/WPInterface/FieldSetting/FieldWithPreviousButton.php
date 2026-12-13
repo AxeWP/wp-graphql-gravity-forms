@@ -36,7 +36,7 @@ class FieldWithPreviousButton extends AbstractFieldSetting {
 	public static function get_fields(): array {
 		return [
 			'previousButton' => [
-				'type'        => FormButton::$type,
+				'type'        => FormButton::get_type_name(),
 				'description' => static fn () => __( 'An array containing the the individual properties for the "Previous" button.', 'wp-graphql-gravity-forms' ),
 			],
 		];

@@ -39,11 +39,11 @@ class OrderSummary extends AbstractObject {
 	public static function get_fields(): array {
 		return [
 			'currency' => [
-				'type'        => CurrencyEnum::$type,
+				'type'        => CurrencyEnum::get_type_name(),
 				'description' => static fn () => __( 'The currency used for the order', 'wp-graphql-gravity-forms' ),
 			],
 			'items'    => [
-				'type'        => [ 'list_of' => OrderItem::$type ],
+				'type'        => [ 'list_of' => OrderItem::get_type_name() ],
 				'description' => static fn () => __( 'The order item details.', 'wp-graphql-gravity-forms' ),
 			],
 			'subtotal' => [

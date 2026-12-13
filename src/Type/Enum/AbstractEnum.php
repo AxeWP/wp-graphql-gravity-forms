@@ -44,7 +44,7 @@ abstract class AbstractEnum extends AbstractType implements Enum, TypeWithDescri
 		$config = static::get_type_config();
 
 		register_graphql_enum_type(
-			static::$type,
+			static::get_type_name(),
 			// @phpstan-ignore argument.type (Narrowing T doesnt work here for some reason)
 			Compat::resolve_graphql_config( $config )
 		);

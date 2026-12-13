@@ -44,7 +44,7 @@ class FormDataPolicies extends AbstractObject {
 				'description' => static fn () => __( 'The database ID of the Gravity Forms field used to identify the user.', 'wp-graphql-gravity-forms' ),
 			],
 			'entryData'                     => [
-				'type'        => [ 'list_of' => FormEntryDataPolicy::$type ],
+				'type'        => [ 'list_of' => FormEntryDataPolicy::get_type_name() ],
 				'description' => static fn () => __( 'The individual entry data exporting and erasing policies.', 'wp-graphql-gravity-forms' ),
 			],
 		];

@@ -36,7 +36,7 @@ class FieldWithCaptchaType extends AbstractFieldSetting {
 	public static function get_fields(): array {
 		return [
 			'captchaType' => [
-				'type'        => CaptchaFieldTypeEnum::$type,
+				'type'        => CaptchaFieldTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'Determines the type of CAPTCHA field to be used.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn ( $source ) => ! empty( $source->captchaType ) ? $source->captchaType : 'recaptcha',
 			],

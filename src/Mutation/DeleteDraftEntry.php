@@ -41,7 +41,7 @@ class DeleteDraftEntry extends AbstractMutation {
 				'description' => static fn () => __( 'Either the global ID of the draft entry, or its resume token.', 'wp-graphql-gravity-forms' ),
 			],
 			'idType' => [
-				'type'        => DraftEntryIdTypeEnum::$type,
+				'type'        => DraftEntryIdTypeEnum::get_type_name(),
 				'description' => static fn () => __( 'The ID type for the draft entry. Defaults to `ID` .', 'wp-graphql-gravity-forms' ),
 			],
 		];
@@ -61,7 +61,7 @@ class DeleteDraftEntry extends AbstractMutation {
 				},
 			],
 			'draftEntry' => [
-				'type'        => DraftEntry::$type,
+				'type'        => DraftEntry::get_type_name(),
 				'description' => static fn () => __( 'The draft entry object before it was deleted.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn ( $payload ) => $payload['deletedEntry'] ?? null,
 			],

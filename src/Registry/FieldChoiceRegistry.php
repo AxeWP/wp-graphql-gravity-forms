@@ -135,7 +135,7 @@ class FieldChoiceRegistry {
 	public static function get_interfaces( array $settings ): array {
 		// Every Choice is a FieldChoice.
 		$interfaces = [
-			FieldChoice::$type,
+			FieldChoice::get_type_name(),
 		];
 
 		$classes = GfTypeRegistry::form_field_setting_choices();
@@ -150,11 +150,11 @@ class FieldChoiceRegistry {
 			$interface_class = isset( $classes[ $setting ] ) ? $classes[ $setting ] : null;
 
 			// Skip if no interface, or if interface was already added.
-			if ( empty( $interface_class ) || in_array( $interface_class::$type, $interfaces, true ) ) {
+			if ( empty( $interface_class ) || in_array( $interface_class::get_type_name(), $interfaces, true ) ) {
 				continue;
 			}
 
-			$interfaces[] = $interface_class::$type;
+			$interfaces[] = $interface_class::get_type_name();
 		}
 
 		return $interfaces;

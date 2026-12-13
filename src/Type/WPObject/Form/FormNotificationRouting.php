@@ -44,7 +44,7 @@ class FormNotificationRouting extends AbstractObject {
 				'description' => static fn () => __( 'Target field ID. The field that will have it’s value compared with the value property to determine if this rule is a match.', 'wp-graphql-gravity-forms' ),
 			],
 			'operator' => [
-				'type'        => FormRuleOperatorEnum::$type,
+				'type'        => FormRuleOperatorEnum::get_type_name(),
 				'description' => static fn () => __( 'Operator to be used when evaluating this rule.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn ( $source ) => FormRuleOperatorEnum::normalize( $source['operator'] ?? null ),
 			],

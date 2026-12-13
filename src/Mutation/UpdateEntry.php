@@ -62,11 +62,11 @@ class UpdateEntry extends AbstractMutation {
 				'description' => static fn () => __( 'ID of the entry to update, either a global or database ID.', 'wp-graphql-gravity-forms' ),
 			],
 			'entryMeta'      => [
-				'type'        => UpdateEntryMetaInput::$type,
+				'type'        => UpdateEntryMetaInput::get_type_name(),
 				'description' => static fn () => __( 'The entry meta values to update.', 'wp-graphql-gravity-forms' ),
 			],
 			'fieldValues'    => [
-				'type'        => [ 'list_of' => FormFieldValuesInput::$type ],
+				'type'        => [ 'list_of' => FormFieldValuesInput::get_type_name() ],
 				'description' => static fn () => __( 'The field ids and their values to update.', 'wp-graphql-gravity-forms' ),
 			],
 			'shouldValidate' => [
@@ -82,7 +82,7 @@ class UpdateEntry extends AbstractMutation {
 	public static function get_output_fields(): array {
 		return [
 			'entry'  => [
-				'type'        => SubmittedEntry::$type,
+				'type'        => SubmittedEntry::get_type_name(),
 				'description' => static fn () => __( 'The entry that was created.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( array $payload, array $args, AppContext $context ) {
 					if ( ! empty( $payload['errors'] ) || empty( $payload['entryId'] ) ) {
@@ -93,7 +93,7 @@ class UpdateEntry extends AbstractMutation {
 				},
 			],
 			'errors' => [
-				'type'        => [ 'list_of' => FieldError::$type ],
+				'type'        => [ 'list_of' => FieldError::get_type_name() ],
 				'description' => static fn () => __( 'Field errors.', 'wp-graphql-gravity-forms' ),
 			],
 		];

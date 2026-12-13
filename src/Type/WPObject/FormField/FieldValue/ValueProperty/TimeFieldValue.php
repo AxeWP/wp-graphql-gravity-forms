@@ -50,7 +50,7 @@ class TimeFieldValue extends AbstractObject {
 				'description' => static fn () => __( 'The minutes, in this format: mm.', 'wp-graphql-gravity-forms' ),
 			],
 			'amPm'         => [
-				'type'        => AmPmEnum::$type,
+				'type'        => AmPmEnum::get_type_name(),
 				'description' => static fn () => __( 'AM or PM.', 'wp-graphql-gravity-forms' ),
 			],
 		];
