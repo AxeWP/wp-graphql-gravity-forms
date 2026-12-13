@@ -184,3 +184,26 @@ namespace WPGatsby\ActionMonitor\Monitors {
 		abstract public function init();
 	}
 }
+
+namespace WPGraphQL\SmartCache\Cache {
+	class Invalidation {
+		/**
+		 * @param string              $key
+		 * @param string              $event
+		 * @param array<string,mixed> $context
+		 *
+		 * @return void
+		 */
+		public function purge( $key, $event = 'undefined event', $context = [] ) {}
+
+		/**
+		 * @param string              $id_prefix
+		 * @param mixed|string|int    $id
+		 * @param string              $event
+		 * @param array<string,mixed> $context
+		 *
+		 * @return void
+		 */
+		public function purge_nodes( $id_prefix, $id, $event = 'unknown event', $context = [] ) {}
+	}
+}
