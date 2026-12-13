@@ -40,6 +40,7 @@
 - fix: support the `greater_than` and `less_than` aliases in conditional logic and notification routing rules.
 - fix: support the Address country codes stored by Gravity Forms 3.0.3+ when reading and submitting `addressValues`.
 - fix:resolve Gravity Forms types in `node( id: )` queries
+- fix: only update the post linked to an entry when `updateGfEntry` changes its post fields, and keep its status, date and other content. Entries without a post no longer get a new one.
 - tests: Migrate tests from Codeception to PHPUnit.
 
 ## [v0.13.4]
