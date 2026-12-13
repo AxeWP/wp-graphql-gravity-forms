@@ -379,7 +379,7 @@ class SubmitForm extends AbstractMutation {
 		];
 
 		if ( ! empty( $file_upload_values ) ) {
-			$input_values['gform_uploaded_files'] = wp_json_encode( $file_upload_values );
+			$input_values['gform_uploaded_files'] = wp_json_encode( $file_upload_values, JSON_UNESCAPED_UNICODE ); // Gravity Forms strips the slashes from escaped characters.
 		}
 
 		return $input_values + $field_values;

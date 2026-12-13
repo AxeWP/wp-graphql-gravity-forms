@@ -62,7 +62,7 @@ class EmailValuesInput extends AbstractFieldValueInput {
 
 		// Confirmation values are stored in a subfield.
 		if ( isset( $this->value[1] ) && isset( $this->field->inputs[1]['id'] ) ) {
-			$field_values[ $this->field->inputs[1]['id'] ] = $this->value[0];
+			$field_values[ $this->field->inputs[1]['id'] ] = $this->value[1];
 		}
 	}
 }

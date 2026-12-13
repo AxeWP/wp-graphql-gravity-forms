@@ -57,7 +57,7 @@ class CheckboxValuesInput extends AbstractFieldValueInput {
 			[]
 		);
 
-		foreach ( $this->args as $key => $single_value ) {
+		foreach ( $this->args as $single_value ) {
 			// Make sure the input ID passed in exists.
 			if ( ! isset( $values_to_save[ (string) $single_value['inputId'] ] ) ) {
 				throw new UserError(
@@ -72,7 +72,10 @@ class CheckboxValuesInput extends AbstractFieldValueInput {
 
 			// If the field has prices, append the price to the value.
 			if ( ! empty( $this->field->enablePrice ) && ! empty( $single_value['value'] ) && false === strpos( $single_value['value'], '|' ) ) {
-				$single_value['value'] .= '|' . GFCommon::to_number( $this->field->choices[ $key ]['price'] ?? '0' );
+				// The inputs and choices are in the same order.
+				$choice_key = array_search( (string) $single_value['inputId'], array_keys( $values_to_save ), true );
+
+				$single_value['value'] .= '|' . GFCommon::to_number( $this->field->choices[ $choice_key ]['price'] ?? '0' );
 			}
 
 			// Overwrite initial empty string with the value passed in.

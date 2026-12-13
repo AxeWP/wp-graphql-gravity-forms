@@ -11,6 +11,7 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Data\FieldValueInput;
 
 use GFCommon;
+use GF_Field_Number;
 /**
  * Class - ValueInput
  */
@@ -39,8 +40,14 @@ class ValueInput extends AbstractFieldValueInput {
 		if ( ! empty( $this->field->enablePrice ) && false === strpos( $this->args, '|' ) ) {
 			$value_key  = ! empty( $this->field->enablePrice ) || ! empty( $this->field->enableChoiceValue ) ? 'value' : 'text';
 			$choice_key = array_search( $this->args, array_column( $this->field->choices, $value_key ), true );
-			$choice     = $this->field->choices[ $choice_key ];
-			$price      = rgempty( 'price', $choice ) ? 0 : GFCommon::to_number( rgar( $choice, 'price' ) );
+
+			// Values that match no choice, like a blank one, have no price.
+			if ( false === $choice_key ) {
+				return $this->args;
+			}
+
+			$choice = $this->field->choices[ $choice_key ];
+			$price  = rgempty( 'price', $choice ) ? 0 : GFCommon::to_number( rgar( $choice, 'price' ) );
 			return $this->args . '|' . $price;
 		}
 
@@ -50,5 +57,29 @@ class ValueInput extends AbstractFieldValueInput {
 		}
 
 		return $this->args;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function validate_value( array &$errors ): void {
+		if ( ! $this->field instanceof GF_Field_Number ) {
+			parent::validate_value( $errors );
+
+			return;
+		}
+
+		// Gravity Forms validates the formatted value from $_POST, and the number it was parsed to.
+		/** @var string $raw_value */
+		$raw_value   = $this->value;
+		$input_name  = 'input_' . $this->field->id;
+		$this->value = (string) $this->field->clean_value( trim( $raw_value ) );
+
+		$_POST[ $input_name ] = $raw_value;
+
+		parent::validate_value( $errors );
+
+		unset( $_POST[ $input_name ] );
+		$this->value = $raw_value;
 	}
 }

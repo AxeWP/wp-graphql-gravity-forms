@@ -218,7 +218,7 @@ class UpdateEntry extends AbstractMutation {
 		$all_files = EntryObjectMutation::initialize_files( $form['fields'], $input['fieldValues'] ?? [], false );
 
 		if ( ! empty( $all_files ) ) {
-			$_POST['gform_uploaded_files'] = wp_json_encode( $all_files );
+			$_POST['gform_uploaded_files'] = wp_json_encode( $all_files, JSON_UNESCAPED_UNICODE ); // Gravity Forms strips the slashes from escaped characters.
 			GFFormsModel::set_uploaded_files( $form['id'] );
 		}
 
