@@ -1,6 +1,6 @@
 <?php
 /**
- * GraphQL Interface for a FormField with the `single_product_inputs_setting` setting.
+ * GraphQL Interface for a FormField with the `single_product_inputs` setting.
  *
  * @package WPGraphQL\GF\Type\Interface\FieldInputSetting
  * @since 0.12.0

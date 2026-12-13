@@ -7,7 +7,7 @@ You can update a [Gravity Forms entry](https://docs.gravityforms.com/entry-objec
 ### Example Mutation
 
 ```graphql
-{
+mutation {
   updateGfEntry(
     input: {
       id: 1 # Either a DatabaseId or global Id.
@@ -31,7 +31,7 @@ You can update a [Gravity Forms entry](https://docs.gravityforms.com/entry-objec
       message
       connectedFormField {
         # The full FormField object if you need more info.
-        id
+        databaseId
         type
       }
     }
@@ -50,14 +50,12 @@ Updating a [Gravity Forms draft entry](https://docs.gravityforms.com/database-st
 ### Example Mutation
 
 ```graphql
-{
+mutation {
   updateGfDraftEntry(
     input: {
       id: "f82a5d986f4d4f199893f751adee98e9"
-      idType: 'RESUME_TOKEN',
-      entryMeta: {
-        dateCreatedGmt: 2021-12-31 23:59:59
-      }
+      idType: RESUME_TOKEN
+      entryMeta: { dateCreatedGmt: "2021-12-31 23:59:59" }
       fieldValues: [
         {
           # See the above section on using `submitGfForm`

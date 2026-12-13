@@ -23,7 +23,7 @@ Similarly, you can use `deleteGfDraftEntry` to delete a [Gravity Forms draft ent
 ```graphql
 mutation {
   deleteGfDraftEntry(
-    input: { id: "524d5f3a30c845b29a8db35c9f2aaf29", idType: 'RESUME_TOKEN' }
+    input: { id: "524d5f3a30c845b29a8db35c9f2aaf29", idType: RESUME_TOKEN }
   ) {
     deletedId
   }

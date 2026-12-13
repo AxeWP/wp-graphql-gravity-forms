@@ -26,12 +26,12 @@ Below is a list of supported editor settings:
 - `box_width_setting`
 - `calculation_setting`
 - `captcha_badge_setting`
-- `catcha_bg_setting`
-- `catcha_fg_setting`
-- `catcha_language_setting`
-- `catcha_size_setting`
-- `catcha_theme_setting`
-- `catcha_type_setting`
+- `captcha_bg_setting`
+- `captcha_fg_setting`
+- `captcha_language_setting`
+- `captcha_size_setting`
+- `captcha_theme_setting`
+- `captcha_type_setting`
 - `chained_choices_setting`
 - `chained_selects_alignment_setting`
 - `chained_selects_hide_inactive_setting`
@@ -93,7 +93,7 @@ Below is a list of supported editor settings:
 - `rules_setting`
 - `select_all_choices_setting`
 - `size_setting`
-- `single_product_inputs_setting`
+- `single_product_inputs`
 - `sub_label_placement_setting`
 - `time_format_setting`
 
@@ -118,41 +118,43 @@ For Gravity Forms core, these form fields are automatically registered as GraphQ
 For an example of the PostCategory field:
 
 ```graphql
-gfEntries{
-  formFields {
+{
+  gfEntries {
     nodes {
-      databaseId
-      inputType
-      ... on GfFieldWithPostCategoryCheckboxSetting { # the Form Field Setting Interface
-        hasAllCategories
-      }
-      ... on GfFieldWithEnhancedUISetting {
-        hasEnhancedUI
-      }
-      ... on PostCategoryCheckboxField {
-        checkboxValues {
-          id
-          value
-        }
-      }
-      # works the same as this:
-      ... on PostCategoryField { # the complex Form Field inherited interface.
-        hasAllCategories
-        ... on PostCategoryCheckboxField {
-          checkboxValues {
-            id
-            value
+      formFields {
+        nodes {
+          databaseId
+          inputType
+          ... on GfFieldWithPostCategoryCheckboxSetting {
+            # the Form Field Setting Interface
+            hasAllCategories
           }
-        }
-      }
-      # works the same as this:
-      ... on PostCategorySelectField {
-        hasEnhancedUI
-        value
-        hasAllCategories
-        checkboxValues {
-          id
-          value
+          ... on GfFieldWithEnhancedUISetting {
+            hasEnhancedUI
+          }
+          ... on PostCategoryCheckboxField {
+            checkboxValues {
+              inputId
+              value
+            }
+          }
+          # works the same as this:
+          ... on PostCategoryField {
+            # the complex Form Field inherited interface.
+            hasAllCategories
+            ... on PostCategoryCheckboxField {
+              checkboxValues {
+                inputId
+                value
+              }
+            }
+          }
+          # works the same as this:
+          ... on PostCategorySelectField {
+            hasEnhancedUI
+            value
+            hasAllCategories
+          }
         }
       }
     }
@@ -199,7 +201,6 @@ Currently supported form fields:
 - `PostImageField`
 - `PostTagsField`
 - `PostTitleField`
-- `PriceField`
 - `ProductField`
 - `QuantityField`
 - `QuizField`

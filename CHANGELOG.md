@@ -7,6 +7,8 @@
 - ci: adopt @axewp/plugin-infra GitHub workflow conventions.
 - dev: add `FormField::get_source_entry()` and `FormField::with_entry()` to get and set the entry a form field resolves its values from, and an `$entry` argument to `Factory::resolve_form_fields_connection()`.
 - dev: deprecate the `gfEntry` and `gfForm` AppContext keys, and passing a source other than a `Form` model to `Factory::resolve_form_fields_connection()`. They will be removed in the next breaking release. Use `$source->get_source_entry()` for the entry of a form field, and the `FormsLoader` to load its form by `$source->formId`.
+- docs: fix invalid GraphQL examples and incorrect names, and document a workaround for empty `formFields` in Gatsby.
+- docs: correct the default value in the `shouldValidate` description of `updateGfEntry` and `updateGfDraftEntry`.
 - feat: add `ConditionalLogicRule.entryMetaKey` for conditional logic rules that target entry meta.
 - feat: add `currency` and the payment fields (`paymentAmount`, `paymentDate`, `paymentDateGmt`, `paymentMethod`, `paymentStatus`, `transactionId`, `transactionType`) to `GfSubmittedEntry`. The payment fields require the `gravityforms_view_entries` or `gform_full_access` capability.
 - feat: add `FormConfirmation.event` and `FormNotification.cc`.
