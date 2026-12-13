@@ -285,7 +285,7 @@ class EntryObjectMutation {
 
 				foreach ( $files_input as $file ) {
 					// The temporary file is missing when the upload failed, e.g. because it was too large.
-					if ( empty( $file['tmp_name'] ) || ! is_readable( $file['tmp_name'] ) ) {
+					if ( empty( $file['tmp_name'] ) || ! is_uploaded_file( $file['tmp_name'] ) || ! is_readable( $file['tmp_name'] ) ) {
 						throw new UserError(
 							sprintf(
 								// translators: %s: The name of the uploaded file.

@@ -33,6 +33,9 @@ if ( false !== getenv( 'WP_TESTS_DIR' ) ) {
 // Give access to tests_add_filter() function.
 require_once $_test_root . '/includes/functions.php';
 
+// Mock the PHP functions that require real HTTP uploads.
+require_once __DIR__ . '/Helper/functions.php';
+
 // Use the reCAPTCHA test keys: https://developers.google.com/recaptcha/docs/faq .
 define( 'GF_RECAPTCHA_PUBLIC_KEY', '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI' );
 define( 'GF_RECAPTCHA_PRIVATE_KEY', '6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe' );

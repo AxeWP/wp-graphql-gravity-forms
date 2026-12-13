@@ -80,6 +80,7 @@
 - fix: accept values in the number format of the field (e.g. `1.234,5`) when updating Number fields.
 - fix: accept an empty list of `fileUploadValues` on optional single File Upload fields.
 - fix: preserve non-Latin characters in the names of uploaded files.
+- fix: only accept files uploaded with the request in `fileUploadValues` and `imageValues`.
 - tests: Migrate tests from Codeception to PHPUnit.
 
 ## [v0.13.4]
