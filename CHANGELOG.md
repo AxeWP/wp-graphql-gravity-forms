@@ -2,44 +2,45 @@
 
 ## [Unreleased]
 
-- feat: Add compatibility with Gravity Forms 3.x.
 - chore: Align tooling configs with @axewp/plugin-infra.
 - chore: Update tested WordPress version to 7.2.
-- tests: Migrate tests from Codeception to PHPUnit.
 - ci: adopt @axewp/plugin-infra GitHub workflow conventions.
-- fix: sanitize uploaded file names on Gravity Forms < 2.9.18.
-- fix: accept global form IDs in `submitGfForm`.
-- fix: return a readable error when an uploaded file is missing from the server. H/t @aku-benj, @mohanrajr18.
-- fix: resolve `TextAreaField.size` from the Gravity Forms 3 `textareaHeight`. H/t @jmotes, @rickey29
-- feat: add `textareaHeight` to `TextAreaField`, `PostContentField`, `PostExcerptField` and `PostCustomField`, and deprecate their `size` field. Props @jmotes
-- fix: support the Address country codes stored by Gravity Forms 3.0.3+ when reading and submitting `addressValues`.
-- fix: allow submitting US and Canadian Address fields without a `country` on Gravity Forms 3.x.
-- fix: allow `updateGfEntry` to update only the entry meta.
-- fix: add `hasAutocomplete` and `autocompleteAttribute` to `WebsiteField` on Gravity Forms < 2.9.7.
-- fix: allow `multipart/form-data` requests on WPGraphQL 2.5.4+ when WPGraphQL Upload is active.
-- fix: respect `gform_disable_css` in `hasDefaultCss`.
-- fix: ensure draft currency is a string.
-- fix: change entry status in `updateGfEntry` through `GFAPI::update_entry_property()`
-- fix: accept honeypot values in the `submitGfForm` mutation, and pass them to Gravity Forms for validation. H/t @ajoliveau
-- fix: skip form fields with unsupported types types in `formFields` and `connectedFormField`.
 - feat: add `ConditionalLogicRule.entryMetaKey` for conditional logic rules that target entry meta.
-- fix: add the missing `FormPageProgressStyleEnum` (`GRAY`, `SPRING`, `BLUES`, `RAINBOW`), `FormFieldSubLabelPlacementEnum` (`HIDDEN`) and `PhoneFieldFormatEnum` (`FORMATTED`) values, and deprecate `FormPageProgressStyleEnum.GREY` in favor of `GRAY`.
-- fix: support the `greater_than` and `less_than` aliases in conditional logic and notification routing rules.
-- fix: return `null` instead of an error for unsupported rule operators, custom phone format types, and the `fieldId` of conditional logic rules that target entry meta. Unsupported operators and formats log a `graphql_debug()` message with the filter to use to support them.
-- fix:resolve Gravity Forms types in `node( id: )` queries
-- feat: add `GfSettings.hasBackgroundNotifications` and `GfSettings.isAkismetEnabled`.
-- feat: deprecate `GfSettings.isHtml5Enabled`, which Gravity Forms 2.8+ no longer reads, and `GfSettings.recaptcha`, since Gravity Forms 3.x deprecates its built-in reCAPTCHA in favor of the reCAPTCHA Add-On.
 - feat: add `currency` and the payment fields (`paymentAmount`, `paymentDate`, `paymentDateGmt`, `paymentMethod`, `paymentStatus`, `transactionId`, `transactionType`) to `GfSubmittedEntry`. The payment fields require the `gravityforms_view_entries` or `gform_full_access` capability.
-- feat: add deprecation notices for functionality removed in Gravity Forms < 3.0.3.
-- feat: deprecate `canPrepopulate` and `inputName` on `FileUploadField`, which Gravity Forms no longer supports.
-- feat: add `GfForm.columnLayout`, `GfForm.validationPlacement` and `FormField.layoutGroupId`.
 - feat: add `FormConfirmation.event` and `FormNotification.cc`.
-- fix: prevent an undefined array key warning for confirmations without a `pageId`.
+- feat: add `GfForm.columnLayout`, `GfForm.validationPlacement` and `FormField.layoutGroupId`.
+- feat: add `GfSettings.hasBackgroundNotifications` and `GfSettings.isAkismetEnabled`.
+- feat: add `textareaHeight` to `TextAreaField`, `PostContentField`, `PostExcerptField` and `PostCustomField`, and deprecate their `size` field. Props @jmotes
+- feat: Add compatibility with Gravity Forms 3.x.
+- feat: add deprecation notices for functionality removed in Gravity Forms < 3.0.3.
 - feat: add the `GREATER_THAN`, `GREATER_THAN_OR_EQUAL`, `LESS_THAN`, `LESS_THAN_OR_EQUAL` and `NOT_LIKE` operators to `FieldFiltersOperatorEnum`.
 - feat: add the `statusIn` filter to `gfEntries`, `gfSubmittedEntries` and `GfForm.entries`.
-- fix: return entries of every status when filtering entries by `status: ALL`.
-- fix: respect the values of `IN` and `NOT_IN` field filters on Number fields.
+- feat: deprecate `canPrepopulate` and `inputName` on `FileUploadField`, which Gravity Forms no longer supports.
+- feat: deprecate `GfSettings.isHtml5Enabled`, which Gravity Forms 2.8+ no longer reads, and `GfSettings.recaptcha`, since Gravity Forms 3.x deprecates its built-in reCAPTCHA in favor of the reCAPTCHA Add-On.
+- fix: match GFFormDisplay::validate_form_schedule() logic when parsing scheduled dates.
+- fix: accept global form IDs in `submitGfForm`.
+- fix: accept honeypot values in the `submitGfForm` mutation, and pass them to Gravity Forms for validation. H/t @ajoliveau
+- fix: add `hasAutocomplete` and `autocompleteAttribute` to `WebsiteField` on Gravity Forms < 2.9.7.
+- fix: add the missing `FormPageProgressStyleEnum` (`GRAY`, `SPRING`, `BLUES`, `RAINBOW`), `FormFieldSubLabelPlacementEnum` (`HIDDEN`) and `PhoneFieldFormatEnum` (`FORMATTED`) values, and deprecate `FormPageProgressStyleEnum.GREY` in favor of `GRAY`.
+- fix: allow `multipart/form-data` requests on WPGraphQL 2.5.4+ when WPGraphQL Upload is active.
+- fix: allow `updateGfEntry` to update only the entry meta.
+- fix: allow submitting US and Canadian Address fields without a `country` on Gravity Forms 3.x.
+- fix: change entry status in `updateGfEntry` through `GFAPI::update_entry_property()`
+- fix: ensure draft currency is a string.
 - fix: preserve `%` wildcards in `LIKE` field filters when they are followed by characters that look URL-encoded, such as `%default%`.
+- fix: prevent an undefined array key warning for confirmations without a `pageId`.
+- fix: resolve `TextAreaField.size` from the Gravity Forms 3 `textareaHeight`. H/t @jmotes, @rickey29
+- fix: respect `gform_disable_css` in `hasDefaultCss`.
+- fix: respect the values of `IN` and `NOT_IN` field filters on Number fields.
+- fix: return `null` instead of an error for unsupported rule operators, custom phone format types, and the `fieldId` of conditional logic rules that target entry meta. Unsupported operators and formats log a `graphql_debug()` message with the filter to use to support them.
+- fix: return a readable error when an uploaded file is missing from the server. H/t @aku-benj, @mohanrajr18.
+- fix: return entries of every status when filtering entries by `status: ALL`.
+- fix: sanitize uploaded file names on Gravity Forms < 2.9.18.
+- fix: skip form fields with unsupported types types in `formFields` and `connectedFormField`.
+- fix: support the `greater_than` and `less_than` aliases in conditional logic and notification routing rules.
+- fix: support the Address country codes stored by Gravity Forms 3.0.3+ when reading and submitting `addressValues`.
+- fix:resolve Gravity Forms types in `node( id: )` queries
+- tests: Migrate tests from Codeception to PHPUnit.
 
 ## [v0.13.4]
 
