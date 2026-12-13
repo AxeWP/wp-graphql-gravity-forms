@@ -34,6 +34,23 @@ class ChainedSelectFieldTest extends FormFieldTestCase implements FormFieldTestC
 	}
 
 	/**
+	 * Tests that zeros aren't treated as empty values.
+	 */
+	public function testZeroValue(): void {
+		\GFAPI::update_entry_field( $this->entry_id, $this->fields[0]['inputs'][1]['id'], '0' );
+		\GFAPI::update_entry_field( $this->entry_id, $this->fields[0]['inputs'][2]['id'], '' );
+
+		$actual = $this->graphql(
+			[
+				'query'     => 'query( $id: ID! ) { gfEntry( id: $id, idType: DATABASE_ID ) { formFields { nodes { ... on ChainedSelectField { values } } } } }',
+				'variables' => [ 'id' => $this->entry_id ],
+			]
+		);
+
+		$this->assertSame( [ '2015', '0', null ], $actual['data']['gfEntry']['formFields']['nodes'][0]['values'] );
+	}
+
+	/**
 	 * Tests submitting the field values as a draft entry with submitGfForm.
 	 */
 	public function testSubmitDraft(): void {

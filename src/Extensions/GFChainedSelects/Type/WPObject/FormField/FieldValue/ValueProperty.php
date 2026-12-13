@@ -40,7 +40,7 @@ class ValueProperty extends FieldValues {
 
 					return array_map(
 						static function ( $input ) use ( $gf_entry ) {
-							return $gf_entry->entry[ $input['id'] ] ?: null;
+							return self::null_if_blank( $gf_entry->entry[ $input['id'] ] );
 						},
 						$source->inputs
 					);

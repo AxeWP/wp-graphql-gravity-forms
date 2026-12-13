@@ -10,6 +10,8 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\WPInterface\FieldSetting;
 
+use GFCommon;
+
 /**
  * Class - FieldWithBasePrice
  */
@@ -36,7 +38,7 @@ class FieldWithBasePrice extends AbstractFieldSetting {
 			'price'          => [
 				'type'        => 'Float',
 				'description' => static fn () => __( 'The price of the product.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static fn ( $source ) => ! empty( $source->basePrice ) ? floatval( preg_replace( '/[^\d\.]/', '', $source->basePrice ) ) : null,
+				'resolve'     => static fn ( $source ) => ! empty( $source->basePrice ) ? (float) GFCommon::to_number( $source->basePrice ) : null,
 			],
 			'formattedPrice' => [
 				'type'        => 'String',

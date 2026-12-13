@@ -10,6 +10,7 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\WPInterface\FieldChoiceSetting;
 
+use GFCommon;
 use GF_Field;
 use WPGraphQL\GF\Type\WPInterface\FieldChoiceSetting\AbstractFieldChoiceSetting;
 
@@ -74,7 +75,7 @@ class ChoiceWithChoices extends AbstractFieldChoiceSetting {
 		$fields['price']          = [
 			'type'        => 'Float',
 			'description' => static fn () => __( 'The price associated with the choice.', 'wp-graphql-gravity-forms' ),
-			'resolve'     => static fn ( $source ) => ! empty( $source['price'] ) ? floatval( preg_replace( '/[^\d\.]/', '', $source['price'] ) ) : null,
+			'resolve'     => static fn ( $source ) => ! empty( $source['price'] ) ? (float) GFCommon::to_number( $source['price'] ) : null,
 		];
 		$fields['formattedPrice'] = [
 			'type'        => 'String',

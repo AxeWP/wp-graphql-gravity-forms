@@ -54,6 +54,9 @@
 - fix: resolve Gravity Forms types in `node( id: )` queries
 - fix: keep the existing signature file when `updateGfEntry` or `updateGfDraftEntry` fails validation.
 - fix: delete the previous files when `updateGfEntry` replaces or removes the files of a Post Image or File Upload field, unless another entry uses them.
+- fix: return `0` instead of `null` for form field values, and instead of `1` for the product `quantity`.
+- fix: return `null` for the `productValues` of product choice fields without a selection, and keep the submitted product if its choice was removed from the form.
+- fix: parse product and choice `price`s with the currency format, so decimal commas and negative prices are supported.
 - tests: Migrate tests from Codeception to PHPUnit.
 
 ## [v0.13.4]
