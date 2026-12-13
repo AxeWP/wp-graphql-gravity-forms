@@ -34,6 +34,7 @@ use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
 use WPGraphQL\GF\Utils\Compat;
 use WPGraphQL\GF\Utils\Utils;
 use WPGraphQL\Registry\TypeRegistry;
+use WPGraphQL\Utils\QueryAnalyzer;
 
 /**
  * Class - FormFieldRegisty
@@ -108,6 +109,17 @@ class FormFieldRegistry {
 				do_action( 'graphql_gf_after_register_form_field_object', $field, $field_settings, $config );
 				do_action( 'graphql_gf_after_register_form_field_object_' . $field->graphql_single_name, $field, $field_settings, $config );
 			}
+		);
+
+		// WPGraphQL 1.28+ only loads these types for introspection queries, but its query analyzer errors without them.
+		add_action(
+			'graphql_register_types_late',
+			static function ( TypeRegistry $type_registry ) use ( $field ): void {
+				if ( QueryAnalyzer::is_enabled() ) {
+					$type_registry->get_type( $field->graphql_single_name );
+				}
+			},
+			999
 		);
 	}
 
