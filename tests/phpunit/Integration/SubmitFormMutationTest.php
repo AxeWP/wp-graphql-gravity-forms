@@ -435,14 +435,23 @@ class SubmitFormMutationTest extends GFGraphQLTestCase {
 			],
 		];
 
+		// Guests can't submit the form as another user.
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayHasKey( 'errors', $actual );
+		$this->assertSame( 0, \GFAPI::count_entries( $form_id ) );
+
+		// Users with the capability can.
+		wp_set_current_user( $this->admin->ID );
+		$variables['input']['entryMeta']['createdById'] = $this->factory()->user->create();
+
 		$actual = $this->graphql( compact( 'query', 'variables' ) );
 
 		$this->assertArrayNotHasKey( 'errors', $actual );
 		$this->assertEmpty( $actual['data']['submitGfForm']['errors'] );
 		$this->assertEmpty( $actual['data']['submitGfForm']['resumeUrl'] );
 
-		// @todo this is probably unsafe.
-		$this->assertEquals( $this->admin->ID, $actual['data']['submitGfForm']['entry']['createdByDatabaseId'] );
+		$this->assertEquals( $variables['input']['entryMeta']['createdById'], $actual['data']['submitGfForm']['entry']['createdByDatabaseId'] );
 
 		$this->assertEquals( $variables['input']['entryMeta']['dateCreatedGmt'], $actual['data']['submitGfForm']['entry']['dateCreatedGmt'] );
 		$this->assertEquals( $variables['input']['entryMeta']['ip'], $actual['data']['submitGfForm']['entry']['ip'] );

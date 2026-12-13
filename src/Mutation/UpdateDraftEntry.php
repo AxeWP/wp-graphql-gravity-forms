@@ -182,7 +182,7 @@ class UpdateDraftEntry extends AbstractMutation {
 
 		// Update CreatedBy ID.
 		if ( isset( $input['entryMeta']['createdById'] ) ) {
-			$submission['partial_entry']['created_by'] = absint( $input['entryMeta']['createdById'] );
+			$submission['partial_entry']['created_by'] = EntryObjectMutation::get_created_by_id( $input['entryMeta']['createdById'] );
 		}
 
 		// Update Date created.

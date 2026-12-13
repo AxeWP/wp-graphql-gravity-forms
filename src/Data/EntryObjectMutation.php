@@ -317,6 +317,25 @@ class EntryObjectMutation {
 	}
 
 	/**
+	 * Gets the user ID to save as the entry's creator.
+	 *
+	 * Users without the `gravityforms_edit_entries` capability can only use their own ID.
+	 *
+	 * @param int $user_id The `createdById` input value.
+	 *
+	 * @throws \GraphQL\Error\UserError If the user can't set the ID.
+	 */
+	public static function get_created_by_id( int $user_id ): int {
+		$user_id = absint( $user_id );
+
+		if ( get_current_user_id() !== $user_id && ! \GFCommon::current_user_can_any( 'gravityforms_edit_entries' ) ) {
+			throw new UserError( esc_html__( 'Sorry, you do not have permission to change the Entry user.', 'wp-graphql-gravity-forms' ) );
+		}
+
+		return $user_id;
+	}
+
+	/**
 	 * Gets the `gform_uploaded_files` payload for a file moved to the Gravity Forms temp directory.
 	 *
 	 * Gravity Forms generates the temp filename, and the `hash` it requires (since 3.1.2) to accept the file.
