@@ -20,14 +20,14 @@ The `fieldValues` input takes an array of objects containing the `id` of the fie
 | `emailValues` _( obj )_                                                 | `EmailField`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `confirmationValue` <br/> `value`                                                                           |
 | `fileUploadValues` _( [ Upload ] )_<sup>[2](#uploadNote)</sup>          | `FileUploadField`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | See [Submitting File Uploads](#submitting-file-uploads)                                                     |
 | `listValues` _( [ obj ] )_                                              | `ListField`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `rowValues` _( [ String ] )_                                                                                |
-| `nameValues` _( obj )_                                                  | `NameField`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `first` <br> `last` <br> `midele` <br> `prefix` <br> `suffix`                                               |
-| `postImageValues` _( obj )_ <sup>[2](#uploadNote)</sup>                 | `PostImageField`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `altText` <br> `caption` <br> `description` <br> `image` _(Upload)<sup>[2](#uploadNote)</sup>_ <br> `title` |
+| `nameValues` _( obj )_                                                  | `NameField`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `first` <br> `last` <br> `middle` <br> `prefix` <br> `suffix`                                               |
+| `imageValues` _( obj )_ <sup>[2](#uploadNote)</sup>                     | `PostImageField`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `altText` <br> `caption` <br> `description` <br> `image` _(Upload)<sup>[2](#uploadNote)</sup>_ <br> `title` |
 | `productValues` _( obj )_ <sup>[3](#productNote)</sup>                  | `ProductField`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `price` <br> `quantity`                                                                                     |
 | `value` _( string )_                                                    | `CaptchaField` <sup>[4](#captchaNote)</sup><br> `ConsentField`<sup>[5](#consentNote)</sup> <br> `DateField` <br> `HiddenField` <br> `NumberField` <br> `PhoneField` <br> `PostContentField` <br> `PostExcerptField` <br> `PostTitleField` <br> `QuizField` <sup>[6](#quizNote)</sup><br> `RadioField` <sup>[7](#radioNote)</sup><br> `SelectField` <br> `SignatureField` <br> `TextAreaField` <br> `TextField` <br> `TimeField` <br> `WebsiteField` <br> _Also used by default for custom fields._ | n/a                                                                                                         |
 | `values` _( [ string ] )_                                               | `MultiSelectField` <br> `PostCategoryField` <br> `PostCustomField` <br> `PostTagsField`                                                                                                                                                                                                                                                                                                                                                                                                            | n/a                                                                                                         |
 
 <a name="chainedSelectNote">1</a>: In order to use `chainedSelectValues` you must install and activate [Gravity Forms Chained Selects](https://www.gravityforms.com/add-ons/chained-selects/).<br>
-<a name="uploadNote">2</a>: In order to use `fileUploadValues` or `postImageValues` , you must install and activate [WPGraphQL Upload](https://github.com/dre1080/wp-graphql-upload). See [Submitting File Uploads](#submitting-file-uploads) below.<br>
+<a name="uploadNote">2</a>: In order to use `fileUploadValues` or `imageValues` , you must install and activate [WPGraphQL Upload](https://github.com/dre1080/wp-graphql-upload). See [Submitting File Uploads](#submitting-file-uploads) below.<br>
 <a name="productNote">3</a>: There are multiple types of [Gravity Forms Product Fields](https://docs.gravityforms.com/product/), each with their own input requirements. See [Submitting Product Fields](#submitting-product-fields) below.
 <a name="captchaNote">4</a>: The `value` for a `Captcha` field is its validation token. See [Captcha Validation](#captcha-validation) below.<br>
 <a name="consentNote">5</a>: The `value` for a `Consent` field treats any truthy string value as `true`, and an empty string (or no submission value) as `false`.<br>
@@ -37,13 +37,13 @@ The `fieldValues` input takes an array of objects containing the `id` of the fie
 ### Example Mutation
 
 ```graphql
-{
+mutation {
   submitGfForm(
     input: {
       id: 50
-      entryMeta {
+      entryMeta: {
         createdById: 1 # The user ID.
-        ip: ""         # IP address
+        ip: "" # IP address
       }
       fieldValues: [
         {
@@ -121,13 +121,14 @@ The `fieldValues` input takes an array of objects containing the `id` of the fie
     confirmation {
       type
       message # The message HTML - if the confirmation type is a "MESSAGE".
-      url     # The redirect URL - if the confirmation type is a "REDIRECT".
+      url # The redirect URL - if the confirmation type is a "REDIRECT".
     }
     errors {
       id # The field ID that failed validation.
       message
-      connectedFormField { # The full FormField object if you need more info.
-        database
+      connectedFormField {
+        # The full FormField object if you need more info.
+        databaseId
         type
       }
     }
@@ -159,7 +160,7 @@ If the field is NOT updated successfully, such as when a field validation error 
     "id": "1",
     "message": "The text entered exceeds the maximum number of characters.",
     "connectedFormField": {
-      "database": 1,
+      "databaseId": 1,
       "type": "TEXT"
     }
   }
@@ -173,7 +174,7 @@ As of v0.11.0, WPGraphQL for Gravity Forms supports server-side captcha validati
 To validate a reCAPTCHA field, you need to [fetch the captcha response token](https://developers.google.com/recaptcha/docs/verify), and pass that to the field's `value` input argument:
 
 ```graphql
-mutation submit( $token: String ) {
+mutation submit($token: String) {
   submitGfForm(
     input: {
       id: 50
@@ -184,7 +185,7 @@ mutation submit( $token: String ) {
           id: 1
           value: $token # The google reCAPTCHA response token.
         }
-      }
+      ]
     }
   ) {
     errors {
@@ -195,7 +196,9 @@ mutation submit( $token: String ) {
       message
     }
     entry {
-      databaseId
+      ... on GfSubmittedEntry {
+        databaseId
+      }
     }
   }
 }
@@ -230,7 +233,9 @@ mutation submit($honeypot: String) {
       message
     }
     entry {
-      databaseId
+      ... on GfSubmittedEntry {
+        databaseId
+      }
     }
   }
 }
@@ -247,7 +252,7 @@ If the honeypot has a value, the result depends on the form's honeypot setting i
 
 ## Submitting File Uploads
 
-To enable WPGraphQL support for submitting files (via the `fileUploadValues` or `postImageValues` inputs ), you must first install and activate the [WPGraphQL Upload](https://github.com/dre1080/wp-graphql-upload) extension, which will add the `Upload` scalar type to the GraphQL schema.
+To enable WPGraphQL support for submitting files (via the `fileUploadValues` or `imageValues` inputs ), you must first install and activate the [WPGraphQL Upload](https://github.com/dre1080/wp-graphql-upload) extension, which will add the `Upload` scalar type to the GraphQL schema.
 
 > [!NOTE]
 >
@@ -260,7 +265,7 @@ To enable WPGraphQL support for submitting files (via the `fileUploadValues` or 
 ### Example Mutation
 
 ```graphql
-mutation submit( $exampleUploads: [ Upload ], $exampleImageUpload: Upload ){
+mutation submit($exampleUploads: [Upload], $exampleImageUpload: Upload!) {
   submitGfForm(
     input: {
       id: 50
@@ -274,7 +279,7 @@ mutation submit( $exampleUploads: [ Upload ], $exampleImageUpload: Upload ){
         {
           # PostImage field
           id: 2
-          postImageValues {
+          imageValues: {
             altText: "Some alt text"
             caption: "Some caption"
             image: $exampleImageUpload # The Upload object
@@ -293,7 +298,9 @@ mutation submit( $exampleUploads: [ Upload ], $exampleImageUpload: Upload ){
       message
     }
     entry {
-      databaseId
+      ... on GfSubmittedEntry {
+        databaseId
+      }
     }
   }
 }
@@ -371,7 +378,9 @@ mutation submit {
       message
     }
     entry {
-      databaseId
+      ... on GfSubmittedEntry {
+        databaseId
+      }
     }
   }
 }
@@ -414,7 +423,9 @@ mutation submit {
     }
     entry {
       # Will only be returned if the `targetPage` is greater than the number of pages in the form.
-      databaseId
+      ... on GfSubmittedEntry {
+        databaseId
+      }
     }
     targetPageNumber # The page number to navigate to. Will be the same as the `sourcePage` if validation fails, and different than the `targetPage` if the `targetPage` is not available.
     targetPageFormFields {

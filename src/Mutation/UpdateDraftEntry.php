@@ -71,7 +71,7 @@ class UpdateDraftEntry extends AbstractMutation {
 			],
 			'shouldValidate' => [
 				'type'        => 'Boolean',
-				'description' => static fn () => __( 'Whether the field values should be validated on submission. Defaults to false.', 'wp-graphql-gravity-forms' ),
+				'description' => static fn () => __( 'Whether the field values should be validated on submission. Defaults to true.', 'wp-graphql-gravity-forms' ),
 			],
 		];
 	}

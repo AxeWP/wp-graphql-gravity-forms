@@ -49,11 +49,9 @@ The code comments in the example query below shows how you can fetch and filter 
     first: 10
     after: "YXJyYXljb25uZWN0aW9uOjM=" # Or pass null to start from the beginning.
     where: {
-      # List of all the form IDs to include.
-      formIds: [1]
       # Sort fields in ascending order by title
-      orderby: { order: ASC, field: "title" }
-      # Show only active forms.
+      orderby: { order: ASC, column: TITLE }
+      # Show only active forms. Can't be combined with `formIds`, which takes a list of form IDs.
       status: ACTIVE
     }
   ) {
@@ -72,8 +70,8 @@ The code comments in the example query below shows how you can fetch and filter 
           nodes {
             type
             databaseId
-            cssClass
             ... on TextField {
+              cssClass
               label
             }
           }
@@ -97,7 +95,7 @@ When coupled with [WPGraphQL Content Blocks](https://github.com/wpengine/wp-grap
 ### Example Query
 
 ```graphql
-{
+query getPostForm($post_id: ID!) {
   post(id: $post_id, idType: DATABASE_ID) {
     databaseId
     editorBlocks {

@@ -23,8 +23,8 @@ This method is best if you have a small form with a limited number of field type
       nodes {
         databaseId
         type
-        cssClass
         ... on TextField {
+          cssClass
           description
           label
           isRequired
@@ -130,7 +130,7 @@ As of v0.10.0, all `formFields` have access to the `value` GraphQL field, which 
 | `addressValues` _( obj )_        | `AddressField`                                                                                              | `city` <br> `country` <br> `lineTwo` <br> `state` <br> `street` <br> `zip`                                              |
 | `checkboxValues` _( [ obj ] )_   | `CheckboxField`                                                                                             | `connectedChoice` _( GfFieldChoice )_ <br> `connectedInput` _(GfFieldInput)_ <br>`inputId` <br> `text` <br> `value`     |
 | `fileUploadValues` _( [ obj ] )_ | `FileUploadField`                                                                                           | `basePath` <br> `baseUrl` <br> `filename` <br> `url`                                                                    |
-| `imageValues` _( obj )_          | `ImageField`                                                                                                | `altText` <br> `basePath` <br> `baseUrl` <br> `caption` <br> `description` <br> `filename` <br> `title` <br> `url` <br> |
+| `imageValues` _( obj )_          | `PostImageField`                                                                                            | `altText` <br> `basePath` <br> `baseUrl` <br> `caption` <br> `description` <br> `filename` <br> `title` <br> `url` <br> |
 | `listValues` _( [ obj ] )_       | `ListField`                                                                                                 | `values` _( [ string ] )_                                                                                               |
 | `nameValues` _( obj )_           | `NameField`                                                                                                 | `first` <br> `last` <br> `middle` <br> `prefix` <br> `suffix`                                                           |
 | `timeValues` _( obj )_           | `TimeField`                                                                                                 | `amPm` <br> `displayValue` <br> `hours` <br> `minutes`                                                                  |
@@ -140,7 +140,7 @@ As of v0.10.0, all `formFields` have access to the `value` GraphQL field, which 
 
 ```graphql
 {
-  gfEntry(id: 1, idType: DATABASE_ID) {
+  gfSubmittedEntry(id: 1, idType: DATABASE_ID) {
     databaseId
     formFields(first: 300) {
       nodes {
@@ -148,8 +148,10 @@ As of v0.10.0, all `formFields` have access to the `value` GraphQL field, which 
           checkboxValues {
             inputId
             value
-            ... on CheckboxFieldChoice {
-              isSelected
+            connectedChoice {
+              ... on CheckboxFieldChoice {
+                isSelected
+              }
             }
           }
         }
@@ -177,18 +179,18 @@ The code comments in the example query below explain how you can get a filtered 
 
 ```graphql
 {
-  gfEntry(id: 1, idType: DATABASE_ID) {
+  gfSubmittedEntry(id: 1, idType: DATABASE_ID) {
     databaseId
     formFields(
       first: 300
       after: "YXJyYXljb25uZWN0aW9uOjI=" # Or pass null to start from the beginning.
       where: {
         # Return a specific list of form fields.
-        ids: [1,4,8]
+        ids: [1, 4, 8]
         # Find form fields by their `adminLabel`.
-        adminLabels: ['projectID', 'mylabel']
+        adminLabels: ["projectID", "mylabel"]
         # Filter form fields by field types.
-        fieldTypes: [ ADDRESS, MULTISELECT, TEXTAREA ]
+        fieldTypes: [ADDRESS, MULTISELECT, TEXTAREA]
         # Filter form fields by the page number in multi-page forms.
         pageNumber: 2
       }
