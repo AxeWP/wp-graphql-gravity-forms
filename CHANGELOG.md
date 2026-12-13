@@ -24,6 +24,7 @@
 - fix: save the `entryMeta.dateCreatedGmt` of `updateGfDraftEntry`.
 - fix: keep the `ip`, `sourceUrl` and `userAgent` saved to a draft when submitting it, instead of those of the GraphQL request. The `ip` isn't kept if the form is set not to save IP addresses.
 - fix: ignore the `entryMeta.ip` of `submitGfForm` if the form is set not to save IP addresses.
+- fix: Pass form and entry IDs to WPGatsby as integers to prevent form submission errors.
 - fix: match GFFormDisplay::validate_form_schedule() logic when parsing scheduled dates.
 - fix: resolve the form fields, values and order summary of each entry when querying multiple entries in the same request, including entries from different forms.
 - fix: resolve `quizResults`, `personalData`, `connectedProductField`, `targetPageFormFields` and form field values that depend on the form, such as calculated prices, from their own form when querying multiple forms in the same request.
