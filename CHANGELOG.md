@@ -19,6 +19,10 @@
 - feat: add the `statusIn` filter to `gfEntries`, `gfSubmittedEntries` and `GfForm.entries`.
 - feat: deprecate `canPrepopulate` and `inputName` on `FileUploadField`, which Gravity Forms no longer supports.
 - feat: deprecate `GfSettings.isHtml5Enabled`, which Gravity Forms 2.8+ no longer reads, and `GfSettings.recaptcha`, since Gravity Forms 3.x deprecates its built-in reCAPTCHA in favor of the reCAPTCHA Add-On.
+- fix: let users view the entries they submitted.
+- fix: return the `createdById` of draft entries, and `null` for the creator of guest drafts.
+- fix: save the `entryMeta.dateCreatedGmt` of `updateGfDraftEntry`.
+- fix: keep the `ip`, `sourceUrl` and `userAgent` saved to a draft when submitting it, instead of those of the GraphQL request. The `ip` isn't kept if the form is set not to save IP addresses.
 - fix: ignore the `entryMeta.ip` of `submitGfForm` if the form is set not to save IP addresses.
 - fix: match GFFormDisplay::validate_form_schedule() logic when parsing scheduled dates.
 - fix: resolve the form fields, values and order summary of each entry when querying multiple entries in the same request, including entries from different forms.

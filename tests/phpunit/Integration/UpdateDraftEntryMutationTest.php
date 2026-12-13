@@ -133,4 +133,114 @@ class UpdateDraftEntryMutationTest extends GFGraphQLTestCase {
 			}
 		';
 	}
+
+	/**
+	 * Tests that the entry meta saved to a draft is returned, and kept when the draft is submitted.
+	 */
+	public function testDraftEntryMeta(): void {
+		$token = $this->factory->draft_entry->create(
+			[
+				'form_id'    => $this->form_id,
+				'created_by' => 'NULL',
+			]
+		);
+
+		$fields = 'createdById createdByDatabaseId dateCreatedGmt ip sourceUrl userAgent';
+
+		wp_set_current_user( 0 );
+		$query     = "query( \$id: ID! ) { gfDraftEntry( id: \$id, idType: RESUME_TOKEN ) { {$fields} } }";
+		$variables = [ 'id' => $token ];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertNotNull( $actual['data']['gfDraftEntry'] );
+
+		// Drafts created by guests have no user.
+		$this->assertNull( $actual['data']['gfDraftEntry']['createdById'] );
+		$this->assertNull( $actual['data']['gfDraftEntry']['createdByDatabaseId'] );
+
+		wp_set_current_user( $this->admin->ID );
+		$query     = "mutation( \$input: UpdateGfDraftEntryInput! ) { updateGfDraftEntry( input: \$input ) { draftEntry { {$fields} } errors { message } } }";
+		$meta      = [
+			'createdById'    => $this->admin->ID,
+			'dateCreatedGmt' => '2024-03-15 01:02:03',
+			'ip'             => '192.0.2.1',
+			'sourceUrl'      => 'https://wordpress.org/form',
+			'userAgent'      => 'Draft agent',
+		];
+		$variables = [
+			'input' => [
+				'id'          => $token,
+				'idType'      => 'RESUME_TOKEN',
+				'entryMeta'   => $meta,
+				'fieldValues' => [
+					[
+						'id'    => $this->fields[0]['id'],
+						'value' => 'Draft',
+					],
+				],
+			],
+		];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+
+		$draft = $actual['data']['updateGfDraftEntry']['draftEntry'];
+		$this->assertSame( \GraphQLRelay\Relay::toGlobalId( 'user', (string) $this->admin->ID ), $draft['createdById'] );
+		$this->assertSame( $this->admin->ID, $draft['createdByDatabaseId'] );
+		$this->assertSame( $meta['dateCreatedGmt'], $draft['dateCreatedGmt'] );
+
+		$query     = 'mutation( $input: SubmitGfDraftEntryInput! ) { submitGfDraftEntry( input: $input ) { entry { databaseId ip sourceUrl userAgent } errors { message } } }';
+		$variables = [
+			'input' => [
+				'id'     => $token,
+				'idType' => 'RESUME_TOKEN',
+			],
+		];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+
+		$entry = $actual['data']['submitGfDraftEntry']['entry'];
+		$this->assertSame( [ $meta['ip'], $meta['sourceUrl'], $meta['userAgent'] ], [ $entry['ip'], $entry['sourceUrl'], $entry['userAgent'] ] );
+
+		$this->factory->entry->delete( $entry['databaseId'] );
+	}
+
+	/**
+	 * Tests that the IP address of the draft isn't kept if the form now prevents it.
+	 */
+	public function testSubmitDraftEntryWithPreventedIp(): void {
+		$token = $this->factory->draft_entry->create(
+			[
+				'form_id'      => $this->form_id,
+				'entry'        => [
+					'ip'                   => '192.0.2.1',
+					$this->fields[0]['id'] => 'value1',
+				],
+				'field_values' => [
+					'input_' . $this->fields[0]['id'] => 'value1',
+				],
+			]
+		);
+
+		$this->factory->form->update_object( $this->form_id, [ 'personalData' => [ 'preventIP' => true ] ] );
+
+		wp_set_current_user( $this->admin->ID );
+
+		$query     = 'mutation( $input: SubmitGfDraftEntryInput! ) { submitGfDraftEntry( input: $input ) { entry { databaseId } errors { message } } }';
+		$variables = [
+			'input' => [
+				'id'     => $token,
+				'idType' => 'RESUME_TOKEN',
+			],
+		];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+
+		$entry_id = $actual['data']['submitGfDraftEntry']['entry']['databaseId'];
+		$this->assertEmpty( \GFAPI::get_entry( $entry_id )['ip'] );
+
+		$this->factory->entry->delete( $entry_id );
+	}
 }
