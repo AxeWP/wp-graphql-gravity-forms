@@ -891,4 +891,113 @@ class EntryConnectionQueriesTest extends GFGraphQLTestCase {
 		$this->assertTrue( $actual['data']['gfSubmittedEntries']['nodes'][0]['isRead'] );
 		$this->assertTrue( $actual['data']['gfSubmittedEntries']['nodes'][0]['isStarred'] );
 	}
+
+	/**
+	 * Tests that `orderby` sorts by the field, instead of by the entry ID.
+	 */
+	public function testEntriesQueryWithOrderbyField(): void {
+		wp_set_current_user( $this->admin->ID );
+
+		$field_id = $this->fields[0]['id'];
+
+		// Pairs of entries have the same value, and the values are in the opposite order of the IDs.
+		foreach ( $this->entry_ids as $index => $entry_id ) {
+			\GFAPI::update_entry_field( $entry_id, $field_id, (string) ( 9 - intdiv( $index, 2 ) ) );
+			\GFAPI::update_entry_property( $entry_id, 'date_created', sprintf( '2020-01-0%d 00:00:00', 9 - intdiv( $index, 2 ) ) );
+		}
+
+		$query = '
+			query testOrderby( $formIds: [ID], $orderby: EntriesConnectionOrderbyInput, $last: Int ) {
+				gfSubmittedEntries( last: $last, where: { formIds: $formIds, orderby: $orderby } ) {
+					nodes { databaseId }
+				}
+			}
+		';
+
+		[ $a, $b, $c, $d, $e, $f ] = $this->entry_ids;
+		$ascending                 = [ $e, $f, $c, $d, $a, $b ];
+
+		foreach ( [ 'date_created', (string) $field_id ] as $field ) {
+			foreach ( [ 'ASC', 'DESC' ] as $order ) {
+				$expected = 'ASC' === $order ? $ascending : array_reverse( $ascending );
+
+				$variables = [
+					'formIds' => [ $this->form_id ],
+					'orderby' => compact( 'field', 'order' ),
+				];
+
+				$actual = $this->graphql( compact( 'query', 'variables' ) );
+				$this->assertEquals( $expected, array_column( $actual['data']['gfSubmittedEntries']['nodes'], 'databaseId' ) );
+
+				$variables['last'] = 2;
+				$actual            = $this->graphql( compact( 'query', 'variables' ) );
+				$this->assertEquals( array_slice( $expected, -2 ), array_column( $actual['data']['gfSubmittedEntries']['nodes'], 'databaseId' ) );
+			}
+		}
+	}
+
+	/**
+	 * Tests that `fieldFiltersMode: ANY` only applies to the field filters.
+	 */
+	public function testIsReadWithAnyFieldFilter(): void {
+		wp_set_current_user( $this->admin->ID );
+
+		$field_id = $this->fields[0]['id'];
+
+		\GFAPI::update_entry_field( $this->entry_ids[0], $field_id, 'one' );
+		\GFAPI::update_entry_field( $this->entry_ids[1], $field_id, 'two' );
+		\GFAPI::update_entry_property( $this->entry_ids[1], 'is_read', 1 );
+		\GFAPI::update_entry_property( $this->entry_ids[2], 'is_read', 1 );
+
+		$query = '
+			query( $where: RootQueryToGfEntryConnectionWhereArgs ) {
+				gfEntries( where: $where ) {
+					nodes { ... on GfSubmittedEntry { databaseId } }
+				}
+			}
+		';
+
+		$variables = [
+			'where' => [
+				'formIds'          => [ $this->form_id ],
+				'isRead'           => true,
+				'fieldFiltersMode' => 'ANY',
+				'fieldFilters'     => [
+					[
+						'key'          => (string) $field_id,
+						'operator'     => 'IS',
+						'stringValues' => [ 'one' ],
+					],
+					[
+						'key'          => (string) $field_id,
+						'operator'     => 'IS',
+						'stringValues' => [ 'two' ],
+					],
+				],
+			],
+		];
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertEquals( [ $this->entry_ids[1] ], array_column( $actual['data']['gfEntries']['nodes'], 'databaseId' ) );
+	}
+
+	/**
+	 * Tests that unsupported entry types return an error, instead of submitted entries.
+	 */
+	public function testUnsupportedEntryType(): void {
+		wp_set_current_user( $this->admin->ID );
+
+		$query = 'query( $type: EntryTypeEnum ) { gfEntries( where: { entryType: $type } ) { nodes { id } } }';
+
+		$variables = [ 'type' => 'DRAFT' ];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+		$this->assertSame( 'Only lists of `SUBMITTED` entries may currently be queried.', $actual['errors'][0]['message'] );
+
+		$variables = [ 'type' => 'SUBMITTED' ];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertCount( 6, $actual['data']['gfEntries']['nodes'] );
+	}
 }

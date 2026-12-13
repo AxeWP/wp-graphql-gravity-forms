@@ -254,6 +254,66 @@ class EntryConnectionPaginationTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests going back with a cursor from a forward query, and the other way around.
+	 */
+	public function testChangingPaginationDirection(): void {
+		wp_set_current_user( $this->admin->ID );
+
+		$query   = $this->getQuery();
+		$entries = \GFAPI::get_entries( 0 );
+
+		// Get the first page.
+		$variables = [ 'first' => 4 ];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+		$cursors   = array_column( $actual['data']['gfEntries']['edges'], 'cursor' );
+
+		// Go back from the last entry on the page.
+		$variables = [
+			'last'   => 2,
+			'before' => $cursors[3],
+		];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertValidPagination( array_slice( $entries, 1, 2 ), $actual );
+		$this->assertTrue( $actual['data']['gfEntries']['pageInfo']['hasPreviousPage'] );
+		$this->assertTrue( $actual['data']['gfEntries']['pageInfo']['hasNextPage'] );
+
+		// Go forward again, with a cursor from the backward query.
+		$variables = [
+			'first' => 2,
+			'after' => $actual['data']['gfEntries']['pageInfo']['endCursor'],
+		];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertValidPagination( array_slice( $entries, 3, 2 ), $actual );
+
+		// There's nothing before the first entry.
+		$variables = [
+			'last'   => 2,
+			'before' => $cursors[0],
+		];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertSame( [], $actual['data']['gfEntries']['nodes'] );
+	}
+
+	/**
+	 * Tests that `after` works without `first`.
+	 */
+	public function testAfterWithoutFirst(): void {
+		wp_set_current_user( $this->admin->ID );
+
+		$query     = $this->getQuery();
+		$variables = [ 'first' => 4 ];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$variables = [ 'after' => $actual['data']['gfEntries']['pageInfo']['endCursor'] ];
+		$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertValidPagination( array_slice( \GFAPI::get_entries( 0 ), 4, 2 ), $actual );
+	}
+
+	/**
 	 * Common asserts for testing pagination.
 	 *
 	 * @param array $expected An array of the results from WordPress. When testing backwards pagination, the order of this array should be reversed.

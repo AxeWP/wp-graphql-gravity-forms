@@ -130,9 +130,9 @@ class FormsConnectionResolver extends AbstractConnectionResolver {
 		$queried = $this->get_query();
 		$ids     = ! empty( $queried ) ? array_keys( $queried ) : [];
 
-		// If we're going backwards, we need to reverse the array.
+		// If we're going backwards (and not querying specific IDs), we need to reverse the array.
 		$args = $this->get_args();
-		if ( ! empty( $args['last'] ) ) {
+		if ( ! empty( $args['last'] ) && empty( $this->get_query_args()['form_ids'] ) ) {
 			$ids = array_reverse( $ids );
 		}
 
