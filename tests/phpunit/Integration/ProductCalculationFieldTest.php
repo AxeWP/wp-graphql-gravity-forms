@@ -49,6 +49,68 @@ class ProductCalculationFieldTest extends FormFieldTestCase implements FormField
 	}
 
 	/**
+	 * Tests that each calculated price uses the form of its own entry.
+	 */
+	public function testCalculatedPriceForMultipleForms(): void {
+		// Use a field ID that isn't on the other form, since Gravity Forms calculates fields missing from the form as 0.
+		$fields                        = $this->generate_fields();
+		$fields[0]->id                 = 5;
+		$fields[0]->inputs             = [ [ 'id' => '5.1' ], [ 'id' => '5.2' ], [ 'id' => '5.3' ] ];
+		$fields[0]->calculationFormula = '{:5.3} * 3';
+
+		$form_id  = $this->factory->form->create( array_merge( [ 'fields' => $fields ], $this->form_args ) );
+		$entry_id = $this->factory->entry->create(
+			[
+				'form_id' => $form_id,
+				'5.1'     => 'Other product',
+				'5.2'     => '$3.00',
+				'5.3'     => '1',
+			]
+		);
+
+		$query = '
+			query {
+				gfEntries {
+					nodes {
+						... on GfSubmittedEntry {
+							databaseId
+						}
+						formFields {
+							nodes {
+								... on ProductCalculationField {
+									productValues {
+										price
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		';
+
+		$actual = $this->graphql( compact( 'query' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+
+		$prices = [];
+		foreach ( $actual['data']['gfEntries']['nodes'] as $node ) {
+			$prices[ $node['databaseId'] ] = $node['formFields']['nodes'][0]['productValues']['price'];
+		}
+
+		$this->assertEquals(
+			[
+				$this->entry_id => '$2.00',
+				$entry_id       => '$3.00',
+			],
+			$prices
+		);
+
+		$this->factory->entry->delete( $entry_id );
+		$this->factory->form->delete( $form_id );
+	}
+
+	/**
 	 * Sets the correct Field Helper.
 	 */
 	public function field_helper() {

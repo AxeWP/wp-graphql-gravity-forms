@@ -23,6 +23,7 @@ use WPGraphQL\Model\Model;
  *
  * @property array<string,mixed>[] $choices    The choices for the field.
  * @property int                   $databaseId The database ID of the field.
+ * @property int                   $formId     The database ID of the form the field belongs to.
  * @property string                $id         The global Relay ID of the field.
  * @property array<string,mixed>[] $inputs     The inputs for the field.
  * @property string                $inputType  The input type of the field.
@@ -55,6 +56,13 @@ class FormField extends Model {
 	 * @var array<string,mixed>
 	 */
 	protected $form;
+
+	/**
+	 * The entry the field's values are resolved from.
+	 *
+	 * @var \WPGraphQL\GF\Model\SubmittedEntry|\WPGraphQL\GF\Model\DraftEntry|null
+	 */
+	protected $source_entry = null;
 
 	/**
 	 * Form constructor.
@@ -128,6 +136,29 @@ class FormField extends Model {
 		}
 
 		return null;
+	}
+
+	/**
+	 * Gets a copy of the field that resolves its values from the provided entry.
+	 *
+	 * The loader shares the same model between all the entries in a request.
+	 *
+	 * @param \WPGraphQL\GF\Model\SubmittedEntry|\WPGraphQL\GF\Model\DraftEntry $entry The entry model.
+	 */
+	public function with_entry( $entry ): self {
+		$field               = clone $this;
+		$field->source_entry = $entry;
+
+		return $field;
+	}
+
+	/**
+	 * Gets the entry the field's values are resolved from.
+	 *
+	 * @return \WPGraphQL\GF\Model\SubmittedEntry|\WPGraphQL\GF\Model\DraftEntry|null
+	 */
+	public function get_source_entry() {
+		return $this->source_entry;
 	}
 
 	/**

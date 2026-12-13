@@ -67,6 +67,111 @@ class EntryConnectionQueriesTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests that each entry resolves its own form field values.
+	 */
+	public function testEntriesWithFormFieldValues(): void {
+		// Use another field ID, so values can't be read from the wrong form.
+		$other_field    = $this->factory->field->create( array_merge( $this->text_field_helper->values, [ 'id' => 7 ] ) );
+		$other_form_id  = $this->factory->form->create( array_merge( [ 'fields' => [ $other_field ] ], $this->tester->getFormDefaultArgs() ) );
+		$other_entry_id = $this->factory->entry->create(
+			[
+				'form_id' => $other_form_id,
+				'7'       => 'Other form',
+			]
+		);
+
+		foreach ( $this->entry_ids as $index => $entry_id ) {
+			\GFAPI::update_entry_field( $entry_id, $this->fields[0]['id'], "Entry {$index}" );
+		}
+
+		$query = '
+			query {
+				gfEntries( first: 20 ) {
+					nodes {
+						... on GfSubmittedEntry {
+							databaseId
+						}
+						formFields {
+							nodes {
+								databaseId
+								... on TextField {
+									value
+								}
+							}
+						}
+					}
+				}
+			}
+		';
+
+		$actual = $this->graphql( compact( 'query' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+
+		$values = [];
+		foreach ( $actual['data']['gfEntries']['nodes'] as $node ) {
+			$values[ $node['databaseId'] ] = array_column( $node['formFields']['nodes'], 'value', 'databaseId' );
+		}
+
+		$expected = [ $other_entry_id => [ 7 => 'Other form' ] ];
+		foreach ( $this->entry_ids as $index => $entry_id ) {
+			$expected[ $entry_id ] = [ $this->fields[0]['id'] => "Entry {$index}" ];
+		}
+
+		$this->assertEquals( $expected, $values );
+
+		$this->factory->entry->delete( $other_entry_id );
+		$this->factory->form->delete( $other_form_id );
+	}
+
+	/**
+	 * Tests that form fields still resolve values from the deprecated `gfEntry` AppContext key.
+	 */
+	public function testFormFieldValuesFromDeprecatedContextEntry(): void {
+		// Resolves the form fields like extensions did before `$entry` was added to the Factory.
+		add_action(
+			'graphql_register_types',
+			static function () {
+				register_graphql_connection(
+					[
+						'fromType'      => 'GfSubmittedEntry',
+						'toType'        => 'FormField',
+						'fromFieldName' => 'legacyFormFields',
+						'resolve'       => static function ( $source, array $args, \WPGraphQL\AppContext $context, \GraphQL\Type\Definition\ResolveInfo $info ) {
+							\WPGraphQL\GF\Utils\Compat::set_app_context( $context, 'gfEntry', $source );
+
+							$form = $context->get_loader( \WPGraphQL\GF\Data\Loader\FormsLoader::$name )->load( $source->formDatabaseId );
+
+							return \WPGraphQL\GF\Data\Factory::resolve_form_fields_connection( $form, $args, $context, $info );
+						},
+					]
+				);
+			}
+		);
+
+		$query     = '
+			query( $id: ID! ) {
+				gfSubmittedEntry( id: $id, idType: DATABASE_ID ) {
+					legacyFormFields {
+						nodes {
+							... on TextField {
+								value
+							}
+						}
+					}
+				}
+			}
+		';
+		$variables = [ 'id' => $this->entry_ids[0] ];
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( 'This is a default Text entry.', $actual['data']['gfSubmittedEntry']['legacyFormFields']['nodes'][0]['value'] );
+		$this->assertStringContainsString( '`gfEntry` AppContext key, which is deprecated', wp_json_encode( array_column( $actual['extensions']['debug'] ?? [], 'message' ) ) );
+	}
+
+	/**
 	 * Tests `gfEntries`.
 	 */
 	public function testEntriesQuery(): void {

@@ -103,11 +103,15 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 				],
 				'description'      => static fn () => __( 'The entries submitted to the form.', 'wp-graphql-gravity-forms' ),
 				'resolve'          => static function ( $source, array $args, AppContext $context, ResolveInfo $info ) {
+					// Deprecated, for extensions that read the AppContext. @todo Remove in the next breaking release.
 					Compat::set_app_context( $context, 'gfForm', $source );
 
 					$args['where']['formIds'] = $source->databaseId;
 
-					return Factory::resolve_entries_connection( $source, $args, $context, $info );
+					// Pass the form to the connection's fields, since it can have no entries.
+					return Factory::resolve_entries_connection( $source, $args, $context, $info )->then(
+						static fn ( $connection ) => array_merge( $connection, [ 'gf_form' => $source ] )
+					);
 				},
 			],
 			'formFields' => [
@@ -115,6 +119,7 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 				'description'    => static fn () => __( 'The form fields associated with the form.', 'wp-graphql-gravity-forms' ),
 				'connectionArgs' => FormFieldsConnection::get_filtered_connection_args(),
 				'resolve'        => static function ( $source, array $args, AppContext $context, ResolveInfo $info ) {
+					// Deprecated, for extensions that read the AppContext. @todo Remove in the next breaking release.
 					Compat::set_app_context( $context, 'gfForm', $source );
 
 					if ( empty( $source->formFields ) ) {

@@ -5,6 +5,8 @@
 - chore: Align tooling configs with @axewp/plugin-infra.
 - chore: Update tested WordPress version to 7.2.
 - ci: adopt @axewp/plugin-infra GitHub workflow conventions.
+- dev: add `FormField::get_source_entry()` and `FormField::with_entry()` to get and set the entry a form field resolves its values from, and an `$entry` argument to `Factory::resolve_form_fields_connection()`.
+- dev: deprecate the `gfEntry` and `gfForm` AppContext keys, and passing a source other than a `Form` model to `Factory::resolve_form_fields_connection()`. They will be removed in the next breaking release. Use `$source->get_source_entry()` for the entry of a form field, and the `FormsLoader` to load its form by `$source->formId`.
 - feat: add `ConditionalLogicRule.entryMetaKey` for conditional logic rules that target entry meta.
 - feat: add `currency` and the payment fields (`paymentAmount`, `paymentDate`, `paymentDateGmt`, `paymentMethod`, `paymentStatus`, `transactionId`, `transactionType`) to `GfSubmittedEntry`. The payment fields require the `gravityforms_view_entries` or `gform_full_access` capability.
 - feat: add `FormConfirmation.event` and `FormNotification.cc`.
@@ -19,6 +21,8 @@
 - feat: deprecate `GfSettings.isHtml5Enabled`, which Gravity Forms 2.8+ no longer reads, and `GfSettings.recaptcha`, since Gravity Forms 3.x deprecates its built-in reCAPTCHA in favor of the reCAPTCHA Add-On.
 - fix: ignore the `entryMeta.ip` of `submitGfForm` if the form is set not to save IP addresses.
 - fix: match GFFormDisplay::validate_form_schedule() logic when parsing scheduled dates.
+- fix: resolve the form fields, values and order summary of each entry when querying multiple entries in the same request, including entries from different forms.
+- fix: resolve `quizResults`, `personalData`, `connectedProductField`, `targetPageFormFields` and form field values that depend on the form, such as calculated prices, from their own form when querying multiple forms in the same request.
 - fix: accept global form IDs in `submitGfForm`.
 - fix: accept honeypot values in the `submitGfForm` mutation, and pass them to Gravity Forms for validation. H/t @ajoliveau
 - fix: add `hasAutocomplete` and `autocompleteAttribute` to `WebsiteField` on Gravity Forms < 2.9.7.

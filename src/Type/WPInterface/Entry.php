@@ -86,26 +86,24 @@ class Entry extends AbstractInterface implements TypeWithConnections, TypeWithIn
 				'connectionArgs' => FormFieldsConnection::get_filtered_connection_args(),
 				'description'    => static fn () => __( 'The form fields associated with the entry.', 'wp-graphql-gravity-forms' ),
 				'resolve'        => static function ( $source, array $args, AppContext $context, ResolveInfo $info ) {
+					// Deprecated, for extensions that read the AppContext. @todo Remove in the next breaking release.
 					Compat::set_app_context( $context, 'gfEntry', $source );
 
-					// If the form isn't stored in the context, we need to fetch it.
-					$form = Compat::get_app_context( $context, 'gfForm' );
-					if ( empty( $form ) ) {
-						/** @var ?\WPGraphQL\GF\Model\Form $form */
-						$form = $context->get_loader( FormsLoader::$name )->load( $source->formDatabaseId );
+					/** @var ?\WPGraphQL\GF\Model\Form $form */
+					$form = $context->get_loader( FormsLoader::$name )->load( $source->formDatabaseId );
 
-						if ( null === $form ) {
-							return null;
-						}
-
-						Compat::set_app_context( $context, 'gfForm', $form );
+					if ( null === $form ) {
+						return null;
 					}
+
+					// Deprecated, for extensions that read the AppContext. @todo Remove in the next breaking release.
+					Compat::set_app_context( $context, 'gfForm', $form );
 
 					if ( empty( $form->formFields ) ) {
 						return null;
 					}
 
-					return Factory::resolve_form_fields_connection( $form, $args, $context, $info );
+					return Factory::resolve_form_fields_connection( $form, $args, $context, $info, $source );
 				},
 			],
 		];
@@ -182,17 +180,15 @@ class Entry extends AbstractInterface implements TypeWithConnections, TypeWithIn
 				'type'        => OrderSummary::$type,
 				'description' => static fn () => __( 'The entry order summary. Null if the entry has no pricing fields', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
-					$form_model = Compat::get_app_context( $context, 'gfForm' );
-					if ( empty( $form_model ) ) {
-						/** @var ?\WPGraphQL\GF\Model\Form $form_model */
-						$form_model = $context->get_loader( FormsLoader::$name )->load( $source->formDatabaseId );
+					/** @var ?\WPGraphQL\GF\Model\Form $form_model */
+					$form_model = $context->get_loader( FormsLoader::$name )->load( $source->formDatabaseId );
 
-						if ( null === $form_model ) {
-							return null;
-						}
-
-						Compat::set_app_context( $context, 'gfForm', $form_model );
+					if ( null === $form_model ) {
+						return null;
 					}
+
+					// Deprecated, for extensions that read the AppContext. @todo Remove in the next breaking release.
+					Compat::set_app_context( $context, 'gfForm', $form_model );
 
 					$order = GF_Order_Factory::create_from_entry( $form_model->form, $source->entry );
 
@@ -206,9 +202,9 @@ class Entry extends AbstractInterface implements TypeWithConnections, TypeWithIn
 						$items = [ $items ];
 					}
 
-					// Convert order items to array.
+					// Convert order items to array, with the entry their form fields belong to.
 					$items = array_map(
-						static fn ( $item ) => $item->to_array(),
+						static fn ( $item ) => array_merge( $item->to_array(), [ 'gf_entry' => $source ] ),
 						$items,
 					);
 

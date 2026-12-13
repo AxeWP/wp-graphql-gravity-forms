@@ -52,6 +52,95 @@ class OptionRadioFieldTest extends FormFieldTestCase implements FormFieldTestCas
 	}
 
 	/**
+	 * Tests that the fields of an order item resolve from their own form and entry.
+	 */
+	public function testOrderSummaryForMultipleEntries(): void {
+		// Use different field IDs, so fields can't be read from the wrong form.
+		$fields                  = $this->generate_fields();
+		$fields[0]->id           = 7;
+		$fields[0]->inputs       = [ [ 'id' => '7.1' ], [ 'id' => '7.2' ], [ 'id' => '7.3' ] ];
+		$fields[1]->id           = 8;
+		$fields[1]->productField = 7;
+
+		$form_id  = $this->factory->form->create( array_merge( [ 'fields' => $fields ], $this->tester->getFormDefaultArgs() ) );
+		$entry_id = $this->factory->entry->create(
+			[
+				'form_id' => $form_id,
+				'7.1'     => 'Other product',
+				'7.2'     => '$10.00',
+				'7.3'     => '1',
+				'8'       => $this->field_value_input . '|5',
+			]
+		);
+
+		\GFAPI::update_entry_field( $this->entry_id, '2', $this->field_value_input . '|5' );
+
+		$query = '
+			query {
+				gfEntries {
+					nodes {
+						... on GfSubmittedEntry {
+							databaseId
+						}
+						orderSummary {
+							items {
+								options {
+									connectedFormField {
+										databaseId
+										... on OptionField {
+											connectedProductField {
+												databaseId
+												productValues {
+													name
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		';
+
+		// The analyzer can't find the types that implement `OptionField` in this query.
+		add_filter( 'graphql_should_analyze_queries', '__return_false' );
+		$actual = $this->graphql( compact( 'query' ) );
+		remove_filter( 'graphql_should_analyze_queries', '__return_false' );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+
+		$options = [];
+		foreach ( $actual['data']['gfEntries']['nodes'] as $node ) {
+			$options[ $node['databaseId'] ] = $node['orderSummary']['items'][0]['options'][0]['connectedFormField'];
+		}
+
+		$this->assertEquals(
+			[
+				$this->entry_id => [
+					'databaseId'            => 2,
+					'connectedProductField' => [
+						'databaseId'    => 1,
+						'productValues' => [ 'name' => $this->fields[0]->label ],
+					],
+				],
+				$entry_id       => [
+					'databaseId'            => 8,
+					'connectedProductField' => [
+						'databaseId'    => 7,
+						'productValues' => [ 'name' => 'Other product' ],
+					],
+				],
+			],
+			$options
+		);
+
+		$this->factory->entry->delete( $entry_id );
+		$this->factory->form->delete( $form_id );
+	}
+
+	/**
 	 * Sets the correct Field Helper.
 	 */
 	public function field_helper() {

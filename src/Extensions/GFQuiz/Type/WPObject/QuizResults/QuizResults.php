@@ -14,7 +14,6 @@ use GFAPI;
 use GFCommon;
 use GFFormsModel;
 use GFQuiz;
-use WPGraphQL\AppContext;
 use WPGraphQL\GF\Interfaces\Field;
 use WPGraphQL\GF\Type\WPInterface\Entry;
 use WPGraphQL\GF\Type\WPObject\AbstractObject;
@@ -114,8 +113,9 @@ class QuizResults extends AbstractObject implements Field {
 				[
 					'type'        => static::$type,
 					'description' => static fn () => __( 'The quiz results for the given form.', 'wp-graphql-gravity-forms' ),
-					'resolve'     => static function ( $source, array $args, AppContext $context ) {
-						$form_model = Compat::get_app_context( $context, 'gfForm' );
+					'resolve'     => static function ( $source ) {
+						$form_model = $source['gf_form'] ?? null;
+
 						if ( ! isset( $form_model ) ) {
 							return null;
 						}

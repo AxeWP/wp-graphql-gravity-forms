@@ -11,8 +11,8 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\WPInterface;
 
 use WPGraphQL\AppContext;
+use WPGraphQL\GF\Data\Loader\FormsLoader;
 use WPGraphQL\GF\Type\WPObject\FormField\FormFieldDataPolicy;
-use WPGraphQL\GF\Utils\Compat;
 
 /**
  * Class - FieldWithPersonalData
@@ -41,7 +41,8 @@ class FieldWithPersonalData extends AbstractInterface {
 				'type'        => FormFieldDataPolicy::$type,
 				'description' => static fn () => __( 'The form field-specifc policies for exporting and erasing personal data.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
-					$form_model = Compat::get_app_context( $context, 'gfForm' );
+					/** @var ?\WPGraphQL\GF\Model\Form $form_model */
+					$form_model = $context->get_loader( FormsLoader::$name )->load( $source->formId );
 					if ( empty( $form_model->personalData['dataPolicies']['identificationFieldDatabaseId'] ) ) {
 						return null;
 					}

@@ -10,12 +10,13 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\WPObject\Order;
 
+use GraphQL\Executor\Promise\Adapter\SyncPromise;
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Data\Loader\FormFieldsLoader;
+use WPGraphQL\GF\Model\FormField as FormFieldModel;
 use WPGraphQL\GF\Type\Enum\CurrencyEnum;
 use WPGraphQL\GF\Type\WPInterface\FormField;
 use WPGraphQL\GF\Type\WPObject\AbstractObject;
-use WPGraphQL\GF\Utils\Compat;
 
 /**
  * Class - OrderItem
@@ -90,7 +91,13 @@ class OrderItem extends AbstractObject {
 			'options'            => [
 				'type'        => [ 'list_of' => OrderItemOption::$type ],
 				'description' => static fn () => __( 'The item options', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static fn ( $source ) => ! empty( $source['options'] ) ? $source['options'] : null,
+				'resolve'     => static function ( $source ) {
+					if ( empty( $source['options'] ) ) {
+						return null;
+					}
+
+					return array_map( static fn ( $option ) => array_merge( $option, [ 'gf_entry' => $source['gf_entry'] ?? null ] ), $source['options'] );
+				},
 			],
 			'price'              => [
 				'type'        => 'Float',
@@ -110,16 +117,28 @@ class OrderItem extends AbstractObject {
 				'type'        => FormField::$type,
 				'description' => static fn () => __( 'The form field that the order item is connected to', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
-					$gf_form = Compat::get_app_context( $context, 'gfForm' );
-					if ( ! isset( $gf_form ) || empty( $source['id'] ) ) {
+					if ( ! isset( $source['gf_entry'] ) || empty( $source['id'] ) ) {
 						return null;
 					}
 
-					$id_for_loader = FormFieldsLoader::prepare_loader_id( $gf_form->databaseId, (int) $source['id'] );
-
-					return $context->get_loader( FormFieldsLoader::$name )->load_deferred( $id_for_loader );
+					return self::resolve_connected_form_field( $source['gf_entry'], (int) $source['id'], $context );
 				},
 			],
 		];
+	}
+
+	/**
+	 * Resolves the form field connected to an order item or option.
+	 *
+	 * @param \WPGraphQL\GF\Model\SubmittedEntry|\WPGraphQL\GF\Model\DraftEntry $entry    The entry the order belongs to.
+	 * @param int                                                               $field_id The form field ID.
+	 * @param \WPGraphQL\AppContext                                             $context  The AppContext object.
+	 */
+	public static function resolve_connected_form_field( $entry, int $field_id, AppContext $context ): SyncPromise {
+		$id_for_loader = FormFieldsLoader::prepare_loader_id( (int) $entry->formDatabaseId, $field_id );
+
+		return $context->get_loader( FormFieldsLoader::$name )->load_deferred( $id_for_loader )->then(
+			static fn ( $field ) => $field instanceof FormFieldModel ? $field->with_entry( $entry ) : null
+		);
 	}
 }

@@ -38,27 +38,19 @@ class FormFieldsConnection extends AbstractConnection {
 					'fromFieldName' => 'targetPageFormFields',
 					'resolve'       => static function ( $source, array $args, AppContext $context, ResolveInfo $info ) {
 						// If the source doesn't have a targetPageNumber, we can't resolve the connection.
-						if ( empty( $source['targetPageNumber'] ) ) {
+						if ( empty( $source['targetPageNumber'] ) || empty( $source['form_id'] ) ) {
 							return null;
 						}
 
-						// If the form isn't stored in the context, we need to fetch it.
-						$form = Compat::get_app_context( $context, 'gfForm' );
-						if ( empty( $form ) && ! empty( $source['form_id'] ) ) {
-							/** @var \WPGraphQL\GF\Model\Form $form */
-							$form = $context->get_loader( FormsLoader::$name )->load( (int) $source['form_id'] );
-
-							if ( null === $form ) {
-								return null;
-							}
-
-							// Store it in the context for easy access.
-							Compat::set_app_context( $context, 'gfForm', $form );
-						}
+						/** @var ?\WPGraphQL\GF\Model\Form $form */
+						$form = $context->get_loader( FormsLoader::$name )->load( (int) $source['form_id'] );
 
 						if ( empty( $form->formFields ) ) {
 							return null;
 						}
+
+						// Deprecated, for extensions that read the AppContext. @todo Remove in the next breaking release.
+						Compat::set_app_context( $context, 'gfForm', $form );
 
 						// Set the Args for the connection resolver.
 						$args['where']['pageNumber'] = $source['targetPageNumber'];
