@@ -15,7 +15,6 @@ namespace WPGraphQL\GF\Utils;
 use GFAPI;
 use GFCommon;
 use GFFormDisplay;
-use GFForms;
 use GFFormsModel;
 use GF_Field;
 use GraphQL\Error\UserError;
@@ -180,15 +179,6 @@ class GFUtils {
 	 * @return mixed The prepared value.
 	 */
 	public static function get_value_save_input( array $form, GF_Field $field, $value, string $input_name, int $entry_id, array $entry ) {
-		/**
-		 * GF_Field::get_value_save_input() was added in Gravity Forms 3.0, which deprecated GFFormsModel::prepare_value().
-		 *
-		 * @todo Remove when Gravity Forms < 3.0 is no longer supported.
-		 */
-		if ( version_compare( GFForms::$version, '3.0.0', '<' ) ) {
-			return GFFormsModel::prepare_value( $form, $field, $value, $input_name, $entry_id, $entry );
-		}
-
 		return $field->get_value_save_input( $value, $form, $input_name, $entry_id, $entry );
 	}
 
@@ -219,18 +209,6 @@ class GFUtils {
 	 * Clears the parsed form state used by Gravity Forms state validation, so it isn't reused by later submissions in the same request.
 	 */
 	public static function flush_form_state(): void {
-		/**
-		 * Gravity Forms < 3.0 has no state handler, and parses the state once per request into a global that isn't keyed by form ID.
-		 *
-		 * @todo Remove when Gravity Forms < 3.0 is no longer supported.
-		 */
-		// @phpstan-ignore function.alreadyNarrowedType
-		if ( ! method_exists( GFFormDisplay::class, 'get_state_handler' ) ) {
-			global $_gf_state;
-			$_gf_state = null; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Gravity Forms global.
-			return;
-		}
-
 		// The state handler caches the parsed state per form ID. Flushing it also resets the global.
 		GFFormDisplay::get_state_handler()->flush();
 	}
@@ -436,54 +414,14 @@ class GFUtils {
 			$source_page,
 		);
 
-		if ( is_array( $submission ) ) {
-			$submission = self::maybe_add_aborted_confirmation( $submission, GFFormDisplay::$submission[ $form_id ] ?? [] );
-		}
-
 		// Cleanup GF state.
 		self::flush_submission_state();
 		\GFFormDisplay::$submission = [];
 		self::flush_form_state();
 
-		// Older GF versions only clear the cached honeypot result after a completed submission, so an aborted one would also abort later submissions of the same form.
-		\GFCache::delete( "honeypot_{$form_id}" );
-
 		if ( $submission instanceof \WP_Error ) {
 			throw new UserError( esc_html( $submission->get_error_message() ) );
 		}
-
-		return $submission;
-	}
-
-	/**
-	 * Adds the confirmation to the result of an aborted submission, e.g. when the honeypot is filled and its action is `abort`.
-	 *
-	 * GFAPI::submit_form() only includes it since Gravity Forms 2.9.8. Older versions return an empty list of validation messages instead.
-	 *
-	 * @todo Remove when Gravity Forms < 2.9.8 is no longer supported.
-	 *
-	 * @param array<string,mixed> $submission The result from GFAPI::submit_form().
-	 * @param array<string,mixed> $details    The submission details stored by GFFormDisplay.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private static function maybe_add_aborted_confirmation( array $submission, array $details ): array {
-		// The confirmation is only generated for submissions that passed field validation.
-		if ( ! empty( $submission['is_valid'] ) || ! empty( $submission['validation_messages'] ) || isset( $submission['confirmation_type'] ) || empty( $details['confirmation_message'] ) ) {
-			return $submission;
-		}
-
-		$confirmation = $details['confirmation_message'];
-		$is_redirect  = is_array( $confirmation ) && isset( $confirmation['redirect'] );
-
-		$submission['confirmation_type']    = $is_redirect ? 'redirect' : 'message';
-		$submission['confirmation_message'] = $is_redirect ? '' : $confirmation;
-
-		if ( $is_redirect ) {
-			$submission['confirmation_redirect'] = $confirmation['redirect'];
-		}
-
-		unset( $submission['validation_messages'] );
 
 		return $submission;
 	}

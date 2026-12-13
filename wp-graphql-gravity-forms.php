@@ -14,7 +14,7 @@
  * Tested up to: 7.2
  * Requires PHP: 8.2
  * Requires Plugins: wp-graphql
- * Gravity Forms requires at least: 2.7.0
+ * Gravity Forms requires at least: 3.0.3
  * WPGraphQL requires at least: 2.21.1
  * WPGraphQL tested up to: 2.30.0
  * License: GPL-3
@@ -76,7 +76,7 @@ function constants(): void {
  */
 function dependencies_not_ready(): array {
 	$wpgraphql_version = '2.21.1';
-	$gf_version        = '2.7.0';
+	$gf_version        = '3.0.3';
 
 	$deps = [];
 

@@ -69,7 +69,7 @@ class FieldValues {
 						return null;
 					}
 
-					// Gravity Forms 3.0.3+ stores the country code instead of the country name.
+					// Entries saved before Gravity Forms 3.0.3 store the country name instead of the country code.
 					$country   = (string) $gf_entry->entry[ $source->inputs[5]['id'] ];
 					$countries = $source->gfField instanceof \GF_Field_Address ? $source->gfField->get_default_countries() : [];
 					$country   = $countries[ $country ] ?? $country;
@@ -365,14 +365,14 @@ class FieldValues {
 							}
 
 							// The price comes after the last pipe.
-							$value = preg_split( '/\|(?=[^|]*$)/', $raw_value ) ?: [ $raw_value ];
+							$value = rgexplode( '|', $raw_value, 2, true );
 
 							$choice_key = array_search( $value[0], array_column( $source->choices, 'value' ), true );
 							$choice     = false !== $choice_key ? $source->choices[ $choice_key ] : [];
 
 							// The choice can be removed from the form after the entry was submitted.
 							$product_name = $choice['text'] ?? $value[0];
-							$price        = $choice['price'] ?? $value[1] ?? null;
+							$price        = $choice['price'] ?? $value[1];
 							break;
 
 						case $source->gfField instanceof \GF_Field_Price:

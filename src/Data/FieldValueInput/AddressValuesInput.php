@@ -58,18 +58,12 @@ class AddressValuesInput extends AbstractFieldValueInput {
 	/**
 	 * Converts the country name to the value Gravity Forms stores.
 	 *
-	 * Gravity Forms 3.0.3+ stores the country code, and compares it against submitted values in state validation and conditional logic.
+	 * Gravity Forms stores the country code, and compares it against submitted values in state validation and conditional logic.
 	 *
 	 * @param ?string $country The country name.
 	 */
 	private function prepare_country( ?string $country ): ?string {
-		/**
-		 * GF_Field_Address::get_country_name() was added in Gravity Forms 3.0.3, along with storing the country code.
-		 *
-		 * @todo Remove when Gravity Forms < 3.0.3 is no longer supported.
-		 */
-		// @phpstan-ignore function.alreadyNarrowedType
-		if ( null === $country || ! $this->field instanceof GF_Field_Address || ! method_exists( $this->field, 'get_country_name' ) ) {
+		if ( null === $country || ! $this->field instanceof GF_Field_Address ) {
 			return $country;
 		}
 

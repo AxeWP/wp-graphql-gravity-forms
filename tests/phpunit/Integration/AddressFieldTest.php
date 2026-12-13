@@ -50,7 +50,7 @@ class AddressFieldTest extends FormFieldTestCase implements FormFieldTestCaseInt
 	}
 
 	/**
-	 * Tests that country codes stored by Gravity Forms 3.0.3+ resolve, along with entries that store the country name.
+	 * Tests that stored country codes resolve, along with the country names stored before Gravity Forms 3.0.3.
 	 */
 	public function testCountryCodeValue(): void {
 		$query = '
@@ -235,20 +235,10 @@ class AddressFieldTest extends FormFieldTestCase implements FormFieldTestCaseInt
 		$entry_id = $submitted['entry']['databaseId'];
 		$entry    = \GFAPI::get_entry( $entry_id );
 
-		// Gravity Forms < 3.0 doesn't require the country, so it's only stored if it was submitted.
-		$is_stored = isset( $address['country'] ) || method_exists( \GF_Field_Address::class, 'get_selected_address_type' );
-
-		$this->assertSame( $is_stored ? $this->stored_country() : '', $entry[ $field['inputs'][5]['id'] ] );
+		$this->assertSame( 'US', $entry[ $field['inputs'][5]['id'] ] );
 
 		$this->factory->entry->delete( $entry_id );
 		$this->factory->form->delete( $form_id );
-	}
-
-	/**
-	 * Gets the country as stored by Gravity Forms. Versions before 3.0.3 store the country name instead of the code.
-	 */
-	private function stored_country(): string {
-		return method_exists( \GF_Field_Address::class, 'get_country_name' ) ? 'US' : 'United States';
 	}
 
 	/**
@@ -554,6 +544,6 @@ class AddressFieldTest extends FormFieldTestCase implements FormFieldTestCaseInt
 		$this->assertEquals( $this->field_value['city'], $actual_entry[ $form['fields'][0]['inputs'][2]['id'] ], 'Submit mutation entry value 3 not equal' );
 		$this->assertEquals( $this->field_value['state'], $actual_entry[ $form['fields'][0]['inputs'][3]['id'] ], 'Submit mutation entry value 4 not equal' );
 		$this->assertEquals( $this->field_value['zip'], $actual_entry[ $form['fields'][0]['inputs'][4]['id'] ], 'Submit mutation entry value 5 not equal' );
-		$this->assertEquals( $this->stored_country(), $actual_entry[ $form['fields'][0]['inputs'][5]['id'] ], 'Submit mutation entry value 6 not equal' );
+		$this->assertEquals( 'US', $actual_entry[ $form['fields'][0]['inputs'][5]['id'] ], 'Submit mutation entry value 6 not equal' );
 	}
 }

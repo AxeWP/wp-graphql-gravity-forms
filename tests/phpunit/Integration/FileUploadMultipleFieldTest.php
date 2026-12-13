@@ -510,7 +510,6 @@ class FileUploadMultipleFieldTest extends FormFieldTestCase implements FormField
 						value
 					}
 				}
-				canPrepopulate
 				cssClass
 				description
 				descriptionPlacement

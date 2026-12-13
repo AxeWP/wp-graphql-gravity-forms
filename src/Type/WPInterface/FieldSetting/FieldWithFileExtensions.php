@@ -38,7 +38,7 @@ class FieldWithFileExtensions extends AbstractFieldSetting {
 			'allowedExtensions' => [
 				'type'        => [ 'list_of' => 'String' ],
 				'description' => static fn () => __( 'A comma-delimited list of the file extensions which may be uploaded.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static fn ( $source ) => ! empty( $source->allowedExtensions ) ? array_values( array_filter( GFCommon::clean_extensions( explode( ',', $source->allowedExtensions ) ) ) ) : null,
+				'resolve'     => static fn ( $source ) => GFCommon::clean_extensions( $source->allowedExtensions ) ?: null,
 			],
 		];
 	}

@@ -22,7 +22,7 @@ class TextAreaFieldTest extends FormFieldTestCase implements FormFieldTestCaseIn
 	}
 
 	/**
-	 * Tests that `size` and `textareaHeight`, which Gravity Forms 3.0+ uses for textarea fields.
+	 * Tests that `textareaHeight` resolves, including for forms saved before Gravity Forms 3.0, which store it in `size`.
 	 *
 	 * @see https://github.com/AxeWP/wp-graphql-gravity-forms/issues/574
 	 *
@@ -64,9 +64,6 @@ class TextAreaFieldTest extends FormFieldTestCase implements FormFieldTestCaseIn
 				gfForm( id: $id, idType: DATABASE_ID ) {
 					formFields {
 						nodes {
-							... on GfFieldWithSizeSetting {
-								size
-							}
 							... on GfFieldWithTextareaHeightSetting {
 								textareaHeight
 							}
@@ -89,69 +86,14 @@ class TextAreaFieldTest extends FormFieldTestCase implements FormFieldTestCaseIn
 		$this->assertCount( count( $types ), $nodes );
 
 		foreach ( $types as $index => $type ) {
-			$this->assertSame(
-				[
-					'size'           => $expected,
-					'textareaHeight' => $expected,
-				],
-				$nodes[ $index ],
-				$type
-			);
+			$this->assertSame( [ 'textareaHeight' => $expected ], $nodes[ $index ], $type );
 		}
 
 		$this->factory->form->delete( $form_id );
 	}
 
 	/**
-	 * Tests that `size` is only deprecated on the types that Gravity Forms 3.0+ stores a `textareaHeight` for.
-	 */
-	public function testSizeDeprecation(): void {
-		$query = '
-			query ( $name: String! ) {
-				__type( name: $name ) {
-					fields( includeDeprecated: true ) {
-						name
-						isDeprecated
-					}
-				}
-			}
-		';
-
-		$expected = [
-			'TextAreaField'    => true,
-			'PostContentField' => true,
-			'PostExcerptField' => true,
-			'PostCustomField'  => true,
-			'TextField'        => false,
-		];
-
-		// Post Custom Fields only keep `size` for the input types that have the Field Size setting.
-		foreach ( [ 'Checkbox', 'Date', 'Fileupload', 'Hidden', 'List', 'Radio', 'TextArea', 'Time' ] as $input_type ) {
-			$expected[ "PostCustom{$input_type}Field" ] = true;
-		}
-		foreach ( [ 'Email', 'MultiSelect', 'Number', 'Phone', 'Select', 'Text', 'Website' ] as $input_type ) {
-			$expected[ "PostCustom{$input_type}Field" ] = false;
-		}
-
-		foreach ( $expected as $type => $is_deprecated ) {
-			$actual = $this->graphql(
-				[
-					'query'     => $query,
-					'variables' => [ 'name' => $type ],
-				]
-			);
-
-			$this->assertArrayNotHasKey( 'errors', $actual );
-
-			$fields = array_column( $actual['data']['__type']['fields'], 'isDeprecated', 'name' );
-
-			$this->assertArrayHasKey( 'size', $fields, $type );
-			$this->assertSame( $is_deprecated, $fields['size'], $type );
-		}
-	}
-
-	/**
-	 * Tests that `size` ignores `textareaHeight` on Post Custom Fields that aren't textareas.
+	 * Tests that Post Custom Fields whose input type has a Field Size setting keep `size`.
 	 */
 	public function testPostCustomFieldSize(): void {
 		$form_id = $this->factory->form->create(
@@ -160,11 +102,10 @@ class TextAreaFieldTest extends FormFieldTestCase implements FormFieldTestCaseIn
 					'fields' => [
 						$this->factory->field->create(
 							[
-								'type'           => 'post_custom_field',
-								'id'             => 1,
-								'inputType'      => 'email',
-								'size'           => 'small',
-								'textareaHeight' => 'large',
+								'type'      => 'post_custom_field',
+								'id'        => 1,
+								'inputType' => 'email',
+								'size'      => 'small',
 							]
 						),
 					],
@@ -318,7 +259,6 @@ class TextAreaFieldTest extends FormFieldTestCase implements FormFieldTestCaseIn
 					shouldExport
 				}
 				shouldAllowDuplicates
-				size
 				textareaHeight
 				value
 			}
