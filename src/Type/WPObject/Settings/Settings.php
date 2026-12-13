@@ -14,6 +14,7 @@ use GFCommon;
 use WPGraphQL\GF\Interfaces\Field;
 use WPGraphQL\GF\Type\Enum\CurrencyEnum;
 use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Utils\Compat;
 
 /**
  * Class - Settings
@@ -116,11 +117,13 @@ class Settings extends AbstractObject implements Field {
 		register_graphql_field(
 			'RootQuery',
 			self::$field_name,
-			[
-				'description' => static fn () => __( 'Gravity Forms settings.', 'wp-graphql-gravity-forms' ),
-				'type'        => self::$type,
-				'resolve'     => static fn () => [],
-			]
+			Compat::resolve_graphql_config(
+				[
+					'description' => static fn () => __( 'Gravity Forms settings.', 'wp-graphql-gravity-forms' ),
+					'type'        => self::$type,
+					'resolve'     => static fn () => [],
+				]
+			)
 		);
 	}
 }
