@@ -21,6 +21,42 @@ class ProductSingleFieldTest extends FormFieldTestCase implements FormFieldTestC
 	}
 
 	/**
+	 * Tests that a quantity of zero isn't replaced with the default of 1.
+	 */
+	public function testZeroQuantity(): void {
+		\GFAPI::update_entry_field( $this->entry_id, $this->fields[0]['inputs'][2]['id'], '0' );
+
+		$actual = $this->graphql(
+			[
+				'query'     => 'query( $id: ID! ) { gfEntry( id: $id, idType: DATABASE_ID ) { formFields { nodes { ... on ProductSingleField { productValues { quantity } } } } } }',
+				'variables' => [ 'id' => $this->entry_id ],
+			]
+		);
+
+		$this->assertSame( 0.0, $actual['data']['gfEntry']['formFields']['nodes'][0]['productValues']['quantity'] );
+	}
+
+	/**
+	 * Tests that the price is parsed with the currency format.
+	 */
+	public function testCurrencyPrice(): void {
+		add_filter( 'gform_currency', static fn () => 'EUR' );
+
+		$form                         = \GFAPI::get_form( $this->form_id );
+		$form['fields'][0]->basePrice = '-1.234,50 &#8364;';
+		\GFAPI::update_form( $form );
+
+		$actual = $this->graphql(
+			[
+				'query'     => 'query( $id: ID! ) { gfForm( id: $id, idType: DATABASE_ID ) { formFields { nodes { ... on ProductSingleField { price } } } } }',
+				'variables' => [ 'id' => $this->form_id ],
+			]
+		);
+
+		$this->assertSame( -1234.5, $actual['data']['gfForm']['formFields']['nodes'][0]['price'] );
+	}
+
+	/**
 	 * Tests submitting the field values as a draft entry with submitGfForm.
 	 */
 	public function testSubmitDraft(): void {

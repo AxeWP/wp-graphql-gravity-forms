@@ -48,7 +48,7 @@ class FieldValues {
 						return $gf_entry->entry[ $source->databaseId . '_other' ];
 					}
 
-					return $source->gfField->get_value_export( $gf_entry->entry, (string) $source->databaseId ) ?: null;
+					return self::null_if_blank( $source->gfField->get_value_export( $gf_entry->entry, (string) $source->databaseId ) );
 				},
 			],
 		];
@@ -76,11 +76,11 @@ class FieldValues {
 					$country   = $countries[ $country ] ?? $country;
 
 					return [
-						'street'  => $gf_entry->entry[ $source->inputs[0]['id'] ] ?: null,
-						'lineTwo' => $gf_entry->entry[ $source->inputs[1]['id'] ] ?: null,
-						'city'    => $gf_entry->entry[ $source->inputs[2]['id'] ] ?: null,
-						'state'   => $gf_entry->entry[ $source->inputs[3]['id'] ] ?: null,
-						'zip'     => $gf_entry->entry[ $source->inputs[4]['id'] ] ?: null,
+						'street'  => self::null_if_blank( $gf_entry->entry[ $source->inputs[0]['id'] ] ),
+						'lineTwo' => self::null_if_blank( $gf_entry->entry[ $source->inputs[1]['id'] ] ),
+						'city'    => self::null_if_blank( $gf_entry->entry[ $source->inputs[2]['id'] ] ),
+						'state'   => self::null_if_blank( $gf_entry->entry[ $source->inputs[3]['id'] ] ),
+						'zip'     => self::null_if_blank( $gf_entry->entry[ $source->inputs[4]['id'] ] ),
 						// Countries that aren't in the enum (e.g. added with the `gform_countries` filter) can't be serialized.
 						'country' => in_array( $country, $countries, true ) ? $country : null,
 					];
@@ -116,7 +116,7 @@ class FieldValues {
 					foreach ( $field_input_ids as $input_id ) {
 						$input_key = (int) array_search( $input_id, array_column( $source->inputs, 'id' ), true );
 
-						$value = ! empty( $gf_entry->entry[ $input_id ] ) ? $gf_entry->entry[ $input_id ] : null;
+						$value = self::null_if_blank( $gf_entry->entry[ $input_id ] ?? null );
 						$text  = $source->choices[ $input_key ]['text'] ?: $value;
 
 						$checkboxValues[] = [
@@ -310,11 +310,11 @@ class FieldValues {
 					}
 
 					return [
-						'prefix' => $gf_entry->entry[ $source->inputs[0]['id'] ] ?: null,
-						'first'  => $gf_entry->entry[ $source->inputs[1]['id'] ] ?: null,
-						'middle' => $gf_entry->entry[ $source->inputs[2]['id'] ] ?: null,
-						'last'   => $gf_entry->entry[ $source->inputs[3]['id'] ] ?: null,
-						'suffix' => $gf_entry->entry[ $source->inputs[4]['id'] ] ?: null,
+						'prefix' => self::null_if_blank( $gf_entry->entry[ $source->inputs[0]['id'] ] ),
+						'first'  => self::null_if_blank( $gf_entry->entry[ $source->inputs[1]['id'] ] ),
+						'middle' => self::null_if_blank( $gf_entry->entry[ $source->inputs[2]['id'] ] ),
+						'last'   => self::null_if_blank( $gf_entry->entry[ $source->inputs[3]['id'] ] ),
+						'suffix' => self::null_if_blank( $gf_entry->entry[ $source->inputs[4]['id'] ] ),
 					];
 				},
 			],
@@ -358,12 +358,22 @@ class FieldValues {
 
 						case $source->gfField instanceof \GF_Field_Select:
 						case $source->gfField instanceof \GF_Field_Radio:
-							$value = explode( '|', $gf_entry->entry[ $source->databaseId ] ?? '' );
+							$raw_value = (string) ( $gf_entry->entry[ $source->databaseId ] ?? '' );
+
+							// No product was selected.
+							if ( '' === $raw_value ) {
+								return null;
+							}
+
+							// The price comes after the last pipe.
+							$value = preg_split( '/\|(?=[^|]*$)/', $raw_value ) ?: [ $raw_value ];
 
 							$choice_key = array_search( $value[0], array_column( $source->choices, 'value' ), true );
+							$choice     = false !== $choice_key ? $source->choices[ $choice_key ] : [];
 
-							$product_name = $source->choices[ $choice_key ]['text'] ?? null;
-							$price        = $source->choices[ $choice_key ]['price'] ?? null;
+							// The choice can be removed from the form after the entry was submitted.
+							$product_name = $choice['text'] ?? $value[0];
+							$price        = $choice['price'] ?? $value[1] ?? null;
 							break;
 
 						case $source->gfField instanceof \GF_Field_Price:
@@ -389,7 +399,7 @@ class FieldValues {
 					return [
 						'name'     => $product_name ?: null,
 						'price'    => GFCommon::format_number( $price, 'currency', $gf_entry->entry['currency'] ?? '' ) ?: null,
-						'quantity' => $quantity ?: 1,
+						'quantity' => rgblank( $quantity ) ? 1 : $quantity,
 					];
 				},
 			],
@@ -559,6 +569,19 @@ class FieldValues {
 		$input['graphql_type'] = $type;
 
 		return $input;
+	}
+
+	/**
+	 * Converts empty values to null, except for zeros.
+	 *
+	 * @template T
+	 *
+	 * @param T $value The entry value.
+	 *
+	 * @return T|null
+	 */
+	protected static function null_if_blank( $value ) {
+		return rgblank( $value ) ? null : $value;
 	}
 
 	/**

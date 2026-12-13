@@ -22,6 +22,22 @@ class NumberFieldTest extends FormFieldTestCase implements FormFieldTestCaseInte
 	}
 
 	/**
+	 * Tests that zeros aren't treated as empty values.
+	 */
+	public function testZeroValue(): void {
+		\GFAPI::update_entry_field( $this->entry_id, $this->fields[0]['id'], '0' );
+
+		$actual = $this->graphql(
+			[
+				'query'     => 'query( $id: ID! ) { gfEntry( id: $id, idType: DATABASE_ID ) { formFields { nodes { ... on NumberField { value } } } } }',
+				'variables' => [ 'id' => $this->entry_id ],
+			]
+		);
+
+		$this->assertSame( '0', $actual['data']['gfEntry']['formFields']['nodes'][0]['value'] );
+	}
+
+	/**
 	 * Tests submitting the field values as a draft entry with submitGfForm.
 	 */
 	public function testSubmitDraft(): void {

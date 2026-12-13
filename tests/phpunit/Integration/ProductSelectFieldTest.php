@@ -21,6 +21,27 @@ class ProductSelectFieldTest extends FormFieldTestCase implements FormFieldTestC
 	}
 
 	/**
+	 * Tests that the choice price is parsed with the currency format.
+	 */
+	public function testCurrencyPrice(): void {
+		add_filter( 'gform_currency', static fn () => 'EUR' );
+
+		$form = \GFAPI::get_form( $this->form_id );
+
+		$form['fields'][0]->choices[0]['price'] = '-1.234,50 &#8364;';
+		\GFAPI::update_form( $form );
+
+		$actual = $this->graphql(
+			[
+				'query'     => 'query( $id: ID! ) { gfForm( id: $id, idType: DATABASE_ID ) { formFields { nodes { ... on ProductSelectField { choices { ... on ProductSelectFieldChoice { price } } } } } } }',
+				'variables' => [ 'id' => $this->form_id ],
+			]
+		);
+
+		$this->assertSame( -1234.5, $actual['data']['gfForm']['formFields']['nodes'][0]['choices'][0]['price'] );
+	}
+
+	/**
 	 * Tests submitting the field values as a draft entry with submitGfForm.
 	 */
 	public function testSubmitDraft(): void {

@@ -21,6 +21,44 @@ class ProductRadioFieldTest extends FormFieldTestCase implements FormFieldTestCa
 	}
 
 	/**
+	 * Tests that a product without a selection has no values.
+	 */
+	public function testNoSelection(): void {
+		\GFAPI::update_entry_field( $this->entry_id, $this->fields[0]['id'], '' );
+
+		$actual = $this->graphql(
+			[
+				'query'     => 'query( $id: ID! ) { gfEntry( id: $id, idType: DATABASE_ID ) { formFields { nodes { ... on ProductRadioField { productValues { name } } } } } }',
+				'variables' => [ 'id' => $this->entry_id ],
+			]
+		);
+
+		$this->assertNull( $actual['data']['gfEntry']['formFields']['nodes'][0]['productValues'] );
+	}
+
+	/**
+	 * Tests that the submitted product is kept when its choice is removed from the form.
+	 */
+	public function testRemovedChoice(): void {
+		\GFAPI::update_entry_field( $this->entry_id, $this->fields[0]['id'], 'removed | red|7' );
+
+		$actual = $this->graphql(
+			[
+				'query'     => 'query( $id: ID! ) { gfEntry( id: $id, idType: DATABASE_ID ) { formFields { nodes { ... on ProductRadioField { productValues { name price } } } } } }',
+				'variables' => [ 'id' => $this->entry_id ],
+			]
+		);
+
+		$this->assertSame(
+			[
+				'name'  => 'removed | red',
+				'price' => '$7.00',
+			],
+			$actual['data']['gfEntry']['formFields']['nodes'][0]['productValues']
+		);
+	}
+
+	/**
 	 * Tests submitting the field values as a draft entry with submitGfForm.
 	 */
 	public function testSubmitDraft(): void {
