@@ -10,6 +10,7 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Model;
 
+use GFAPI;
 use GraphQLRelay\Relay;
 use WPGraphQL\GF\Data\Loader\DraftEntriesLoader;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
@@ -42,6 +43,8 @@ use WPGraphQL\Model\Model;
  * @extends \WPGraphQL\Model\Model<array<int|string,mixed>>
  */
 class DraftEntry extends Model {
+	use ResolvedFieldsTrait;
+
 	/**
 	 * Stores the decoded draft entry Submission.
 	 *
@@ -76,7 +79,7 @@ class DraftEntry extends Model {
 	 * {@inheritDoc}
 	 */
 	protected function is_private(): bool {
-		$can_view = true;
+		$can_view = ! Form::is_hidden( GFAPI::get_form( (int) $this->data['form_id'] ) ?: [] );
 
 		/**
 		 * Filter to control whether the user should be allowed to view draft entries.

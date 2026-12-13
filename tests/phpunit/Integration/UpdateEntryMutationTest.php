@@ -111,6 +111,41 @@ class UpdateEntryMutationTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests that users without the capability can only update their own entries.
+	 */
+	public function testUpdateEntryPermissions(): void {
+		$subscriber = $this->factory()->user->create( [ 'role' => 'subscriber' ] );
+		$query      = $this->update_mutation();
+		$variables  = [
+			'id'          => $this->entry_id,
+			'fieldValues' => [
+				[
+					'id'    => $this->fields[0]['id'],
+					'value' => 'updated',
+				],
+			],
+		];
+
+		// An entry submitted by a guest has no owner.
+		\GFAPI::update_entry_property( $this->entry_id, 'created_by', null );
+
+		foreach ( [ 0, $subscriber ] as $user_id ) {
+			wp_set_current_user( $user_id );
+			$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+			$this->assertArrayHasKey( 'errors', $actual );
+			$this->assertSame( 'This is a default Text entry.', \GFAPI::get_entry( $this->entry_id )[ $this->fields[0]['id'] ] );
+		}
+
+		// Owners can update their entry.
+		\GFAPI::update_entry_property( $this->entry_id, 'created_by', $subscriber );
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( 'updated', \GFAPI::get_entry( $this->entry_id )[ $this->fields[0]['id'] ] );
+	}
+
+	/**
 	 * Tests updating only the entry meta.
 	 */
 	public function testUpdateEntryMetaOnly(): void {

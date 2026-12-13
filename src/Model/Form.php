@@ -10,6 +10,7 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Model;
 
+use GFCommon;
 use GraphQLRelay\Relay;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
 use WPGraphQL\Model\Model;
@@ -56,6 +57,8 @@ use WPGraphQL\Model\Model;
  * @extends \WPGraphQL\Model\Model<array<string,mixed>>
  */
 class Form extends Model {
+	use ResolvedFieldsTrait;
+
 	/**
 	 * Form constructor.
 	 *
@@ -70,9 +73,32 @@ class Form extends Model {
 	}
 
 	/**
+	 * Whether the form is trashed or inactive, and hidden from the current user.
+	 *
+	 * Trashed forms can only be viewed by users who can trash and restore them, and inactive forms by users who can manage them or their entries. Their entries are hidden from the same users.
+	 *
+	 * @param array<string,mixed> $form The form.
+	 */
+	public static function is_hidden( array $form ): bool {
+		if ( ! empty( $form['is_trash'] ) ) {
+			return ! GFCommon::current_user_can_any( 'gravityforms_delete_forms' );
+		}
+
+		if ( empty( $form['is_active'] ) ) {
+			return ! GFCommon::current_user_can_any( [ 'gravityforms_edit_forms', 'gravityforms_view_entries' ] );
+		}
+
+		return false;
+	}
+
+	/**
 	 * {@inheritDoc}
 	 */
 	protected function is_private(): bool {
+		if ( self::is_hidden( $this->data ) ) {
+			return true;
+		}
+
 		if ( ! isset( $this->data['requireLogin'] ) || ! $this->data['requireLogin'] || is_user_logged_in() ) {
 			return false;
 		}
@@ -137,7 +163,10 @@ class Form extends Model {
 					];
 				},
 				'markupVersion'                => fn (): ?string => isset( $this->data['markupVersion'] ) ? (string) $this->data['markupVersion'] : null,
-				'notifications'                => fn (): ?array => ! empty( $this->data['notifications'] ) ? $this->data['notifications'] : null,
+				'notifications'                => [
+					'callback'   => fn (): ?array => ! empty( $this->data['notifications'] ) ? $this->data['notifications'] : null,
+					'capability' => current_user_can( 'gform_full_access' ) ? 'gform_full_access' : 'gravityforms_edit_forms',
+				],
 				'nextFieldId'                  => fn (): ?int => isset( $this->data['nextFieldId'] ) ? (int) $this->data['nextFieldId'] : null,
 				'pagination'                   => function (): ?array {
 					if ( ! isset( $this->data['pagination'] ) ) {

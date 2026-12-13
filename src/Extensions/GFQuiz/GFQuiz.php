@@ -10,10 +10,15 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Extensions\GFQuiz;
 
+use GFCommon;
+use GF_Field;
+use WPGraphQL\AppContext;
+use WPGraphQL\GF\Data\Loader\FormsLoader;
 use WPGraphQL\GF\Extensions\GFQuiz\Type\Enum;
 use WPGraphQL\GF\Extensions\GFQuiz\Type\WPInterface;
 use WPGraphQL\GF\Extensions\GFQuiz\Type\WPObject;
 use WPGraphQL\GF\Interfaces\Hookable;
+use WPGraphQL\GF\Model\Form;
 use WPGraphQL\GF\Utils\Utils;
 
 /**
@@ -50,6 +55,31 @@ class GFQuiz implements Hookable {
 	 */
 	public static function is_gf_quiz_enabled(): bool {
 		return class_exists( 'GFQuiz' );
+	}
+
+	/**
+	 * Whether the current user can view the quiz answers of any form.
+	 */
+	public static function current_user_can_view_answers(): bool {
+		return GFCommon::current_user_can_any( [ 'gravityforms_edit_forms', 'gravityforms_quiz_results', 'gravityforms_view_entries' ] );
+	}
+
+	/**
+	 * Whether the field shows instant feedback, which sends its correct answer and shown answer explanation to the browser.
+	 *
+	 * Instant feedback only applies to radio button quiz fields.
+	 *
+	 * @param \GF_Field             $field   The quiz field.
+	 * @param \WPGraphQL\AppContext $context The AppContext.
+	 */
+	public static function shows_instant_feedback( GF_Field $field, AppContext $context ): bool {
+		if ( 'radio' !== $field->get_input_type() ) {
+			return false;
+		}
+
+		$form = $context->get_loader( FormsLoader::$name )->load( (int) $field->formId );
+
+		return $form instanceof Form && ! empty( $form->form['gravityformsquiz']['instantFeedback'] );
 	}
 
 	/**

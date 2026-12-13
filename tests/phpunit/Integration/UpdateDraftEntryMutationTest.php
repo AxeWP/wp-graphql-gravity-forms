@@ -63,13 +63,14 @@ class UpdateDraftEntryMutationTest extends GFGraphQLTestCase {
 	 * Tests `updateGfDraft
 	 */
 	public function testUpdateGfDraftEntry(): void {
-		$query = $this->update_mutation();
+		$query   = $this->update_mutation();
+		$user_id = $this->factory()->user->create();
 
 		$variables = [
 			'id'          => $this->draft_token,
 			'idType'      => 'RESUME_TOKEN',
 			'entryMeta'   => [
-				'createdById' => $this->admin->ID,
+				'createdById' => $user_id,
 				'ip'          => '192.168.0.2',
 				'sourceUrl'   => 'someSource',
 				'userAgent'   => 'Mozilla/5.0 (Linux; Android 7.0; SM-G892A Build/NRD90M; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/60.0.3112.107 Mobile Safari/537.36',
@@ -82,6 +83,13 @@ class UpdateDraftEntryMutationTest extends GFGraphQLTestCase {
 			],
 		];
 
+		// Guests can't assign the draft to another user.
+		$response = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayHasKey( 'errors', $response );
+
+		// Users can assign it to themselves.
+		wp_set_current_user( $user_id );
 		$response = $this->graphql( compact( 'query', 'variables' ) );
 
 		$this->assertArrayNotHasKey( 'errors', $response, 'Update draft has errors.' );

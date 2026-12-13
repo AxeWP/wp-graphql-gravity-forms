@@ -13,6 +13,7 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Data\Connection;
 
 use GFAPI;
+use GFFormsModel;
 use GF_Field;
 use GF_Query;
 use GF_Query_Call;
@@ -40,6 +41,13 @@ class EntriesConnectionResolver extends AbstractConnectionResolver {
 	 * @var int
 	 */
 	public ?int $offset_index;
+
+	/**
+	 * The IDs of the queried forms whose entries the current user can view, or `0` for every form.
+	 *
+	 * @var int[]|int|null
+	 */
+	private $viewable_form_ids;
 
 	/**
 	 * @var string[]
@@ -108,6 +116,9 @@ class EntriesConnectionResolver extends AbstractConnectionResolver {
 	 * {@inheritDoc}
 	 */
 	protected function query( array $query_args ): GF_Query {
+		// Only query the forms whose entries the user can view.
+		$query_args['form_ids'] = $this->get_viewable_form_ids();
+
 		// The index in the cursor is counted from the other end of the list, so it can only be converted once we know the total.
 		if ( $this->is_cursor_reversed() ) {
 			$count_query = $this->create_query( array_merge( $query_args, [ 'paging' => [ 'page_size' => 1 ] ] ) );
@@ -210,27 +221,61 @@ class EntriesConnectionResolver extends AbstractConnectionResolver {
 	 * @throws \GraphQL\Error\UserError .
 	 */
 	public function should_execute(): bool {
-		$can_view = false;
+		return [] !== $this->get_viewable_form_ids();
+	}
 
-		if (
-			current_user_can( 'gravityforms_view_entries' ) ||
-			current_user_can( 'gform_full_access' ) ) {
-			$can_view = true;
+	/**
+	 * Gets the IDs of the queried forms whose entries the current user can view.
+	 *
+	 * @return int[]|int The form IDs, or `0` if the query is for every form and the user can view them all.
+	 */
+	private function get_viewable_form_ids() {
+		if ( isset( $this->viewable_form_ids ) ) {
+			return $this->viewable_form_ids;
 		}
 
-		$query_args = $this->get_query_args();
+		$can_view = current_user_can( 'gravityforms_view_entries' ) || current_user_can( 'gform_full_access' );
+
+		$queried_form_ids = $this->get_query_args()['form_ids'];
 
 		/**
 		 * Filter to control whether the user should be allowed to view entries.
 		 *
 		 * @since 0.10.0
+		 * @deprecated @todo Use `graphql_gf_can_view_form_entries` instead. Will be removed in the next breaking release.
 		 *
-		 * @param bool $can_view_entries Whether the current user should be allowed to view form entries.
-		 * @param int|int[] $form_ids List of he specific form ID being queried.
+		 * @param bool      $can_view_entries Whether the current user should be allowed to view form entries.
+		 * @param int|int[] $form_ids         The IDs of the forms being queried, or `0` for every form.
 		 */
-		$can_view = apply_filters( 'graphql_gf_can_view_entries', $can_view, $query_args['form_ids'] );
+		$can_view = apply_filters_deprecated( 'graphql_gf_can_view_entries', [ $can_view, $queried_form_ids ], '@todo', 'graphql_gf_can_view_form_entries' );
 
-		return $can_view;
+		// Without `where.formIds`, the connection queries the entries of every form.
+		$form_ids = array_map( 'intval', $queried_form_ids ?: GFFormsModel::get_form_ids( null, null ) );
+
+		$viewable_form_ids = array_values(
+			array_filter(
+				$form_ids,
+				static function ( int $form_id ) use ( $can_view ): bool {
+					/**
+					 * Filters whether the current user can view the entries of a form.
+					 *
+					 * Applied to each entry, and once per form to entry connections and `quizResults`, with a null `$entry`.
+					 *
+					 * @since @todo
+					 *
+					 * @param bool                     $can_view Whether the current user can view the entries.
+					 * @param int                      $form_id  The form ID.
+					 * @param ?array<int|string,mixed> $entry    The entry, or null when checking the form's entries as a whole.
+					 */
+					return (bool) apply_filters( 'graphql_gf_can_view_form_entries', $can_view, $form_id, null );
+				}
+			)
+		);
+
+		// Keep querying every form if the user can view them all.
+		$this->viewable_form_ids = empty( $queried_form_ids ) && $viewable_form_ids === $form_ids ? 0 : $viewable_form_ids;
+
+		return $this->viewable_form_ids;
 	}
 
 	/**

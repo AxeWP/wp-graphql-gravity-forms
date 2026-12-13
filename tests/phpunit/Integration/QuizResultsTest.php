@@ -77,6 +77,113 @@ class QuizResultsTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests that the form's quiz results are only visible to users who can view them.
+	 */
+	public function testFormQuizResultsPermissions(): void {
+		$query     = 'query( $id: ID! ) { gfForm( id: $id, idType: DATABASE_ID ) { entries { quizResults { entryCount } } } }';
+		$variables = [ 'id' => $this->form_id ];
+
+		wp_set_current_user( 0 );
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertNull( $actual['data']['gfForm']['entries']['quizResults'] );
+
+		// Sites can grant access with the filter.
+		add_filter( 'graphql_gf_can_view_form_entries', '__return_true' );
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+		remove_filter( 'graphql_gf_can_view_form_entries', '__return_true' );
+
+		$this->assertSame( 1, $actual['data']['gfForm']['entries']['quizResults']['entryCount'] );
+
+		foreach ( [ 'gravityforms_quiz_results', 'gravityforms_view_entries' ] as $cap ) {
+			$user = $this->factory()->user->create_and_get( [ 'role' => 'subscriber' ] );
+			$user->add_cap( $cap );
+			wp_set_current_user( $user->ID );
+			$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+			$this->assertArrayNotHasKey( 'errors', $actual, $cap );
+			$this->assertSame( 1, $actual['data']['gfForm']['entries']['quizResults']['entryCount'], $cap );
+		}
+	}
+
+	/**
+	 * Tests that quiz answers are only visible to users who can view them, or as far as instant feedback shows them.
+	 */
+	public function testQuizAnswerPermissions(): void {
+		$query     = 'query( $id: ID! ) { gfForm( id: $id, idType: DATABASE_ID ) { formFields { nodes { ... on QuizField { answerExplanation choices { isCorrect weight } } } } } }';
+		$variables = [ 'id' => $this->form_id ];
+		$answers   = [
+			[
+				'isCorrect' => true,
+				'weight'    => null,
+			],
+			[
+				'isCorrect' => false,
+				'weight'    => 1.4,
+			],
+			[
+				'isCorrect' => false,
+				'weight'    => 3.0,
+			],
+		];
+
+		$form  = \GFAPI::get_form( $this->form_id );
+		$field = $form['fields'][0];
+
+		$field->gquizShowAnswerExplanation           = true;
+		$form['gravityformsquiz']['instantFeedback'] = false;
+		\GFAPI::update_form( $form );
+
+		wp_set_current_user( 0 );
+		$actual = $this->graphql( compact( 'query', 'variables' ) )['data']['gfForm']['formFields']['nodes'][0];
+
+		$this->assertSame( [ null, null, null ], array_column( $actual['choices'], 'isCorrect' ) );
+		$this->assertSame( [ null, null, null ], array_column( $actual['choices'], 'weight' ) );
+		$this->assertNull( $actual['answerExplanation'] );
+
+		foreach ( [ 'gravityforms_edit_forms', 'gravityforms_quiz_results', 'gravityforms_view_entries', 'gform_full_access' ] as $cap ) {
+			$user = $this->factory()->user->create_and_get( [ 'role' => 'subscriber' ] );
+			$user->add_cap( $cap );
+			wp_set_current_user( $user->ID );
+			$actual = $this->graphql( compact( 'query', 'variables' ) )['data']['gfForm']['formFields']['nodes'][0];
+
+			$this->assertSame( $answers, $actual['choices'], $cap );
+			$this->assertSame( $field->gquizAnswerExplanation, $actual['answerExplanation'], $cap );
+		}
+
+		// Instant feedback sends the correct answers and the explanation to the browser, but not the weights.
+		$form['gravityformsquiz']['instantFeedback'] = true;
+		\GFAPI::update_form( $form );
+
+		wp_set_current_user( 0 );
+		$actual = $this->graphql( compact( 'query', 'variables' ) )['data']['gfForm']['formFields']['nodes'][0];
+
+		$this->assertSame( [ true, false, false ], array_column( $actual['choices'], 'isCorrect' ) );
+		$this->assertSame( [ null, null, null ], array_column( $actual['choices'], 'weight' ) );
+		$this->assertSame( $field->gquizAnswerExplanation, $actual['answerExplanation'] );
+
+		// Unless the field shows it.
+		$field->gquizShowAnswerExplanation = false;
+		\GFAPI::update_form( $form );
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) )['data']['gfForm']['formFields']['nodes'][0];
+
+		$this->assertNull( $actual['answerExplanation'] );
+
+		// Instant feedback only applies to radio button fields.
+		$field->inputType                  = 'checkbox';
+		$field->gquizFieldType             = 'checkbox';
+		$field->gquizShowAnswerExplanation = true;
+		\GFAPI::update_form( $form );
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) )['data']['gfForm']['formFields']['nodes'][0];
+
+		$this->assertSame( [ null, null, null ], array_column( $actual['choices'], 'isCorrect' ) );
+		$this->assertNull( $actual['answerExplanation'] );
+	}
+
+	/**
 	 * Tests that each form resolves its own quiz results, including forms without entries.
 	 */
 	public function testQuizResultsForMultipleForms(): void {
@@ -163,6 +270,8 @@ class QuizResultsTest extends GFGraphQLTestCase {
 	 * Tests the choice weights.
 	 */
 	public function testChoiceWeight(): void {
+		wp_set_current_user( $this->admin->ID );
+
 		$query     = 'query( $id: ID! ) { gfForm( id: $id, idType: DATABASE_ID ) { formFields { nodes { ... on GfFieldWithChoices { choices { ... on GfFieldChoiceWithQuizChoices { weight } } } } } } }';
 		$variables = [ 'id' => $this->form_id ];
 

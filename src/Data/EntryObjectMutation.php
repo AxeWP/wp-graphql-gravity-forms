@@ -285,7 +285,7 @@ class EntryObjectMutation {
 
 				foreach ( $files_input as $file ) {
 					// The temporary file is missing when the upload failed, e.g. because it was too large.
-					if ( empty( $file['tmp_name'] ) || ! is_readable( $file['tmp_name'] ) ) {
+					if ( empty( $file['tmp_name'] ) || ! is_uploaded_file( $file['tmp_name'] ) || ! is_readable( $file['tmp_name'] ) ) {
 						throw new UserError(
 							sprintf(
 								// translators: %s: The name of the uploaded file.
@@ -314,6 +314,25 @@ class EntryObjectMutation {
 		}
 
 		return $files;
+	}
+
+	/**
+	 * Gets the user ID to save as the entry's creator.
+	 *
+	 * Users without the `gravityforms_edit_entries` capability can only use their own ID.
+	 *
+	 * @param int $user_id The `createdById` input value.
+	 *
+	 * @throws \GraphQL\Error\UserError If the user can't set the ID.
+	 */
+	public static function get_created_by_id( int $user_id ): int {
+		$user_id = absint( $user_id );
+
+		if ( get_current_user_id() !== $user_id && ! \GFCommon::current_user_can_any( 'gravityforms_edit_entries' ) ) {
+			throw new UserError( esc_html__( 'Sorry, you do not have permission to change the Entry user.', 'wp-graphql-gravity-forms' ) );
+		}
+
+		return $user_id;
 	}
 
 	/**

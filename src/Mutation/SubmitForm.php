@@ -96,23 +96,22 @@ class SubmitForm extends AbstractMutation {
 						/**
 						 * Allow non-authenticated users to view their own entries.
 						 *
-						 * The callback checks if the model is for the current id, and then it's applied
-						 * to the model as a filter.
+						 * The callback checks if the model is for the current id, and then it's applied to the model as a filter.
 						 */
-						$is_private_callback = static function ( bool $can_view, int $form_id, $entry_id ) use ( $payload ) {
-							if ( $payload['entryId'] === $entry_id ) {
+						$is_private_callback = static function ( bool $can_view, int $form_id, ?array $entry ) use ( $payload ) {
+							if ( isset( $entry['id'] ) && (int) $payload['entryId'] === (int) $entry['id'] ) {
 								return true;
 							}
 
 							return $can_view;
 						};
-						add_filter( 'graphql_gf_can_view_entries', $is_private_callback, 10, 3 );
+						add_filter( 'graphql_gf_can_view_form_entries', $is_private_callback, 10, 3 );
 
 						// Create the model directly, since the filter will be removed by the time Deferred would resolve.
 						$entry       = GFUtils::get_entry( $payload['entryId'] );
 						$entry_model = new SubmittedEntry( $entry );
 
-						remove_filter( 'graphql_gf_can_view_entries', $is_private_callback, 10 );
+						remove_filter( 'graphql_gf_can_view_form_entries', $is_private_callback, 10 );
 
 						return $entry_model;
 					}
@@ -149,6 +148,8 @@ class SubmitForm extends AbstractMutation {
 			$save_as_draft = ! empty( $input['saveAsDraft'] );
 
 			try {
+				// Prepare the entry data first, so nothing is submitted if it's invalid.
+				$entry_data   = self::prepare_entry_data( $input, $form );
 				$field_values = self::prepare_field_values( $input['fieldValues'], $form, $save_as_draft );
 
 				$files        = EntryObjectMutation::initialize_files( $form['fields'], $input['fieldValues'], $save_as_draft, false );
@@ -164,8 +165,6 @@ class SubmitForm extends AbstractMutation {
 			} finally {
 				GFUtils::flush_submission_state();
 			}
-
-			$entry_data = self::prepare_entry_data( $input, $form );
 
 			if ( $submission['is_valid'] ) {
 				self::update_entry_properties( $form, $submission, $entry_data );
@@ -196,7 +195,7 @@ class SubmitForm extends AbstractMutation {
 
 		// Update Created by id.
 		if ( isset( $input['entryMeta']['createdById'] ) ) {
-			$data['created_by'] = absint( $input['entryMeta']['createdById'] );
+			$data['created_by'] = EntryObjectMutation::get_created_by_id( $input['entryMeta']['createdById'] );
 		}
 
 		// Update Date created.

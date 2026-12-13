@@ -258,7 +258,7 @@ class EntryQueriesTest extends GFGraphQLTestCase {
 		';
 		$variables = [ 'id' => $entry_id ];
 
-		add_filter( 'graphql_gf_can_view_entries', '__return_true' );
+		add_filter( 'graphql_gf_can_view_form_entries', '__return_true' );
 
 		// Logged-out users can view the entry, but not its payment data.
 		wp_set_current_user( 0 );
@@ -289,7 +289,7 @@ class EntryQueriesTest extends GFGraphQLTestCase {
 		$this->assertSame( 'Paid', $actual['data']['gfSubmittedEntry']['paymentStatus'] );
 		$this->assertNull( $actual['data']['gfSubmittedEntry']['transactionId'] );
 
-		remove_filter( 'graphql_gf_can_view_entries', '__return_true' );
+		remove_filter( 'graphql_gf_can_view_form_entries', '__return_true' );
 
 		// Users who can view entries in Gravity Forms can view the payment data.
 		$user = self::factory()->user->create_and_get( [ 'role' => 'subscriber' ] );
@@ -508,5 +508,67 @@ class EntryQueriesTest extends GFGraphQLTestCase {
 		$this->assertFalse( $can_view( 0, $guest_entry ) );
 
 		$this->factory->entry->delete( [ $entry_id, $guest_entry ] );
+	}
+
+	/**
+	 * Tests that `graphql_gf_can_view_form_entries` grants access to entries and entry connections one form at a time.
+	 */
+	public function testCanViewFormEntriesFilter(): void {
+		$other_form_id  = $this->factory->form->create(
+			array_merge(
+				[ 'fields' => $this->fields ],
+				$this->tester->getFormDefaultArgs()
+			)
+		);
+		$other_entry_id = $this->factory->entry->create( [ 'form_id' => $other_form_id ] );
+		$query          = '
+			query( $id: ID!, $otherId: ID!, $formIds: [ID] ) {
+				entry: gfSubmittedEntry( id: $id, idType: DATABASE_ID ) { databaseId }
+				otherEntry: gfSubmittedEntry( id: $otherId, idType: DATABASE_ID ) { databaseId }
+				formEntries: gfEntries( where: { formIds: $formIds } ) { nodes { ... on GfSubmittedEntry { databaseId } } }
+				allEntries: gfEntries { nodes { ... on GfSubmittedEntry { databaseId } } }
+			}
+		';
+		$variables      = [
+			'id'      => $this->entry_id,
+			'otherId' => $other_entry_id,
+			'formIds' => [ $this->form_id, $other_form_id ],
+		];
+		$form_id        = $this->form_id;
+		$allow_form     = static fn ( bool $can_view, int $filtered_form_id ): bool => $form_id === $filtered_form_id ?: $can_view;
+
+		wp_set_current_user( 0 );
+		add_filter( 'graphql_gf_can_view_form_entries', $allow_form, 10, 2 );
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+		remove_filter( 'graphql_gf_can_view_form_entries', $allow_form, 10 );
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+		$this->assertSame( $this->entry_id, $actual['data']['entry']['databaseId'] );
+		$this->assertNull( $actual['data']['otherEntry'] );
+		// Connections only return the entries of the allowed forms.
+		$this->assertSame( [ [ 'databaseId' => $this->entry_id ] ], $actual['data']['formEntries']['nodes'] );
+		$this->assertSame( [ [ 'databaseId' => $this->entry_id ] ], $actual['data']['allEntries']['nodes'] );
+
+		$this->factory->entry->delete( $other_entry_id );
+		$this->factory->form->delete( $other_form_id );
+	}
+
+	/**
+	 * Tests that the deprecated `graphql_gf_can_view_entries` filter still applies.
+	 */
+	public function testDeprecatedCanViewEntriesFilter(): void {
+		$this->setExpectedDeprecated( 'graphql_gf_can_view_entries' );
+
+		$query     = 'query( $id: ID! ) { gfSubmittedEntry( id: $id, idType: DATABASE_ID ) { databaseId } gfEntries { nodes { ... on GfSubmittedEntry { databaseId } } } }';
+		$variables = [ 'id' => $this->entry_id ];
+
+		wp_set_current_user( 0 );
+		add_filter( 'graphql_gf_can_view_entries', '__return_true' );
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+		remove_filter( 'graphql_gf_can_view_entries', '__return_true' );
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+		$this->assertSame( $this->entry_id, $actual['data']['gfSubmittedEntry']['databaseId'] );
+		$this->assertSame( [ [ 'databaseId' => $this->entry_id ] ], $actual['data']['gfEntries']['nodes'] );
 	}
 }

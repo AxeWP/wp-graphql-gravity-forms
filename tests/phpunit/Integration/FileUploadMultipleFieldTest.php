@@ -308,6 +308,23 @@ class FileUploadMultipleFieldTest extends FormFieldTestCase implements FormField
 	}
 
 	/**
+	 * Tests that a file that wasn't uploaded with the request is rejected.
+	 */
+	public function testSubmitFormWithFileNotUploaded(): void {
+		$value                = $this->field_value_input();
+		$value[1]['name']     = 'local.png';
+		$value[1]['tmp_name'] = __DIR__ . '/../Fixtures/files/img1.png';
+
+		$entry_count = \GFAPI::count_entries( $this->form_id );
+
+		$actual = $this->submit_files( $value );
+
+		$this->assertSame( 'The file could not be uploaded: local.png', $actual['errors'][0]['message'] );
+		$this->assertNull( $actual['data']['submitGfForm'] );
+		$this->assertSame( $entry_count, \GFAPI::count_entries( $this->form_id ) );
+	}
+
+	/**
 	 * Submits the form with the provided files.
 	 *
 	 * @param array<string,mixed>[] $value The uploaded files.
