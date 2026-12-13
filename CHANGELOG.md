@@ -23,6 +23,7 @@
 - fix: accept honeypot values in the `submitGfForm` mutation, and pass them to Gravity Forms for validation. H/t @ajoliveau
 - fix: add `hasAutocomplete` and `autocompleteAttribute` to `WebsiteField` on Gravity Forms < 2.9.7.
 - fix: add the missing `FormPageProgressStyleEnum` (`GRAY`, `SPRING`, `BLUES`, `RAINBOW`), `FormFieldSubLabelPlacementEnum` (`HIDDEN`) and `PhoneFieldFormatEnum` (`FORMATTED`) values, and deprecate `FormPageProgressStyleEnum.GREY` in favor of `GRAY`.
+- fix: clear the uploaded files and validation results of a mutation before the next mutation in the same request.
 - fix: allow `multipart/form-data` requests on WPGraphQL 2.5.4+ when WPGraphQL Upload is active.
 - fix: allow `updateGfEntry` to update only the entry meta.
 - fix: allow submitting US and Canadian Address fields without a `country` on Gravity Forms 3.x.

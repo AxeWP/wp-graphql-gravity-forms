@@ -148,18 +148,22 @@ class SubmitForm extends AbstractMutation {
 			$source_page   = isset( $input['sourcePage'] ) ? absint( $input['sourcePage'] ) : 0;
 			$save_as_draft = ! empty( $input['saveAsDraft'] );
 
-			$field_values = self::prepare_field_values( $input['fieldValues'], $form, $save_as_draft );
+			try {
+				$field_values = self::prepare_field_values( $input['fieldValues'], $form, $save_as_draft );
 
-			$files        = EntryObjectMutation::initialize_files( $form['fields'], $input['fieldValues'], $save_as_draft, false );
-			$input_values = self::get_input_values( $save_as_draft, $field_values, $files );
+				$files        = EntryObjectMutation::initialize_files( $form['fields'], $input['fieldValues'], $save_as_draft, false );
+				$input_values = self::get_input_values( $save_as_draft, $field_values, $files );
 
-			$submission = GFUtils::submit_form(
-				$form_id,
-				$input_values,
-				$field_values,
-				$target_page,
-				$source_page,
-			);
+				$submission = GFUtils::submit_form(
+					$form_id,
+					$input_values,
+					$field_values,
+					$target_page,
+					$source_page,
+				);
+			} finally {
+				GFUtils::flush_submission_state();
+			}
 
 			$entry_data = self::prepare_entry_data( $input, $form );
 
