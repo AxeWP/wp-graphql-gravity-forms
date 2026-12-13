@@ -62,6 +62,61 @@ class FormQueriesTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests that trashed forms can only be viewed by users who can manage them.
+	 */
+	public function testTrashedFormPermissions(): void {
+		$subscriber = $this->factory->user->create();
+		$entry_id   = $this->factory->entry->create(
+			[
+				'form_id'    => $this->form_id,
+				'created_by' => $subscriber,
+			]
+		);
+		$query      = '
+			query( $id: ID!, $entryId: ID! ) {
+				gfForm( id: $id, idType: DATABASE_ID ) { databaseId }
+				gfForms( where: { status: TRASHED } ) { nodes { databaseId } }
+				gfEntry( id: $entryId, idType: DATABASE_ID ) { form { databaseId } formFields { nodes { databaseId } } }
+			}
+		';
+		$variables  = [
+			'id'      => $this->form_id,
+			'entryId' => $entry_id,
+		];
+
+		\GFAPI::update_form_property( $this->form_id, 'is_trash', 1 );
+
+		wp_set_current_user( 0 );
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertNull( $actual['data']['gfForm'] );
+		$this->assertSame( [], $actual['data']['gfForms']['nodes'] );
+
+		// Users can still view their own entry, but not its form or fields.
+		wp_set_current_user( $subscriber );
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertNull( $actual['data']['gfForm'] );
+		$this->assertSame(
+			[
+				'form'       => null,
+				'formFields' => null,
+			],
+			$actual['data']['gfEntry']
+		);
+
+		wp_set_current_user( $this->admin->ID );
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertSame( $this->form_id, $actual['data']['gfForm']['databaseId'] );
+		$this->assertSame( [ [ 'databaseId' => $this->form_id ] ], $actual['data']['gfForms']['nodes'] );
+		$this->assertSame( $this->form_id, $actual['data']['gfEntry']['form']['databaseId'] );
+		$this->assertCount( 2, $actual['data']['gfEntry']['formFields']['nodes'] );
+	}
+
+	/**
 	 * Tests that guests can query a form, but not its notifications.
 	 */
 	public function testFormNotificationsPermissions(): void {

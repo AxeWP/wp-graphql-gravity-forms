@@ -10,6 +10,7 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Model;
 
+use GFCommon;
 use GraphQLRelay\Relay;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
 use WPGraphQL\Model\Model;
@@ -73,6 +74,11 @@ class Form extends Model {
 	 * {@inheritDoc}
 	 */
 	protected function is_private(): bool {
+		// Trashed forms can only be viewed by users who can manage them or their entries.
+		if ( ! empty( $this->data['is_trash'] ) && ! GFCommon::current_user_can_any( [ 'gravityforms_edit_forms', 'gravityforms_view_entries' ] ) ) {
+			return true;
+		}
+
 		if ( ! isset( $this->data['requireLogin'] ) || ! $this->data['requireLogin'] || is_user_logged_in() ) {
 			return false;
 		}

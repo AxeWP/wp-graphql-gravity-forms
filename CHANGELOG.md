@@ -85,6 +85,7 @@
 - fix: require the `gravityforms_quiz_results`, `gravityforms_view_entries` or `gform_full_access` capability to query `quizResults` on `GfForm.entries`.
 - fix: require the `gravityforms_edit_forms` or `gform_full_access` capability to query `GfForm.notifications`, which include email addresses.
 - fix: only allow users with the `gravityforms_edit_entries` or `gform_full_access` capability to set `entryMeta.createdById` to another user in `submitGfForm` and `updateGfDraftEntry`.
+- fix: require the `gravityforms_edit_forms`, `gravityforms_view_entries` or `gform_full_access` capability to query trashed forms.
 - tests: Migrate tests from Codeception to PHPUnit.
 
 ## [v0.13.4]
