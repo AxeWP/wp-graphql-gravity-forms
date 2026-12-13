@@ -81,6 +81,7 @@
 - fix: accept an empty list of `fileUploadValues` on optional single File Upload fields.
 - fix: preserve non-Latin characters in the names of uploaded files.
 - fix: only accept files uploaded with the request in `fileUploadValues` and `imageValues`.
+- fix: require the `gravityforms_edit_entries` or `gform_full_access` capability to update entries submitted by guests with `updateGfEntry`. Logged-in users can still update their own entries.
 - tests: Migrate tests from Codeception to PHPUnit.
 
 ## [v0.13.4]

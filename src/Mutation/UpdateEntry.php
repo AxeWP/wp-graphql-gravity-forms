@@ -115,12 +115,10 @@ class UpdateEntry extends AbstractMutation {
 			$entry_id = Utils::get_entry_id_from_id( $input['id'] );
 			$entry    = GFUtils::get_entry( $entry_id );
 
-			// Check if user has permissions.
-			if (
-				! GFCommon::current_user_can_any( 'gravityforms_edit_entries' ) &&
-				! empty( $entry['created_by'] )
-				&& get_current_user_id() !== absint( $entry['created_by'] )
-			) {
+			// Users without the capability can only edit their own entries. Entries submitted by guests have no owner.
+			$is_owner = is_user_logged_in() && get_current_user_id() === absint( $entry['created_by'] );
+
+			if ( ! $is_owner && ! GFCommon::current_user_can_any( 'gravityforms_edit_entries' ) ) {
 				throw new UserError( esc_html__( 'Sorry, you are not allowed to edit entries.', 'wp-graphql-gravity-forms' ) );
 			}
 
