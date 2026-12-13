@@ -30,7 +30,7 @@ jobs:
       pull-requests: read
     outputs:
       # Used to determine what version of PHP to use for the single-version jobs.
-      php-version: '8.4'
+      php-version: '8.5'
       # Whether the Gravity Forms license key is available (it isn't on fork PRs), so the premium add-ons can be installed.
       has-gf-key: ${{ steps.gf-key.outputs.available }}
       php: ${{ steps.filter.outputs.php }}
