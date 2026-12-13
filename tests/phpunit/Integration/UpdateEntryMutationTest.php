@@ -130,6 +130,149 @@ class UpdateEntryMutationTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests that only the updated fields are saved to the linked post.
+	 */
+	public function testUpdateEntryWithPost(): void {
+		$form_id  = $this->factory->form->create(
+			array_merge(
+				$this->tester->getFormDefaultArgs(),
+				[
+					'fields'                     => [
+						$this->factory->field->create( array_merge( $this->tester->getPropertyHelper( 'PostTitleField' )->values, [ 'id' => 1 ] ) ),
+						$this->factory->field->create( array_merge( $this->tester->getPropertyHelper( 'PostContentField' )->values, [ 'id' => 2 ] ) ),
+						$this->factory->field->create(
+							array_merge(
+								$this->text_field_helper->values,
+								[
+									'id'                  => 3,
+									'type'                => 'post_custom_field',
+									'inputType'           => 'text',
+									'postCustomFieldName' => 'some_meta',
+								]
+							)
+						),
+						$this->factory->field->create( array_merge( $this->text_field_helper->values, [ 'id' => 4 ] ) ),
+					],
+					'useCurrentUserAsAuthor'     => true,
+					'postStatus'                 => 'draft',
+					'postAuthor'                 => $this->admin->ID,
+					'postFormat'                 => 'aside',
+					'postTitleTemplateEnabled'   => true,
+					'postTitleTemplate'          => '{Title:1}',
+					'postContentTemplateEnabled' => true,
+					'postContentTemplate'        => '{Body:2}',
+				]
+			)
+		);
+		$post_id  = $this->factory()->post->create(
+			[
+				'post_title'   => 'Edited title',
+				'post_content' => 'Edited content',
+				'post_status'  => 'publish',
+				'post_date'    => '2020-01-01 00:00:00',
+			]
+		);
+		$entry_id = $this->factory->entry->create(
+			[
+				'form_id'    => $form_id,
+				'created_by' => $this->admin->ID,
+				'1'          => 'Submitted title',
+				'2'          => 'Submitted content',
+				'3'          => 'Submitted meta',
+				'4'          => 'Submitted text',
+			]
+		);
+
+		$update = function ( array $variables ) use ( $entry_id ): void {
+			$actual = $this->graphql(
+				[
+					'query'     => $this->update_mutation(),
+					'variables' => array_merge( [ 'id' => $entry_id ], $variables ),
+				]
+			);
+
+			$this->assertArrayNotHasKey( 'errors', $actual );
+			$this->assertEmpty( $actual['data']['updateGfEntry']['errors'] );
+		};
+
+		// Entries without a post don't get a new one.
+		$update(
+			[
+				'fieldValues' => [
+					[
+						'id'    => 1,
+						'value' => 'Submitted title',
+					],
+				],
+			]
+		);
+		$this->assertEmpty( \GFAPI::get_entry( $entry_id )['post_id'] );
+
+		\GFAPI::update_entry_property( $entry_id, 'post_id', $post_id );
+		add_post_meta( $post_id, 'some_meta', 'Submitted meta' );
+		// A template that no longer exists, e.g. after switching themes.
+		add_post_meta( $post_id, '_wp_page_template', 'missing.php' );
+
+		$transitions = [];
+		$hook        = static function ( $new_status, $old_status, $post ) use ( &$transitions, $post_id ): void {
+			if ( $post->ID === $post_id ) {
+				$transitions[] = $old_status . '>' . $new_status;
+			}
+		};
+		add_action( 'transition_post_status', $hook, 10, 3 );
+		add_theme_support( 'post-formats', [ 'aside' ] );
+
+		// Changes that don't affect the post.
+		$update( [ 'entryMeta' => [ 'isRead' => true ] ] );
+		$update(
+			[
+				'fieldValues' => [
+					[
+						'id'    => 4,
+						'value' => 'Updated text',
+					],
+				],
+			]
+		);
+
+		$this->assertSame( [], $transitions );
+		$this->assertSame( 'Edited title', get_post( $post_id )->post_title );
+
+		// Changes to some of the post fields.
+		$update(
+			[
+				'fieldValues' => [
+					[
+						'id'    => 1,
+						'value' => 'Updated title',
+					],
+					[
+						'id'    => 3,
+						'value' => 'Updated meta',
+					],
+				],
+			]
+		);
+
+		remove_action( 'transition_post_status', $hook );
+		remove_theme_support( 'post-formats' );
+
+		$post = get_post( $post_id );
+		$this->assertSame( 'Updated title', $post->post_title );
+		$this->assertSame( 'edited-title', $post->post_name );
+		$this->assertSame( 'Edited content', $post->post_content );
+		$this->assertSame( 'publish', $post->post_status );
+		$this->assertSame( '2020-01-01 00:00:00', $post->post_date );
+		$this->assertFalse( get_post_format( $post_id ) );
+		$this->assertSame( [ 'Updated meta' ], get_post_meta( $post_id, 'some_meta', false ) );
+		$this->assertSame( [ 'publish>publish' ], array_values( array_unique( $transitions ) ) );
+		$this->assertEquals( $post_id, \GFAPI::get_entry( $entry_id )['post_id'] );
+
+		$this->factory->entry->delete( $entry_id );
+		$this->factory->form->delete( $form_id );
+	}
+
+	/**
 	 * Tests that status changes go through Gravity Forms.
 	 */
 	public function testUpdateEntryStatus(): void {

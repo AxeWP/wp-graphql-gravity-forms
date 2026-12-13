@@ -135,7 +135,7 @@ class UpdateEntry extends AbstractMutation {
 				GFAPI::update_entry_property( $updated_entry_id, 'status', $new_status );
 			}
 
-			self::update_post( $updated_entry_id, $form );
+			self::update_post( $updated_entry_id, $form, array_column( $input['fieldValues'] ?? [], 'id' ) );
 
 			return [
 				'entryId' => $updated_entry_id,
@@ -316,30 +316,93 @@ class UpdateEntry extends AbstractMutation {
 	}
 
 	/**
-	 * Grabs the updated entry, and then updates the post.
+	 * Updates the post linked to the entry with the values of the updated post fields.
 	 *
-	 * @param int                 $entry_id .
-	 * @param array<string,mixed> $form The form array.
+	 * @param int                 $entry_id  The entry ID.
+	 * @param array<string,mixed> $form      The form array.
+	 * @param ?int[]              $field_ids The IDs of the updated form fields. Defaults to all the fields on the form.
 	 */
-	public static function update_post( int $entry_id, array $form ): void {
-		$entry = GFUtils::get_entry( $entry_id );
+	public static function update_post( int $entry_id, array $form, ?array $field_ids = null ): void {
+		$updated_fields = array_filter(
+			$form['fields'],
+			static fn ( $field ) => GFCommon::is_post_field( $field ) && ( null === $field_ids || in_array( (int) $field->id, $field_ids, true ) )
+		);
 
-		add_filter( 'gform_post_data', [ self::class, 'set_post_id_for_update' ], 10, 3 );
+		// Bail if there's no post to update.
+		if ( empty( $updated_fields ) ) {
+			return;
+		}
+
+		$entry = GFUtils::get_entry( $entry_id );
+		$post  = ! empty( $entry['post_id'] ) ? get_post( (int) $entry['post_id'], ARRAY_A ) : null;
+
+		// Bail if the entry has no linked post.
+		if ( ! is_array( $post ) ) {
+			return;
+		}
+
+		$set_post_data = static fn ( array $post_data ): array => self::merge_post_data( $post_data, $post, $updated_fields );
+
+		// GFFormsModel::create_post() first saves the post as a draft, and always applies the title and content templates.
+		$keep_keys      = array_diff(
+			[ 'post_title', 'post_name', 'post_content', 'post_status' ],
+			wp_list_pluck( $updated_fields, 'type' )
+		);
+		$keep_post_data = static function ( $data, $postarr ) use ( $post, $keep_keys ) {
+			if ( (int) ( $postarr['ID'] ?? 0 ) === (int) $post['ID'] ) {
+				$data = array_merge( $data, wp_slash( array_intersect_key( $post, array_flip( $keep_keys ) ) ) );
+			}
+
+			return $data;
+		};
+
+		// The post format is a form setting, so it's never updated.
+		unset( $form['postFormat'] );
+
+		add_filter( 'gform_post_data', $set_post_data );
+		add_filter( 'wp_insert_post_data', $keep_post_data, 10, 2 );
+
 		GFFormsModel::create_post( $form, $entry );
-		remove_filter( 'gform_post_data', [ self::class, 'set_post_id_for_update' ] );
+
+		remove_filter( 'gform_post_data', $set_post_data );
+		remove_filter( 'wp_insert_post_data', $keep_post_data );
 	}
 
 	/**
-	 * Sets the post id so GFFormsModel::create_post updates the post instead of creating a new one.
+	 * Merges the updated post fields into the existing post
 	 *
-	 * @param array<string,mixed>     $post_data .
-	 * @param array<string,mixed>     $form The form array.
-	 * @param array<int|string,mixed> $entry .
+	 * This ensures GFFormsModel::create_post() updates it instead of creating a new one.
 	 *
-	 * @return array<string,mixed> The post data.
+	 * @param array<string,mixed> $post_data      The post data generated from the entry.
+	 * @param array<string,mixed> $post           The existing post.
+	 * @param \GF_Field[]         $updated_fields The updated post fields.
+	 *
+	 * @return array<string,mixed>
 	 */
-	public static function set_post_id_for_update( array $post_data, array $form, array $entry ): array {
-		$post_data['ID'] = $entry['post_id'];
-		return $post_data;
+	private static function merge_post_data( array $post_data, array $post, array $updated_fields ): array {
+		$types      = wp_list_pluck( $updated_fields, 'type' );
+		$field_ids  = wp_list_pluck( $updated_fields, 'id' );
+		$meta_names = array_filter( wp_list_pluck( $updated_fields, 'postCustomFieldName' ) );
+
+		$updated_data = array_intersect_key(
+			$post_data,
+			array_flip( str_replace( 'post_tags', 'tags_input', $types ) )
+		);
+
+		$merged = array_merge( wp_slash( $post ), $updated_data );
+
+		// wp_insert_post() fails if the theme no longer has the post's template.
+		unset( $merged['page_template'] );
+
+		// These are added to the post, so we only include the ones that changed.
+		$merged['images']             = array_filter( $post_data['images'] ?? [], static fn ( $image ) => in_array( $image['field_id'], $field_ids, true ) );
+		$merged['post_custom_fields'] = array_intersect_key( $post_data['post_custom_fields'] ?? [], array_flip( $meta_names ) );
+
+		// Remove the existing meta, so it's replaced instead of duplicated.
+		foreach ( [ '_gform-form-id', '_gform-entry-id', ...array_values( $meta_names ) ] as $meta_name ) {
+			delete_post_meta( $post['ID'], $meta_name );
+		}
+
+		return $merged;
 	}
 }
