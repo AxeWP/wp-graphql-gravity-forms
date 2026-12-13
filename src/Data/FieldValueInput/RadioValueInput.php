@@ -49,9 +49,13 @@ class RadioValueInput extends AbstractFieldValueInput {
 		if ( ! empty( $this->field->enablePrice ) && false === strpos( $value, '|' ) ) {
 			$value_key  = ! empty( $this->field->enablePrice ) || ! empty( $this->field->enableChoiceValue ) ? 'value' : 'text';
 			$choice_key = array_search( $value, array_column( $this->field->choices, $value_key ), true );
-			$choice     = $this->field->choices[ $choice_key ];
-			$price      = rgempty( 'price', $choice ) ? 0 : GFCommon::to_number( rgar( $choice, 'price' ) );
-			$value      = $value . '|' . $price;
+
+			// Values that match no choice, like a blank one, have no price.
+			if ( false !== $choice_key ) {
+				$choice = $this->field->choices[ $choice_key ];
+				$price  = rgempty( 'price', $choice ) ? 0 : GFCommon::to_number( rgar( $choice, 'price' ) );
+				$value  = $value . '|' . $price;
+			}
 		}
 
 		if ( empty( $this->field->enableOtherChoice ) ) {

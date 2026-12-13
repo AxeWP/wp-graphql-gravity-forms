@@ -55,7 +55,7 @@ class FileUploadValuesInput extends AbstractFieldValueInput {
 
 		$input_name = 'input_' . $this->field->id;
 		// Manually move single files.
-		if ( ! $this->field->multipleFiles ) {
+		if ( ! $this->field->multipleFiles && ! empty( $this->args[0] ) ) {
 			$this->args[0]['error'] = $this->args[0]['error'] ?? UPLOAD_ERR_OK;
 			$_FILES[ $input_name ]  = $this->args[0];
 		}

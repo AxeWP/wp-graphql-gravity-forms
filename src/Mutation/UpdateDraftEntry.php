@@ -176,7 +176,7 @@ class UpdateDraftEntry extends AbstractMutation {
 				return [ 'errors' => self::$errors ];
 			}
 
-			$submission['partial_entry'] = array_replace( $submission['partial_entry'], $values );
+			$submission['partial_entry'] = array_replace( $submission['partial_entry'], self::parse_number_values( $values, $form ) );
 			$submission['field_values']  = array_replace( $submission['field_values'] ?? [], EntryObjectMutation::rename_field_names_for_submission( $values ) );
 		}
 
@@ -248,6 +248,24 @@ class UpdateDraftEntry extends AbstractMutation {
 		}
 
 		return $formatted_values;
+	}
+
+	/**
+	 * Parses the formatted numbers, the same way Gravity Forms does when it saves the draft.
+	 *
+	 * @param array<int|string,mixed> $values The field values.
+	 * @param array<string,mixed>     $form   The form object.
+	 *
+	 * @return array<int|string,mixed>
+	 */
+	private static function parse_number_values( array $values, array $form ): array {
+		foreach ( $form['fields'] as $field ) {
+			if ( $field instanceof \GF_Field_Number && isset( $values[ $field->id ] ) ) {
+				$values[ $field->id ] = (string) $field->clean_value( trim( $values[ $field->id ] ) );
+			}
+		}
+
+		return $values;
 	}
 
 	/**
