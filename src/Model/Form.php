@@ -57,6 +57,8 @@ use WPGraphQL\Model\Model;
  * @extends \WPGraphQL\Model\Model<array<string,mixed>>
  */
 class Form extends Model {
+	use ResolvedFieldsTrait;
+
 	/**
 	 * Form constructor.
 	 *

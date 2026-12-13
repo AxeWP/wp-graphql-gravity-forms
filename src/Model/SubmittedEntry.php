@@ -55,6 +55,8 @@ use WPGraphQL\Model\Model;
  * @extends \WPGraphQL\Model\Model<array<int|string,mixed>>
  */
 class SubmittedEntry extends Model {
+	use ResolvedFieldsTrait;
+
 	/**
 	 * Entry constructor.
 	 *

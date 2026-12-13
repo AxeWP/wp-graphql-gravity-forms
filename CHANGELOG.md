@@ -59,6 +59,7 @@
 - fix: only update the post linked to an entry when `updateGfEntry` changes its post fields, and keep its status, date and other content. Entries without a post no longer get a new one.
 - fix: resolve Gravity Forms types in `node( id: )` queries
 - fix: keep the existing signature file when `updateGfEntry` or `updateGfDraftEntry` fails validation.
+- fix: return form and entry values unchanged on older WPGraphQL versions
 - fix: delete the previous files when `updateGfEntry` replaces or removes the files of a Post Image or File Upload field, unless another entry uses them.
 - fix: return `0` instead of `null` for form field values, and instead of `1` for the product `quantity`.
 - fix: return `null` for the `productValues` of product choice fields without a selection, and keep the submitted product if its choice was removed from the form.
