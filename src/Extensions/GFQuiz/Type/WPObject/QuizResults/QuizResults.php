@@ -118,7 +118,7 @@ class QuizResults extends AbstractObject implements Field {
 					'resolve'     => static function ( $source ) {
 						$form_model = $source['gf_form'] ?? null;
 
-						if ( ! isset( $form_model ) ) {
+						if ( ! isset( $form_model ) || ! self::can_view_results( $form_model->databaseId ) ) {
 							return null;
 						}
 
@@ -132,6 +132,18 @@ class QuizResults extends AbstractObject implements Field {
 				]
 			)
 		);
+	}
+
+	/**
+	 * Whether the current user can view the quiz results of a form.
+	 *
+	 * @param int $form_id The form ID.
+	 */
+	private static function can_view_results( int $form_id ): bool {
+		$can_view = GFCommon::current_user_can_any( [ 'gravityforms_quiz_results', 'gravityforms_view_entries' ] );
+
+		/** This filter is documented in src/Data/Connection/EntriesConnectionResolver.php */
+		return (bool) apply_filters( 'graphql_gf_can_view_entries', $can_view, [ $form_id ] );
 	}
 
 	/**

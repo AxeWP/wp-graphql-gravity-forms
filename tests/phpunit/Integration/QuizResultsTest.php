@@ -77,6 +77,28 @@ class QuizResultsTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests that the form's quiz results are only visible to users who can view them.
+	 */
+	public function testFormQuizResultsPermissions(): void {
+		$query     = 'query( $id: ID! ) { gfForm( id: $id, idType: DATABASE_ID ) { entries { quizResults { entryCount } } } }';
+		$variables = [ 'id' => $this->form_id ];
+
+		wp_set_current_user( 0 );
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertNull( $actual['data']['gfForm']['entries']['quizResults'] );
+
+		$user = $this->factory()->user->create_and_get( [ 'role' => 'subscriber' ] );
+		$user->add_cap( 'gravityforms_quiz_results' );
+		wp_set_current_user( $user->ID );
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( 1, $actual['data']['gfForm']['entries']['quizResults']['entryCount'] );
+	}
+
+	/**
 	 * Tests that each form resolves its own quiz results, including forms without entries.
 	 */
 	public function testQuizResultsForMultipleForms(): void {
@@ -98,12 +120,18 @@ class QuizResultsTest extends GFGraphQLTestCase {
 			'emptyId' => $empty_form_id,
 		];
 
-		wp_set_current_user( $this->admin->ID );
-		$actual = $this->graphql( compact( 'query', 'variables' ) );
+		// Users who can only view the results don't get any entries from the connection.
+		$user = $this->factory()->user->create_and_get( [ 'role' => 'subscriber' ] );
+		$user->add_cap( 'gravityforms_quiz_results' );
 
-		$this->assertArrayNotHasKey( 'errors', $actual );
-		$this->assertSame( 1, $actual['data']['form']['entries']['quizResults']['entryCount'] );
-		$this->assertEmpty( $actual['data']['emptyForm']['entries']['quizResults']['entryCount'] );
+		foreach ( [ $this->admin->ID, $user->ID ] as $user_id ) {
+			wp_set_current_user( $user_id );
+			$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+			$this->assertArrayNotHasKey( 'errors', $actual );
+			$this->assertSame( 1, $actual['data']['form']['entries']['quizResults']['entryCount'] );
+			$this->assertEmpty( $actual['data']['emptyForm']['entries']['quizResults']['entryCount'] );
+		}
 
 		$this->factory->form->delete( $empty_form_id );
 	}
