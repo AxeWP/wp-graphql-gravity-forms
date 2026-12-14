@@ -11,28 +11,30 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Input;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\InputType;
+
 /**
  * Class - ListFieldInput
  */
-class ListFieldInput extends AbstractInput {
+final class ListFieldInput extends InputType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'ListFieldInput';
+	protected static function type_name(): string {
+		return 'ListFieldInput';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Input fields for a single List field item.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'rowValues' => [
 				'type'        => [ 'list_of' => 'String' ],

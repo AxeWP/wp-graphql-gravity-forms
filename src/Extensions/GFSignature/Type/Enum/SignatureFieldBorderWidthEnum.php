@@ -10,19 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Extensions\GFSignature\Type\Enum;
 
-use WPGraphQL\GF\Type\Enum\AbstractEnum;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
 
 /**
  * Class - SignatureFieldBorderWidthEnum
  */
-class SignatureFieldBorderWidthEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'SignatureFieldBorderWidthEnum';
-
+final class SignatureFieldBorderWidthEnum extends EnumType {
 	// Individual elements.
 	public const NONE   = '0';
 	public const SMALL  = '1';
@@ -32,14 +25,21 @@ class SignatureFieldBorderWidthEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'SignatureFieldBorderWidthEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Width of the border around the signature area.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'NONE'   => [
 				'description' => static fn () => __( 'No border width.', 'wp-graphql-gravity-forms' ),

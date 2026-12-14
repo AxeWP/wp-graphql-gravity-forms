@@ -1,41 +1,41 @@
 <?php
 /**
- * GraphQL Object Type - AddressValuePropery
+ * GraphQL Object Type - AddressFieldValue
  * An individual property for the 'value' Address field property.
  *
- * @package WPGraphQL\GF\Type\WPObject\FormField\FieldValue\ValueProperty
+ * @package WPGraphQL\GF\Type\WPObject\FormField\FieldValue
  * @since   0.5.0
  */
 
 declare( strict_types = 1 );
 
-namespace WPGraphQL\GF\Type\WPObject\FormField\FieldValue\ValueProperty;
+namespace WPGraphQL\GF\Type\WPObject\FormField\FieldValue;
 
 use WPGraphQL\GF\Type\Enum\AddressFieldCountryEnum;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
- * Class - AddressValueProperty
+ * Class - AddressFieldValue
  */
-class AddressFieldValue extends AbstractObject {
+final class AddressFieldValue extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'AddressFieldValue';
+	protected static function type_name(): string {
+		return 'AddressFieldValue';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'The individual properties for each element of the address value field.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'street'  => [
 				'type'        => 'String',

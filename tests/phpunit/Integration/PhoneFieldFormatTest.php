@@ -64,8 +64,6 @@ class PhoneFieldFormatTest extends GFGraphQLTestCase {
 	 * @param string                $phone_format The stored phone format.
 	 * @param string                $expected     The expected GraphQL format type.
 	 * @param array<string,?string> $definition   The expected mask, regex, and instruction.
-	 *
-	 * @dataProvider phoneFormatProvider
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'phoneFormatProvider' )]
 	public function testPhoneFormat( string $phone_format, string $expected, array $definition ): void {
@@ -139,8 +137,6 @@ class PhoneFieldFormatTest extends GFGraphQLTestCase {
 	 *
 	 * @param bool    $is_in_enum Whether the format is added to the enum.
 	 * @param ?string $expected   The expected GraphQL format type.
-	 *
-	 * @dataProvider customPhoneFormatProvider
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'customPhoneFormatProvider' )]
 	public function testCustomPhoneFormat( bool $is_in_enum, ?string $expected ): void {

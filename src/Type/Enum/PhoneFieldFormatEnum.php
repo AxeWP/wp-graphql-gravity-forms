@@ -11,18 +11,12 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\Enum;
 
 use WPGraphQL\GF\Utils\Utils;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
 
 /**
  * Class - PhoneFieldFormatEnum
  */
-class PhoneFieldFormatEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'PhoneFieldFormatEnum';
-
+final class PhoneFieldFormatEnum extends EnumType {
 	// Individual elements.
 	public const STANDARD      = 'standard';
 	public const INTERNATIONAL = 'international';
@@ -31,14 +25,21 @@ class PhoneFieldFormatEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'PhoneFieldFormatEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'The allowed format for phone numbers.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'STANDARD'      => [
 				'description' => static fn () => __( 'Standard phone number format.', 'wp-graphql-gravity-forms' ),

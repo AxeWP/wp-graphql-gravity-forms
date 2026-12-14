@@ -13,14 +13,7 @@ namespace WPGraphQL\GF\Type\WPInterface\FieldSetting;
 /**
  * Class - FieldWithCopyValuesOption
  */
-class FieldWithCopyValuesOption extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithCopyValuesOptionSetting';
-
+final class FieldWithCopyValuesOption extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -31,7 +24,14 @@ class FieldWithCopyValuesOption extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithCopyValuesOptionSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'shouldCopyValuesOption'  => [
 				'type'        => 'Boolean',

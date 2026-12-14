@@ -12,29 +12,30 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\Input;
 
 use WPGraphQL\GF\Type\Enum\AddressFieldCountryEnum;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\InputType;
 
 /**
  * Class - AddressFieldInput
  */
-class AddressFieldInput extends AbstractInput {
+final class AddressFieldInput extends InputType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'AddressFieldInput';
+	protected static function type_name(): string {
+		return 'AddressFieldInput';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Input fields for Address FormField.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'street'  => [
 				'type'        => 'String',

@@ -17,22 +17,16 @@ use WPGraphQL\GF\Data\Factory;
 use WPGraphQL\GF\Type\Enum\FormStatusEnum;
 use WPGraphQL\GF\Type\Input\FormsConnectionOrderbyInput;
 use WPGraphQL\GF\Type\WPObject\Form\Form;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ConnectionType;
 
 /**
  * Class - FormsConnection
  */
-class FormsConnection extends AbstractConnection {
-	/**
-	 * GraphQL field name in node tree.
-	 *
-	 * @var string
-	 */
-	public static $from_field_name = 'gfForms';
-
+final class FormsConnection extends ConnectionType {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function register(): void {
+	public function register(): void {
 		// RootQuery to Form.
 		register_graphql_connection(
 			[
@@ -50,7 +44,7 @@ class FormsConnection extends AbstractConnection {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_connection_args(): array {
+	protected static function connection_args(): array {
 		return [
 			'formIds' => [
 				'type'        => [ 'list_of' => 'ID' ],

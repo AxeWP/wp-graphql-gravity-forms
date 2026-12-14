@@ -17,14 +17,7 @@ use WPGraphQL\GF\Type\WPInterface\FieldChoiceSetting\AbstractFieldChoiceSetting;
 /**
  * Class - ChoiceWithQuizChoices
  */
-class ChoiceWithQuizChoices extends AbstractFieldChoiceSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldChoiceWithQuizChoices';
-
+final class ChoiceWithQuizChoices extends AbstractFieldChoiceSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -35,7 +28,14 @@ class ChoiceWithQuizChoices extends AbstractFieldChoiceSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldChoiceWithQuizChoices';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'isCorrect'     => [
 				'type'        => 'Boolean',

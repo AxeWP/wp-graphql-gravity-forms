@@ -13,8 +13,10 @@ namespace WPGraphQL\GF\Data\FieldValueInput;
 use GF_Field;
 /**
  * Class - ImageValuesInput
+ *
+ * @internal
  */
-class ImageValuesInput extends FileUploadValuesInput {
+final class ImageValuesInput extends FileUploadValuesInput {
 	/**
 	 * {@inheritDoc}
 	 *

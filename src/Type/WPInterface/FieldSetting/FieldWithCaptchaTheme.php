@@ -15,14 +15,7 @@ use WPGraphQL\GF\Type\Enum\CaptchaFieldThemeEnum;
 /**
  * Class - FieldWithCaptchaTheme
  */
-class FieldWithCaptchaTheme extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithCaptchaThemeSetting';
-
+final class FieldWithCaptchaTheme extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,7 +26,14 @@ class FieldWithCaptchaTheme extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithCaptchaThemeSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'captchaTheme' => [
 				'type'        => CaptchaFieldThemeEnum::get_type_name(),

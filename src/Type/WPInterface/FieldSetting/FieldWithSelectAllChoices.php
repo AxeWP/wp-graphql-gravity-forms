@@ -10,22 +10,14 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\WPInterface\FieldSetting;
 
-use WPGraphQL\GF\Interfaces\TypeWithInterfaces;
 use WPGraphQL\GF\Type\WPInterface\FieldWithChoices;
 use WPGraphQL\GF\Type\WPInterface\FieldWithInputs;
-use WPGraphQL\Registry\TypeRegistry;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
 
 /**
  * Class - FieldWithSelectAllChoices
  */
-class FieldWithSelectAllChoices extends AbstractFieldSetting implements TypeWithInterfaces {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithSelectAllChoicesSetting';
-
+final class FieldWithSelectAllChoices extends AbstractFieldSetting implements TypeWithInterfaces {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -36,18 +28,14 @@ class FieldWithSelectAllChoices extends AbstractFieldSetting implements TypeWith
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_type_config( ?TypeRegistry $type_registry = null ): array {
-		$config = parent::get_type_config( $type_registry );
-
-		$config['interfaces'] = static::get_interfaces();
-
-		return $config;
+	protected static function type_name(): string {
+		return 'GfFieldWithSelectAllChoicesSetting';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'hasSelectAll' => [
 				'type'        => 'Boolean',
@@ -60,7 +48,7 @@ class FieldWithSelectAllChoices extends AbstractFieldSetting implements TypeWith
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_interfaces(): array {
+	public function get_interfaces(): array {
 		return [
 			FieldWithChoices::get_type_name(),
 			FieldWithInputs::get_type_name(),

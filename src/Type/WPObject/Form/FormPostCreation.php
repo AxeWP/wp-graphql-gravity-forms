@@ -12,30 +12,30 @@ namespace WPGraphQL\GF\Type\WPObject\Form;
 
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Type\Enum\PostFormatTypeEnum;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - FormPostCreation
  */
-class FormPostCreation extends AbstractObject {
+final class FormPostCreation extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'FormPostCreation';
+	protected static function type_name(): string {
+		return 'FormPostCreation';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Gravity Forms form entry limititation details.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'authorDatabaseId'             => [
 				'type'        => 'Int',

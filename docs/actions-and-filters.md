@@ -13,16 +13,12 @@
 Fires after the plugin has been initialized.
 
 ```php
-do_action( 'graphql_gf_init', $instance );
+do_action( 'graphql_gf_init' );
 ```
-
-#### Parameters
-
-- **`$instance`** _(GF)_ : The plugin instance.
 
 ### `graphql_gf_after_register_types`
 
-Fires after plugin registers types to the GraphQL schema
+Fires after plugin registers types to the GraphQL schema (on `graphql_init`).
 
 ```php
 do_action( 'graphql_gf_after_register_types' );
@@ -30,7 +26,7 @@ do_action( 'graphql_gf_after_register_types' );
 
 ### `graphql_gf_before_register_types`
 
-Fires before plugin registers types to the GraphQL schema
+Fires before plugin registers types to the GraphQL schema (on `graphql_init`).
 
 ```php
 do_action( 'graphql_gf_before_register_types' );
@@ -110,6 +106,7 @@ do_action( 'graphql_gf_after_register_form_field_object_' . $field->graphql_sing
 - [`graphql_gf_registered_interface_classes`](#graphql_gf_registered_{type}_classes)
 - [`graphql_gf_registered_mutation_classes`](#graphql_gf_registered_{type}_classes)
 - [`graphql_gf_registered_object_classes`](#graphql_gf_registered_{type}_classes)
+- [`graphql_gf_type_prefix`](#graphql_gf_type_prefix)
 - [`graphql_gf_update_repo_url`](#graphql_gf_update_repo_url)
 
 ### `graphql_gf_can_view_draft_entries`
@@ -453,7 +450,7 @@ apply_filters( 'graphql_gf_registered_{$type}_classes', array $classes_to_regist
 
 #### Parameters
 
-- **`$classes_to_register`** _(array)_ : Array of PHP classes with GraphQL types to be registered to the schema.
+- **`$classes_to_register`** _(class-string<WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\GraphQLType>[])_ : Array of PHP classes with GraphQL types to be registered to the schema.
 
 ### `graphql_gf_registered_form_field_setting_classes`
 
@@ -482,6 +479,21 @@ apply_filters( 'graphql_gf_registered_entry_types', array $entry_types );
 #### Parameters
 
 - **`$entry_types`** _(array)_ : An array of Data Loader names => GraphQL Types. E.g: `[ [ 'gf_entry' => 'GfSubmittedEntry ] ]`
+
+### `graphql_gf_type_prefix`
+
+Filters the prefix applied to the names of the GraphQL types registered by the plugin's type classes. This filter is provided by [AxeWP Common](https://github.com/AxeWP/axewp-common).
+
+Defaults to an empty string, so the type names are unchanged. Changing it is not recommended!
+
+```php
+apply_filters( 'graphql_gf_type_prefix', string $prefix, string $type_name );
+```
+
+#### Parameters
+
+- **`$prefix`** _(string)_ : The prefix for the type. Default `''`.
+- **`$type_name`** _(string)_ : The unprefixed GraphQL type name.
 
 ### `graphql_gf_update_repo_url`
 

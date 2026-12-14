@@ -10,30 +10,30 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\WPObject\Form;
 
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - FormLogin
  */
-class FormLogin extends AbstractObject {
+final class FormLogin extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'FormLogin';
+	protected static function type_name(): string {
+		return 'FormLogin';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Gravity Forms form login requirements data.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'isLoginRequired'      => [
 				'type'        => 'Boolean',

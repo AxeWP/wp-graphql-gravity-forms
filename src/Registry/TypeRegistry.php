@@ -12,67 +12,52 @@ namespace WPGraphQL\GF\Registry;
 
 use Exception;
 use WPGraphQL\GF\Connection;
-use WPGraphQL\GF\Interfaces\Hookable;
 use WPGraphQL\GF\Mutation;
 use WPGraphQL\GF\Type\Enum;
 use WPGraphQL\GF\Type\Input;
 use WPGraphQL\GF\Type\WPInterface;
 use WPGraphQL\GF\Type\WPObject;
 use WPGraphQL\GF\Utils\Utils;
+use WPGraphQL\GF\Vendor\AxeWP\Common\Contracts\Interfaces\Registrable;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\GraphQLType;
 
 /**
  * Class - TypeRegistry
+ *
+ * @internal
  */
-class TypeRegistry {
+final class TypeRegistry implements Registrable {
 	/**
-	 * The local registry of registered types.
-	 *
-	 * @var array<string,class-string<\WPGraphQL\GF\Interfaces\Hookable>>
+	 * {@inheritDoc}
 	 */
-	public static array $registry = [];
-
-	/**
-	 * The list of registered classes.
-	 *
-	 * @var class-string[]
-	 */
-	public static array $registered_classes;
-
-	/**
-	 * Gets an array of all the registered GraphQL types along with their class name.
-	 *
-	 * @return array<string,class-string<\WPGraphQL\GF\Interfaces\Hookable>>
-	 */
-	public static function get_registered_types(): array {
-		if ( empty( self::$registry ) ) {
-			self::initialize_registry();
-		}
-
-		return self::$registry;
-	}
-
-	/**
-	 * Gets an array of all the registered GraphQL types along with their class name.
-	 *
-	 * @return class-string[]
-	 */
-	public static function get_registered_classes(): array {
-		if ( empty( self::$registered_classes ) ) {
-			self::initialize_registry();
-		}
-
-		return self::$registered_classes;
+	public function register_hooks(): void {
+		add_action( 'graphql_init', [ $this, 'init' ], 10, 0 );
 	}
 
 	/**
 	 * Registers types, connections, unions, and mutations to GraphQL schema.
+	 *
+	 * @internal called by `graphql_init`
 	 */
-	public static function init(): void {
+	public function init(): void {
 		/**
 		 * Fires before all types have been registered.
 		 */
 		do_action( 'graphql_gf_before_register_types' );
-		add_action( 'graphql_init', static fn () => self::initialize_registry(), 10, 0 );
+
+		$classes_to_register = array_unique(
+			array_merge(
+				$this->enums(),
+				$this->inputs(),
+				$this->interfaces(),
+				$this->objects(),
+				$this->fields(),
+				$this->connections(),
+				$this->mutations()
+			)
+		);
+
+		$this->register_types( $classes_to_register );
 
 		/**
 		 * Fires after all types have been registered.
@@ -81,30 +66,11 @@ class TypeRegistry {
 	}
 
 	/**
-	 * Initializes the GF type registry. If $type_registry is nulled, these fields wont be (re)-registered to WPGraphQL.
-	 */
-	private static function initialize_registry(): void {
-		$classes_to_register = array_merge(
-			self::enums(),
-			self::inputs(),
-			self::interfaces(),
-			self::objects(),
-			self::fields(),
-			self::connections(),
-			self::mutations(),
-		);
-
-		self::$registered_classes = $classes_to_register;
-
-		self::register_types( self::$registered_classes );
-	}
-
-	/**
 	 * List of Enum classes to register.
 	 *
 	 * @return class-string[]
 	 */
-	private static function enums(): array {
+	private function enums(): array {
 		// Enums to register.
 		$classes_to_register = [
 			Enum\AddressFieldCountryEnum::class,
@@ -158,7 +124,6 @@ class TypeRegistry {
 			Enum\PasswordFieldMinStrengthEnum::class,
 			Enum\PhoneFieldFormatEnum::class,
 			Enum\PostFormatTypeEnum::class,
-			Enum\RecaptchaTypeEnum::class,
 			Enum\SubmissionConfirmationTypeEnum::class,
 			Enum\SubmittedEntryIdTypeEnum::class,
 			Enum\TimeFieldFormatEnum::class,
@@ -179,7 +144,7 @@ class TypeRegistry {
 	 *
 	 * @return class-string[]
 	 */
-	private static function inputs(): array {
+	private function inputs(): array {
 		$classes_to_register = [
 			Input\AddressFieldInput::class,
 			Input\CheckboxFieldInput::class,
@@ -219,7 +184,7 @@ class TypeRegistry {
 	 *
 	 * @return class-string[]
 	 */
-	public static function interfaces(): array {
+	private function interfaces(): array {
 		$classes_to_register = [
 			WPInterface\Entry::class,
 			WPInterface\FormField::class,
@@ -251,7 +216,7 @@ class TypeRegistry {
 	 *
 	 * @return class-string[]
 	 */
-	public static function objects(): array {
+	private function objects(): array {
 		$classes_to_register = [
 			// Buttons.
 			WPObject\Button\FormButton::class,
@@ -284,14 +249,14 @@ class TypeRegistry {
 			WPObject\Form\FormSubmitButton::class,
 			WPObject\FormField\FormFieldDataPolicy::class,
 			// Form Field Value properties.
-			WPObject\FormField\FieldValue\ValueProperty\AddressFieldValue::class,
-			WPObject\FormField\FieldValue\ValueProperty\CheckboxFieldValue::class,
-			WPObject\FormField\FieldValue\ValueProperty\ImageFieldValue::class,
-			WPObject\FormField\FieldValue\ValueProperty\FileUploadFieldValue::class,
-			WPObject\FormField\FieldValue\ValueProperty\ListFieldValue::class,
-			WPObject\FormField\FieldValue\ValueProperty\NameFieldValue::class,
-			WPObject\FormField\FieldValue\ValueProperty\ProductFieldValue::class,
-			WPObject\FormField\FieldValue\ValueProperty\TimeFieldValue::class,
+			WPObject\FormField\FieldValue\AddressFieldValue::class,
+			WPObject\FormField\FieldValue\CheckboxFieldValue::class,
+			WPObject\FormField\FieldValue\ImageFieldValue::class,
+			WPObject\FormField\FieldValue\FileUploadFieldValue::class,
+			WPObject\FormField\FieldValue\ListFieldValue::class,
+			WPObject\FormField\FieldValue\NameFieldValue::class,
+			WPObject\FormField\FieldValue\ProductFieldValue::class,
+			WPObject\FormField\FieldValue\TimeFieldValue::class,
 			// Form Fields.
 			WPObject\FormField\FormFields::class,
 			// Field Error.
@@ -303,7 +268,6 @@ class TypeRegistry {
 			// GF Settings.
 			WPObject\Settings\Logger::class,
 			WPObject\Settings\SettingsLogging::class,
-			WPObject\Settings\SettingsRecaptcha::class,
 			WPObject\Settings\Settings::class,
 		];
 
@@ -462,7 +426,7 @@ class TypeRegistry {
 	 *
 	 * @return class-string[]
 	 */
-	public static function fields(): array {
+	private function fields(): array {
 		$classes_to_register = [];
 
 		/**
@@ -480,7 +444,7 @@ class TypeRegistry {
 	 *
 	 * @return class-string[]
 	 */
-	public static function connections(): array {
+	private function connections(): array {
 		$classes_to_register = [
 			Connection\EntriesConnection::class,
 			Connection\FormsConnection::class,
@@ -502,7 +466,7 @@ class TypeRegistry {
 	 *
 	 * @return class-string[]
 	 */
-	public static function mutations(): array {
+	private function mutations(): array {
 		$classes_to_register = [
 			Mutation\DeleteDraftEntry::class,
 			Mutation\DeleteEntry::class,
@@ -525,32 +489,27 @@ class TypeRegistry {
 	}
 
 	/**
-	 * Loops through a list of classes to manually register each GraphQL to the registry, and stores the type name and class in the local registry.
+	 * Loops through a list of classes to manually register each GraphQL to the registry.
 	 *
-	 * Classes must extend WPGraphQL\Type\AbstractType.
+	 * Classes must implement \WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\GraphQLType.
 	 *
 	 * @param class-string[] $classes_to_register .
 	 *
 	 * @throws \Exception .
 	 */
-	private static function register_types( array $classes_to_register ): void {
-		// Bail if there are no classes to register.
-		if ( empty( $classes_to_register ) ) {
-			return;
-		}
-
+	private function register_types( array $classes_to_register ): void {
 		foreach ( $classes_to_register as $class ) {
-			if ( ! is_a( $class, Hookable::class, true ) ) {
-				// translators: PHP class.
-				throw new Exception( sprintf( esc_html__( 'To be registered to the GF GraphQL schema, %s needs to implement WPGraphQL\Interfaces\Registrable.', 'wp-graphql-gravity-forms' ), esc_html( $class ) ) );
+			if ( ! is_a( $class, GraphQLType::class, true ) ) {
+				throw new Exception(
+					sprintf(
+						// translators: %s PHP class.
+						esc_html__( 'To be registered to the GF GraphQL schema, %s needs to implement \WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\GraphQLType.', 'wp-graphql-gravity-forms' ),
+						esc_html( $class )
+					)
+				);
 			}
 
-			$class::register_hooks();
-
-			// Saves the Type => ClassName to the local registry.
-			if ( method_exists( $class, 'get_type_name' ) ) {
-				self::$registry[ $class::get_type_name() ] = $class;
-			}
+			( new $class() )->init();
 		}
 	}
 }

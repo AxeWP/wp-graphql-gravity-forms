@@ -14,8 +14,10 @@ use GFCommon;
 
 /**
  * Class - RadioValueInput
+ *
+ * @internal
  */
-class RadioValueInput extends AbstractFieldValueInput {
+final class RadioValueInput extends AbstractFieldValueInput {
 	/**
 	 * {@inheritDoc}
 	 *

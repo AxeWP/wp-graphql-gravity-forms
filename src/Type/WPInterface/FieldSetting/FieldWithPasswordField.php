@@ -13,14 +13,7 @@ namespace WPGraphQL\GF\Type\WPInterface\FieldSetting;
 /**
  * Class - FieldWithPasswordField
  */
-class FieldWithPasswordField extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithPasswordFieldSetting';
-
+final class FieldWithPasswordField extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -31,7 +24,14 @@ class FieldWithPasswordField extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithPasswordFieldSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'isPasswordInput' => [
 				'type'        => 'Boolean',

@@ -284,8 +284,6 @@ class FormFieldConnectionQueriesTest extends GFGraphQLTestCase {
 	 * @param array<string,mixed> $field           The unsupported field.
 	 * @param string[]            $ignored_types   Additional field types to ignore.
 	 * @param ?string             $expected_filter The filter the debug message should suggest, if any.
-	 *
-	 * @dataProvider unsupportedFieldProvider
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'unsupportedFieldProvider' )]
 	public function testUnsupportedFields( array $field, array $ignored_types, ?string $expected_filter ): void {

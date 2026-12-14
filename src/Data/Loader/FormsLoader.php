@@ -19,7 +19,7 @@ use WPGraphQL\GF\Model\Form;
 /**
  * Class - FormsLoader
  */
-class FormsLoader extends AbstractDataLoader {
+final class FormsLoader extends AbstractDataLoader {
 	/**
 	 * Loader name. Same as the GraphQL Object.
 	 *

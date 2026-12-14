@@ -10,19 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Extensions\GFChainedSelects\Type\Enum;
 
-use WPGraphQL\GF\Type\Enum\AbstractEnum;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
 
 /**
  * Class - ChainedSelectFieldAlignmentEnum
  */
-class ChainedSelectFieldAlignmentEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'ChainedSelectFieldAlignmentEnum';
-
+final class ChainedSelectFieldAlignmentEnum extends EnumType {
 	// Individual elements.
 	public const HORIZONTAL = 'horizontal';
 	public const VERTICAL   = 'vertical';
@@ -30,14 +23,21 @@ class ChainedSelectFieldAlignmentEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'ChainedSelectFieldAlignmentEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Alignment of the dropdown fields.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'HORIZONTAL' => [
 				'description' => static fn () => __( 'Horizontal alignment (in a row).', 'wp-graphql-gravity-forms' ),

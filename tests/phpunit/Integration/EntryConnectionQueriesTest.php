@@ -125,53 +125,6 @@ class EntryConnectionQueriesTest extends GFGraphQLTestCase {
 	}
 
 	/**
-	 * Tests that form fields still resolve values from the deprecated `gfEntry` AppContext key.
-	 */
-	public function testFormFieldValuesFromDeprecatedContextEntry(): void {
-		// Resolves the form fields like extensions did before `$entry` was added to the Factory.
-		add_action(
-			'graphql_register_types',
-			static function () {
-				register_graphql_connection(
-					[
-						'fromType'      => 'GfSubmittedEntry',
-						'toType'        => 'FormField',
-						'fromFieldName' => 'legacyFormFields',
-						'resolve'       => static function ( $source, array $args, \WPGraphQL\AppContext $context, \GraphQL\Type\Definition\ResolveInfo $info ) {
-							$context->set( 'gf', 'gfEntry', $source );
-
-							$form = $context->get_loader( \WPGraphQL\GF\Data\Loader\FormsLoader::$name )->load( $source->formDatabaseId );
-
-							return \WPGraphQL\GF\Data\Factory::resolve_form_fields_connection( $form, $args, $context, $info );
-						},
-					]
-				);
-			}
-		);
-
-		$query     = '
-			query( $id: ID! ) {
-				gfSubmittedEntry( id: $id, idType: DATABASE_ID ) {
-					legacyFormFields {
-						nodes {
-							... on TextField {
-								value
-							}
-						}
-					}
-				}
-			}
-		';
-		$variables = [ 'id' => $this->entry_ids[0] ];
-
-		$actual = $this->graphql( compact( 'query', 'variables' ) );
-
-		$this->assertArrayNotHasKey( 'errors', $actual );
-		$this->assertSame( 'This is a default Text entry.', $actual['data']['gfSubmittedEntry']['legacyFormFields']['nodes'][0]['value'] );
-		$this->assertStringContainsString( '`gfEntry` AppContext key, which is deprecated', wp_json_encode( array_column( $actual['extensions']['debug'] ?? [], 'message' ) ) );
-	}
-
-	/**
 	 * Tests `gfEntries`.
 	 */
 	public function testEntriesQuery(): void {

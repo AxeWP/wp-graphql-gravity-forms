@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - NumberFieldFormatEnum
  */
-class NumberFieldFormatEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'NumberFieldFormatEnum';
-
+final class NumberFieldFormatEnum extends EnumType {
 	// Individual elements.
 	public const CURRENCY      = 'currency';
 	public const DECIMAL_DOT   = 'decimal_dot';
@@ -29,14 +24,21 @@ class NumberFieldFormatEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'NumberFieldFormatEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'The format allowed for the number field. .', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'CURRENCY'      => [
 				'description' => static fn () => __( 'Currency format.', 'wp-graphql-gravity-forms' ),

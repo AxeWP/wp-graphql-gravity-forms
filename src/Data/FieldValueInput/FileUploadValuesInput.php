@@ -18,6 +18,8 @@ use WPGraphQL\GF\Utils\Utils;
 
 /**
  * Class - FileUploadValuesInput
+ *
+ * @internal
  */
 class FileUploadValuesInput extends AbstractFieldValueInput {
 	/**

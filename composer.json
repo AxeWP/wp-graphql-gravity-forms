@@ -28,12 +28,37 @@
 		"platform": {
 			"php": "8.2"
 		},
-		"optimize-autoloader": true,
 		"preferred-install": "dist",
-		"sort-packages": true,
-		"process-timeout": 0
+		"process-timeout": 0,
+		"optimize-autoloader": true,
+		"sort-packages": true
+	},
+	"minimum-stability": "dev",
+	"prefer-stable": true,
+	"extra": {
+		"strauss": {
+			"target_directory": "vendor-prefixed",
+			"namespace_prefix": "WPGraphQL\\GF\\Vendor\\",
+			"classmap_prefix": "WPGraphQL_GF_",
+			"constant_prefix": "WPGRAPHQL_GF_VENDOR_",
+			"delete_vendor_packages": true,
+			"include_modified_date": false,
+			"update_call_sites": false,
+			"packages": [
+				"axepress/axewp-common"
+			],
+			"exclude_from_prefix": {
+				"namespaces": [
+					"WPGraphQL\\"
+				]
+			}
+		}
 	},
 	"autoload": {
+		"files": [
+			"activation.php",
+			"deactivation.php"
+		],
 		"psr-4": {
 			"WPGraphQL\\GF\\": "src/"
 		}
@@ -45,17 +70,20 @@
 	},
 	"require": {
 		"php": ">=8.2",
-		"yahnis-elsts/plugin-update-checker": "^5.2.0"
+		"axepress/axewp-common": "^0.5.0",
+		"yahnis-elsts/plugin-update-checker": "^5.6"
 	},
 	"require-dev": {
 		"axepress/wp-graphql-cs": "^2.1.0",
 		"axepress/wp-graphql-stubs": "^2.23.1",
+		"phpcompatibility/phpcompatibility-wp": "^3.0.0-alpha",
 		"phpstan/extension-installer": "^1.4",
 		"phpstan/phpstan": "^2.2",
 		"phpstan/phpstan-deprecation-rules": "^2.0",
 		"phpstan/phpstan-phpunit": "^2.0",
-		"phpunit/phpunit": "^9.6",
+		"phpunit/phpunit": "^11.5",
 		"szepeviktor/phpstan-wordpress": "^2.0",
+		"sirbrillig/phpcs-variable-analysis": "3.0.0 as 2.99.99",
 		"wp-graphql/wp-graphql-testcase": "^3.4.0",
 		"wp-phpunit/wp-phpunit": "^7.1",
 		"yoast/phpunit-polyfills": "^4.0"
@@ -65,6 +93,18 @@
 		"format": "phpcbf",
 		"phpstan": "phpstan analyse --memory-limit=1G",
 		"test": "phpunit -c phpunit.xml.dist",
-		"test-multisite": "WP_MULTISITE=1 phpunit -c phpunit.xml.dist --no-coverage"
+		"test-multisite": "WP_MULTISITE=1 phpunit -c phpunit.xml.dist --no-coverage",
+		"prefix-namespaces": [
+			"test -d vendor-prefixed || mkdir vendor-prefixed",
+			"sh -c 'test -f ./tests/_output/strauss.phar || curl -o ./tests/_output/strauss.phar -L -C - https://github.com/BrianHenryIE/strauss/releases/download/0.30.0/strauss.phar'",
+			"@php ./tests/_output/strauss.phar",
+			"@composer dump-autoload"
+		],
+		"post-install-cmd": [
+			"@prefix-namespaces"
+		],
+		"post-update-cmd": [
+			"@prefix-namespaces"
+		]
 	}
 }

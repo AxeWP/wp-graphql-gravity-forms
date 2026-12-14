@@ -13,29 +13,30 @@ namespace WPGraphQL\GF\Type\WPInterface;
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
 use WPGraphQL\GF\Type\WPObject\FormField\FormFieldDataPolicy;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\InterfaceType;
 
 /**
  * Class - FieldWithPersonalData
  */
-class FieldWithPersonalData extends AbstractInterface {
+final class FieldWithPersonalData extends InterfaceType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'GfFieldWithPersonalData';
+	protected static function type_name(): string {
+		return 'GfFieldWithPersonalData';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'The form field-specifc policies for exporting and erasing personal data.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'personalData' => [
 				'type'        => FormFieldDataPolicy::get_type_name(),

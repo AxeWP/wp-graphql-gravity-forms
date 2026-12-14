@@ -15,14 +15,7 @@ use WPGraphQL\GF\Type\WPInterface\FieldSetting\AbstractFieldSetting;
 /**
  * Class - FieldWithQuizChoices
  */
-class FieldWithQuizChoices extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithQuizChoicesSetting';
-
+final class FieldWithQuizChoices extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,16 +26,23 @@ class FieldWithQuizChoices extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function register_hooks(): void {
-		add_filter( 'graphql_gf_form_field_settings_with_choices', [ self::class, 'add_setting' ], 10 );
-
-		parent::register_hooks();
+	protected static function type_name(): string {
+		return 'GfFieldWithQuizChoicesSetting';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function init(): void {
+		add_filter( 'graphql_gf_form_field_settings_with_choices', [ $this, 'add_setting' ], 10 );
+
+		parent::init();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'hasWeightedScore' => [
 				'type'        => 'Boolean',
@@ -55,11 +55,13 @@ class FieldWithQuizChoices extends AbstractFieldSetting {
 	/**
 	 * Adds the `chained_choices_setting` setting to the list of settings that have the GraphQL choices field.
 	 *
+	 * @internal called by `graphql_gf_form_field_settings_with_choices`
+	 *
 	 * @param string[] $settings the GF Field settings.
 	 *
 	 * @return string[]
 	 */
-	public static function add_setting( array $settings ): array {
+	public function add_setting( array $settings ): array {
 		if ( ! in_array( self::$field_setting, $settings, true ) ) {
 			$settings[] = self::$field_setting;
 		}

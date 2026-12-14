@@ -11,8 +11,6 @@ use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
 /**
  * Class -QuizCheckboxFieldTest
- *
- * @requires function GFQuiz::get_instance
  */
 #[\PHPUnit\Framework\Attributes\RequiresMethod( 'GFQuiz', 'get_instance' )]
 class QuizCheckboxFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {

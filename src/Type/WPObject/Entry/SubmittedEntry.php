@@ -14,27 +14,19 @@ namespace WPGraphQL\GF\Type\WPObject\Entry;
 
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Data\Factory;
-use WPGraphQL\GF\Interfaces\Field;
-use WPGraphQL\GF\Interfaces\TypeWithInterfaces;
 use WPGraphQL\GF\Type\Enum\CurrencyEnum;
 use WPGraphQL\GF\Type\Enum\EntryStatusEnum;
 use WPGraphQL\GF\Type\Enum\EntryTransactionTypeEnum;
 use WPGraphQL\GF\Type\Enum\SubmittedEntryIdTypeEnum;
 use WPGraphQL\GF\Type\WPInterface\Entry;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
 use WPGraphQL\GF\Utils\Utils;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
 
 /**
  * Class - Submitted
  */
-class SubmittedEntry extends AbstractObject implements TypeWithInterfaces, Field {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfSubmittedEntry';
-
+final class SubmittedEntry extends ObjectType implements TypeWithInterfaces {
 	/**
 	 * Field registered in WPGraphQL.
 	 *
@@ -45,34 +37,30 @@ class SubmittedEntry extends AbstractObject implements TypeWithInterfaces, Field
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function register(): void {
+	protected static function type_name(): string {
+		return 'GfSubmittedEntry';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function register(): void {
 		parent::register();
 
-		self::register_field();
+		$this->register_field();
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_type_config(): array {
-		$config = parent::get_type_config();
-
-		$config['interfaces'] = self::get_interfaces();
-
-		return $config;
-	}
-
-	/**
-	 * {@inheritDoc}
-	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'A Gravity Forms submitted entry.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'currency'        => [
 				'type'        => CurrencyEnum::get_type_name(),
@@ -134,14 +122,14 @@ class SubmittedEntry extends AbstractObject implements TypeWithInterfaces, Field
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_interfaces(): array {
+	public function get_interfaces(): array {
 		return [ 'DatabaseIdentifier', Entry::get_type_name() ];
 	}
 
 	/**
 	 * Register entry query.
 	 */
-	public static function register_field(): void {
+	protected function register_field(): void {
 		register_graphql_field(
 			'RootQuery',
 			self::$field_name,

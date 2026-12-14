@@ -15,14 +15,7 @@ use WPGraphQL\GF\Type\WPInterface\FieldSetting\AbstractFieldSetting;
 /**
  * Class - FieldWithQuizRandomizeQuizChoices
  */
-class FieldWithQuizRandomizeQuizChoices extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithQuizRandomizeQuizChoicesSetting';
-
+final class FieldWithQuizRandomizeQuizChoices extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,7 +26,14 @@ class FieldWithQuizRandomizeQuizChoices extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithQuizRandomizeQuizChoicesSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'shouldRandomizeQuizChoices' => [
 				'type'        => 'Boolean',

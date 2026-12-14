@@ -15,14 +15,7 @@ use WPGraphQL\GF\Type\Enum\FormFieldSizeEnum;
 /**
  * Class - FieldWithCaptchaSize
  */
-class FieldWithCaptchaSize extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithCaptchaSizeSetting';
-
+final class FieldWithCaptchaSize extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,7 +26,14 @@ class FieldWithCaptchaSize extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithCaptchaSizeSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'simpleCaptchaSize' => [
 				'type'        => FormFieldSizeEnum::get_type_name(),

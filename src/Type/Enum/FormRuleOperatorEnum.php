@@ -11,18 +11,12 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\Enum;
 
 use WPGraphQL\GF\Utils\Utils;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
 
 /**
  * Class - FormRuleOperatorEnum
  */
-class FormRuleOperatorEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FormRuleOperatorEnum';
-
+final class FormRuleOperatorEnum extends EnumType {
 	// Individual elements.
 	public const IS           = 'is';
 	public const IS_NOT       = 'isnot';
@@ -35,14 +29,21 @@ class FormRuleOperatorEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'FormRuleOperatorEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Operator to be used when evaluating logic rules.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'IS'           => [
 				'description' => static fn () => __( 'Evaluates values that match the comparison value.', 'wp-graphql-gravity-forms' ),

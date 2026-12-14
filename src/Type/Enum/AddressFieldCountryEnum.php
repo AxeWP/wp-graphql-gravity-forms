@@ -11,30 +11,31 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\Enum;
 
 use GF_Fields;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
 use WPGraphQL\Type\WPEnumType;
 
 /**
  * Class - AddressFieldCountryEnum
  */
-class AddressFieldCountryEnum extends AbstractEnum {
+final class AddressFieldCountryEnum extends EnumType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'AddressFieldCountryEnum';
+	protected static function type_name(): string {
+		return 'AddressFieldCountryEnum';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Countries supported by Gravity Forms Address Field.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		/**
 		 * A gravity forms address field.
 		 *

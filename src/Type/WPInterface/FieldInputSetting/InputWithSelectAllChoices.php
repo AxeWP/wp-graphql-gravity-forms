@@ -15,14 +15,7 @@ use WPGraphQL\GF\Type\WPInterface\FieldInputSetting\AbstractFieldInputSetting;
 /**
  * Class - InputWithSelectAllChoices
  */
-class InputWithSelectAllChoices extends AbstractFieldInputSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldInputWithSelectAllChoicesSetting';
-
+final class InputWithSelectAllChoices extends AbstractFieldInputSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,7 +26,14 @@ class InputWithSelectAllChoices extends AbstractFieldInputSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldInputWithSelectAllChoicesSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'name' => [
 				'type'        => 'String',

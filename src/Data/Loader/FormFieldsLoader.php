@@ -21,8 +21,10 @@ use WPGraphQL\GF\Utils\Utils;
 
 /**
  * Class - FormFieldsLoader
+ *
+ * @internal
  */
-class FormFieldsLoader extends AbstractDataLoader {
+final class FormFieldsLoader extends AbstractDataLoader {
 	/**
 	 * Loader name. Same as the GraphQL Object.
 	 *
@@ -38,25 +40,6 @@ class FormFieldsLoader extends AbstractDataLoader {
 	 */
 	public static function prepare_loader_id( int $form_id, int $field_id ): string {
 		return "{$form_id}:{$field_id}";
-	}
-
-	/**
-	 * Parses the ID for the DataLoader.
-	 *
-	 * @param string $id The ID of the DataLoader.
-	 * @return ?array{form_id:int,field_id:int}
-	 */
-	public static function parse_loader_id( string $id ): ?array {
-		$exploded = explode( ':', $id );
-
-		if ( empty( $exploded ) || count( $exploded ) < 2 ) {
-			return null;
-		}
-
-		return [
-			'form_id'  => (int) $exploded[0],
-			'field_id' => (int) $exploded[1],
-		];
 	}
 
 	/**
@@ -158,5 +141,24 @@ class FormFieldsLoader extends AbstractDataLoader {
 		}
 
 		return $loaded_fields;
+	}
+
+	/**
+	 * Parses the ID for the DataLoader.
+	 *
+	 * @param string $id The ID of the DataLoader.
+	 * @return ?array{form_id:int,field_id:int}
+	 */
+	private static function parse_loader_id( string $id ): ?array {
+		$exploded = explode( ':', $id );
+
+		if ( empty( $exploded ) || count( $exploded ) < 2 ) {
+			return null;
+		}
+
+		return [
+			'form_id'  => (int) $exploded[0],
+			'field_id' => (int) $exploded[1],
+		];
 	}
 }

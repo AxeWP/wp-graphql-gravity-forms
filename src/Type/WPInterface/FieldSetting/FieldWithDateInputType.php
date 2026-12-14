@@ -16,14 +16,7 @@ use WPGraphQL\GF\Type\Enum\FormFieldCalendarIconTypeEnum;
 /**
  * Class - FieldWithDateInputType
  */
-class FieldWithDateInputType extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithDateInputTypeSetting';
-
+final class FieldWithDateInputType extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -34,7 +27,14 @@ class FieldWithDateInputType extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithDateInputTypeSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'calendarIconType' => [
 				'type'        => FormFieldCalendarIconTypeEnum::get_type_name(),

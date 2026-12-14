@@ -13,29 +13,30 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\Input;
 
 use WPGraphQL\GF\Utils\Utils;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\InputType;
 
 /**
  * Class - FormFieldValuesInput
  */
-class FormFieldValuesInput extends AbstractInput {
+final class FormFieldValuesInput extends InputType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'FormFieldValuesInput';
+	protected static function type_name(): string {
+		return 'FormFieldValuesInput';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Field values input. Includes a field id, and a valid value Input.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		$fields = [
 			'id'             => [
 				'type'        => [ 'non_null' => 'Int' ],

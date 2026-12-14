@@ -1,13 +1,18 @@
 <?php
 
-namespace WPGraphQL\GF\Model;
-class Form {}
-class SubmittedEntry {}
-class DraftEntry {}
-class FormField {}
+namespace GraphQL;
+class Deferred {}
 
 namespace WPGraphQL\Data\Loader;
-abstract class AbstractDataLoader {}
+abstract class AbstractDataLoader {
+	/**
+	 * Returns null for an empty ID, which the WPGraphQL stubs' conditional return type misses.
+	 *
+	 * @param mixed $database_id
+	 * @return \GraphQL\Deferred|null
+	 */
+	public function load_deferred($database_id) {}
+}
 
 namespace WPGraphQL\GF\Data\Loader;
 class DraftEntriesLoader {}
@@ -29,19 +34,4 @@ class AppContext {
 	 *                 )
 	 */
 	public function get_loader($key){}
-
-	/**
-	 * @param string $namespace
-	 * @param string $key
-	 * @param mixed  $default
-	 *
-	 * @return ( $namespace is 'gf' ?
-	 *   ( $key is 'gfForm' ? ?\WPGraphQL\GF\Model\Form :
-	 *     ( $key is 'gfEntry' ? \WPGraphQL\GF\Model\SubmittedEntry|\WPGraphQL\GF\Model\DraftEntry|null :
-	 *       ( $key is 'gfField' ? ?\WPGraphQL\GF\Model\FormField : mixed )
-	 *     )
-	 *   ) : mixed
-	 * )
-	 */
-	public function get( string $namespace, string $key, $default = null ) {}
 }

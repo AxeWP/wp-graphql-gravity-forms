@@ -10,30 +10,31 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
 use WPGraphQL\Type\WPEnumType;
 
 /**
  * Class - PostFormatTypeEnum
  */
-class PostFormatTypeEnum extends AbstractEnum {
+final class PostFormatTypeEnum extends EnumType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'PostFormatTypeEnum';
+	protected static function type_name(): string {
+		return 'PostFormatTypeEnum';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'List of possible post formats.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		$values = [
 			'STANDARD' => [
 				'value'       => '0',

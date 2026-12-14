@@ -13,8 +13,6 @@ use WPGraphQL\GF\Utils\GFUtils;
 
 /**
  * Class -SignatureFieldTest.
- *
- * @requires function GFSignature::get_instance
  */
 #[\PHPUnit\Framework\Attributes\RequiresMethod( 'GFSignature', 'get_instance' )]
 class SignatureFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {

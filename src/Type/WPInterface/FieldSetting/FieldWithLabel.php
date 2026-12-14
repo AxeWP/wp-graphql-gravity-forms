@@ -15,13 +15,6 @@ namespace WPGraphQL\GF\Type\WPInterface\FieldSetting;
  */
 class FieldWithLabel extends AbstractFieldSetting {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithLabelSetting';
-
-	/**
 	 * The name of GF Field Setting
 	 *
 	 * @var string
@@ -31,7 +24,14 @@ class FieldWithLabel extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithLabelSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'label' => [
 				'type'        => 'String',

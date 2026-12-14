@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - FormFieldRequiredIndicatorEnum
  */
-class FormFieldRequiredIndicatorEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FormFieldRequiredIndicatorEnum';
-
+final class FormFieldRequiredIndicatorEnum extends EnumType {
 	// Individual elements.
 	public const ASTERISK = 'asterisk';
 	public const CUSTOM   = 'custom';
@@ -29,14 +24,21 @@ class FormFieldRequiredIndicatorEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'FormFieldRequiredIndicatorEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Type of indicator to use when field is required.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'ASTERISK' => [
 				'description' => static fn () => __( 'Asterisk (*) indicator.', 'wp-graphql-gravity-forms' ),

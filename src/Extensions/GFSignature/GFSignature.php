@@ -14,44 +14,48 @@ use GF_Field;
 use WPGraphQL\GF\Extensions\GFSignature\Data\FieldValueInput\SignatureValuesInput;
 use WPGraphQL\GF\Extensions\GFSignature\Type\Enum;
 use WPGraphQL\GF\Extensions\GFSignature\Type\WPInterface;
-use WPGraphQL\GF\Interfaces\Hookable;
+use WPGraphQL\GF\Vendor\AxeWP\Common\Contracts\Interfaces\Registrable;
 
 /**
  * Class - GFSignature
+ *
+ * @internal
  */
-class GFSignature implements Hookable {
+final class GFSignature implements Registrable {
 	/**
 	 * Hook extension into plugin.
 	 */
-	public static function register_hooks(): void {
-		if ( ! self::is_gf_signature_enabled() ) {
+	public function register_hooks(): void {
+		if ( ! $this->is_gf_signature_enabled() ) {
 			return;
 		}
 
 		// Register Enums.
-		add_filter( 'graphql_gf_registered_enum_classes', [ self::class, 'enums' ] );
+		add_filter( 'graphql_gf_registered_enum_classes', [ $this, 'enums' ] );
 		// Register Form Field Settings interfaces.
-		add_filter( 'graphql_gf_registered_form_field_setting_classes', [ self::class, 'form_field_settings' ] );
+		add_filter( 'graphql_gf_registered_form_field_setting_classes', [ $this, 'form_field_settings' ] );
 
 		// Register FieldValueInput.
-		add_filter( 'graphql_gf_field_value_input_class', [ self::class, 'field_value_input' ], 10, 3 );
+		add_filter( 'graphql_gf_field_value_input_class', [ $this, 'field_value_input' ], 10, 3 );
 	}
 
 	/**
 	 * Returns whether Gravity Forms Signature is enabled.
 	 */
-	public static function is_gf_signature_enabled(): bool {
+	private function is_gf_signature_enabled(): bool {
 		return class_exists( 'GFSignature' );
 	}
 
 	/**
 	 * Register enum classes.
 	 *
+	 * @internal called by `graphql_gf_registered_enum_classes`
+	 *
 	 * @param class-string[] $registered_classes The registered classes.
 	 *
 	 * @return class-string[]
 	 */
-	public static function enums( array $registered_classes ): array {
+	public function enums( array $registered_classes ): array {
 		$registered_classes[] = Enum\SignatureFieldBorderStyleEnum::class;
 		$registered_classes[] = Enum\SignatureFieldBorderWidthEnum::class;
 
@@ -61,11 +65,13 @@ class GFSignature implements Hookable {
 	/**
 	 * Registers the mapped list of GF form field settings to their interface classes.
 	 *
+	 * @internal called by `graphql_gf_registered_form_field_setting_classes`
+	 *
 	 * @param array<string,class-string> $classes The registered classes.
 	 *
 	 * @return array<string,class-string>
 	 */
-	public static function form_field_settings( array $classes ): array {
+	public function form_field_settings( array $classes ): array {
 		$classes['background_color_setting'] = WPInterface\FieldSetting\FieldWithBackgroundColor::class;
 		$classes['border_color_setting']     = WPInterface\FieldSetting\FieldWithBorderColor::class;
 		$classes['border_style_setting']     = WPInterface\FieldSetting\FieldWithBorderStyle::class;
@@ -80,11 +86,13 @@ class GFSignature implements Hookable {
 	/**
 	 * Registers the SignatureValuesInput class.
 	 *
+	 * @internal called by `graphql_gf_field_value_input_class`
+	 *
 	 * @param class-string        $input_class .
 	 * @param array<string,mixed> $args .
 	 * @param \GF_Field           $field .
 	 */
-	public static function field_value_input( string $input_class, array $args, GF_Field $field ): string {
+	public function field_value_input( string $input_class, array $args, GF_Field $field ): string {
 		if ( 'signature' === $field->get_input_type() ) {
 			$input_class = SignatureValuesInput::class;
 		}

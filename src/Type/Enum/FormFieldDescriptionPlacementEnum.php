@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - FormFieldDescriptionPlacementEnum
  */
-class FormFieldDescriptionPlacementEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FormFieldDescriptionPlacementEnum';
-
+final class FormFieldDescriptionPlacementEnum extends EnumType {
 	// Individual elements.
 	public const ABOVE   = 'above';
 	public const BELOW   = 'below';
@@ -29,14 +24,21 @@ class FormFieldDescriptionPlacementEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'FormFieldDescriptionPlacementEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Determines where the field description is displayed relative to the field.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'ABOVE'   => [
 				'description' => static fn () => __( 'The field description is displayed above the field input (i.e. immediately after the field label).', 'wp-graphql-gravity-forms' ),

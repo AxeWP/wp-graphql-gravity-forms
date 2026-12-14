@@ -21,25 +21,19 @@ use WPGraphQL\GF\Data\Factory;
 use WPGraphQL\GF\Data\Loader\DraftEntriesLoader;
 use WPGraphQL\GF\Data\Loader\EntriesLoader;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
-use WPGraphQL\GF\Interfaces\Field;
-use WPGraphQL\GF\Interfaces\TypeWithConnections;
-use WPGraphQL\GF\Interfaces\TypeWithInterfaces;
 use WPGraphQL\GF\Type\Enum\EntryIdTypeEnum;
-use WPGraphQL\GF\Type\WPInterface\AbstractInterface;
 use WPGraphQL\GF\Type\WPObject\Order\OrderSummary;
 use WPGraphQL\GF\Utils\Utils;
-use WPGraphQL\Registry\TypeRegistry;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\InterfaceType;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithConnections;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Traits\TypeResolverTrait;
 
 /**
  * Class - FormEntry
  */
-class Entry extends AbstractInterface implements TypeWithConnections, TypeWithInterfaces, Field {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfEntry';
+final class Entry extends InterfaceType implements TypeWithConnections, TypeWithInterfaces {
+	use TypeResolverTrait;
 
 	/**
 	 * Field registered in WPGraphQL.
@@ -49,54 +43,37 @@ class Entry extends AbstractInterface implements TypeWithConnections, TypeWithIn
 	public static string $field_name = 'gfEntry';
 
 	/**
-	 * {@in}
-	 *
-	 * @param \WPGraphQL\Registry\TypeRegistry $type_registry Instance of the WPGraphQL TypeRegistry.
+	 * {@inheritDoc}
 	 */
-	public static function register( ?TypeRegistry $type_registry = null ): void {
-		parent::register( $type_registry );
-
-		self::register_field();
+	protected static function type_name(): string {
+		return 'GfEntry';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_type_config( ?TypeRegistry $type_registry = null ): array {
-		$config = parent::get_type_config();
+	public function register(): void {
+		parent::register();
 
-		$config['connections'] = self::get_connections();
-		$config['interfaces']  = self::get_interfaces();
-
-		if ( null !== $type_registry ) {
-			$config['resolveType'] = self::resolve_type( $type_registry );
-		}
-
-		return $config;
+		$this->register_field();
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_connections(): array {
+	public function get_connections(): array {
 		return [
 			'formFields' => [
 				'toType'         => FormField::get_type_name(),
-				'connectionArgs' => FormFieldsConnection::get_filtered_connection_args(),
+				'connectionArgs' => FormFieldsConnection::get_connection_args(),
 				'description'    => static fn () => __( 'The form fields associated with the entry.', 'wp-graphql-gravity-forms' ),
 				'resolve'        => static function ( $source, array $args, AppContext $context, ResolveInfo $info ) {
-					// Deprecated, for extensions that read the AppContext. @todo Remove in the next breaking release.
-					$context->set( 'gf', 'gfEntry', $source );
-
 					/** @var ?\WPGraphQL\GF\Model\Form $form */
 					$form = $context->get_loader( FormsLoader::$name )->load( $source->formDatabaseId );
 
 					if ( null === $form ) {
 						return null;
 					}
-
-					// Deprecated, for extensions that read the AppContext. @todo Remove in the next breaking release.
-					$context->set( 'gf', 'gfForm', $form );
 
 					if ( empty( $form->formFields ) ) {
 						return null;
@@ -111,14 +88,14 @@ class Entry extends AbstractInterface implements TypeWithConnections, TypeWithIn
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Gravity Forms entry interface.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'createdBy'           => [
 				'type'        => 'User',
@@ -186,9 +163,6 @@ class Entry extends AbstractInterface implements TypeWithConnections, TypeWithIn
 						return null;
 					}
 
-					// Deprecated, for extensions that read the AppContext. @todo Remove in the next breaking release.
-					$context->set( 'gf', 'gfForm', $form_model );
-
 					$order = GF_Order_Factory::create_from_entry( $form_model->form, $source->entry );
 
 					/** @var \Gravity_Forms\Gravity_Forms\Orders\Items\GF_Order_Item[]|\Gravity_Forms\Gravity_Forms\Orders\Items\GF_Order_Item $items */
@@ -224,43 +198,41 @@ class Entry extends AbstractInterface implements TypeWithConnections, TypeWithIn
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_interfaces(): array {
+	public function get_interfaces(): array {
 		return [ 'Node', NodeWithForm::get_type_name() ];
 	}
 
 	/**
-	 * Resolves the interface to the GraphQL type.
+	 * {@inheritDoc}
 	 *
-	 * @param \WPGraphQL\Registry\TypeRegistry $type_registry The WPGraphQL type registry.
+	 * @throws \GraphQL\Error\UserError If the type cannot be resolved.
 	 */
-	public static function resolve_type( TypeRegistry $type_registry ): callable {
-		return static function ( $value ) use ( $type_registry ) {
-			$possible_types = Utils::get_registered_entry_types();
+	protected function get_resolved_type_name( $value ): string {
+		$possible_types = Utils::get_registered_entry_types();
 
-			$id_parts = Relay::fromGlobalId( $value->id );
+		$id_parts = Relay::fromGlobalId( $value->id );
 
-			if ( empty( $id_parts['type'] ) ) {
-				throw new UserError( esc_html__( 'The entry type cannot be resolved.', 'wp-graphql-gravity-forms' ) );
-			}
+		if ( empty( $id_parts['type'] ) ) {
+			throw new UserError( esc_html__( 'The entry type cannot be resolved.', 'wp-graphql-gravity-forms' ) );
+		}
 
-			if ( isset( $possible_types[ $id_parts['type'] ] ) ) {
-				return $type_registry->get_type( $possible_types[ $id_parts['type'] ] );
-			}
+		if ( isset( $possible_types[ $id_parts['type'] ] ) ) {
+			return $possible_types[ $id_parts['type'] ];
+		}
 
-			throw new UserError(
-				sprintf(
-					/* translators: %s: GF entry type */
-					esc_html__( 'The Gravity Forms "%s" type is not supported by the schema.', 'wp-graphql-gravity-forms' ),
-					esc_html( $id_parts['type'] )
-				)
-			);
-		};
+		throw new UserError(
+			sprintf(
+				/* translators: %s: GF entry type */
+				esc_html__( 'The Gravity Forms "%s" type is not supported by the schema.', 'wp-graphql-gravity-forms' ),
+				esc_html( $id_parts['type'] )
+			)
+		);
 	}
 
 	/**
-	 * {@inheritDoc}
+	 * Register entry query.
 	 */
-	public static function register_field(): void {
+	protected function register_field(): void {
 		register_graphql_field(
 			'RootQuery',
 			self::$field_name,

@@ -11,28 +11,30 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Input;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\InputType;
+
 /**
  * Class - EntriesDateFiltersInput
  */
-class EntriesDateFiltersInput extends AbstractInput {
+final class EntriesDateFiltersInput extends InputType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'EntriesDateFiltersInput';
+	protected static function type_name(): string {
+		return 'EntriesDateFiltersInput';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Date Filters input fields for Entries queries.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'startDate' => [
 				'type'        => 'String',

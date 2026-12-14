@@ -12,30 +12,30 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Extensions\GFQuiz\Type\WPObject\Form;
 
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - FormConfirmation
  */
-class FormQuizConfirmation extends AbstractObject {
+final class FormQuizConfirmation extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'FormQuizConfirmation';
+	protected static function type_name(): string {
+		return 'FormQuizConfirmation';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'The Quiz Confirmation message data.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'isAutoformatted' => [
 				'type'        => 'Boolean',

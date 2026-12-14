@@ -15,26 +15,37 @@ namespace WPGraphQL\GF\Mutation;
 use GFCommon;
 use GFFormsModel;
 use GraphQL\Error\UserError;
+use GraphQL\Type\Definition\ResolveInfo;
+use WPGraphQL\AppContext;
 use WPGraphQL\GF\Model\DraftEntry as ModelDraftEntry;
 use WPGraphQL\GF\Type\Enum\DraftEntryIdTypeEnum;
 use WPGraphQL\GF\Type\WPObject\Entry\DraftEntry;
 use WPGraphQL\GF\Utils\GFUtils;
+use WPGraphQL\GF\Utils\Utils;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\MutationType;
 
 /**
  * Class - DeleteDraftEntry
  */
-class DeleteDraftEntry extends AbstractMutation {
+final class DeleteDraftEntry extends MutationType {
 	/**
-	 * Mutation Name
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static $name = 'deleteGfDraftEntry';
+	protected static function type_name(): string {
+		return 'deleteGfDraftEntry';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_input_fields(): array {
+	protected function get_description(): string {
+		return __( 'Deletes a Gravity Forms draft entry.', 'wp-graphql-gravity-forms' );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_input_fields(): array {
 		return [
 			'id'     => [
 				'type'        => [ 'non_null' => 'ID' ],
@@ -50,7 +61,7 @@ class DeleteDraftEntry extends AbstractMutation {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_output_fields(): array {
+	protected function get_output_fields(): array {
 		return [
 			'deletedId'  => [
 				'type'        => 'ID',
@@ -70,27 +81,27 @@ class DeleteDraftEntry extends AbstractMutation {
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @throws \GraphQL\Error\UserError If the user can't delete entries, or the draft entry can't be deleted.
 	 */
-	public static function mutate_and_get_payload(): callable {
-		return static function ( $input ): array {
-			if ( ! GFCommon::current_user_can_any( 'gravityforms_delete_entries' ) ) {
-				throw new UserError( esc_html__( 'Sorry, you are not allowed to delete entries.', 'wp-graphql-gravity-forms' ) );
-			}
+	protected function mutate_and_get_payload( array $input, AppContext $context, ResolveInfo $info ): array {
+		if ( ! GFCommon::current_user_can_any( 'gravityforms_delete_entries' ) ) {
+			throw new UserError( esc_html__( 'Sorry, you are not allowed to delete entries.', 'wp-graphql-gravity-forms' ) );
+		}
 
-			$id_type      = isset( $input['idType'] ) ? $input['idType'] : 'global_id';
-			$resume_token = self::get_resume_token_from_id( $input['id'], $id_type );
+		$id_type      = isset( $input['idType'] ) ? $input['idType'] : 'global_id';
+		$resume_token = Utils::get_resume_token_from_id( $input['id'], $id_type );
 
-			$entry_before_delete = GFUtils::get_draft_entry( $resume_token );
+		$entry_before_delete = GFUtils::get_draft_entry( $resume_token );
 
-			$result = GFFormsModel::delete_draft_submission( $resume_token );
+		$result = GFFormsModel::delete_draft_submission( $resume_token );
 
-			if ( ! $result ) {
-				throw new UserError( esc_html__( 'An error occurred while trying to delete the draft entry.', 'wp-graphql-gravity-forms' ) );
-			}
+		if ( ! $result ) {
+			throw new UserError( esc_html__( 'An error occurred while trying to delete the draft entry.', 'wp-graphql-gravity-forms' ) );
+		}
 
-			return [
-				'deletedEntry' => new ModelDraftEntry( $entry_before_delete, $resume_token ),
-			];
-		};
+		return [
+			'deletedEntry' => new ModelDraftEntry( $entry_before_delete, $resume_token ),
+		];
 	}
 }

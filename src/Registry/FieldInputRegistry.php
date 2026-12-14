@@ -20,8 +20,10 @@ use WPGraphQL\GF\Utils\Utils;
 
 /**
  * Class - FieldInputRegistry
+ *
+ * @internal
  */
-class FieldInputRegistry {
+final class FieldInputRegistry {
 	/**
 	 * The GraphQL type names registered in this registry.
 	 *
@@ -109,7 +111,7 @@ class FieldInputRegistry {
 	 *
 	 * @return array{description:callable():string,interfaces:string[],fields:array<string,array<string,mixed>>,eagerlyLoadType:bool}
 	 */
-	public static function get_config_from_settings( string $input_name, GF_Field $field, array $settings ): array {
+	private static function get_config_from_settings( string $input_name, GF_Field $field, array $settings ): array {
 		$interfaces = self::get_interfaces( $settings );
 
 		$fields = self::get_fields( $input_name, $field, $settings, $interfaces );
@@ -133,7 +135,7 @@ class FieldInputRegistry {
 	 *
 	 * @return string[]
 	 */
-	public static function get_interfaces( array $settings ): array {
+	private static function get_interfaces( array $settings ): array {
 		// Every Input is a FieldInput.
 		$interfaces = [
 			FieldInput::get_type_name(),
@@ -171,8 +173,9 @@ class FieldInputRegistry {
 	 *
 	 * @return array<string,array<string,mixed>>
 	 */
-	public static function get_fields( string $input_name, GF_Field $field, array $settings, array $interfaces ): array {
-		$fields = FieldInput::get_fields();
+	private static function get_fields( string $input_name, GF_Field $field, array $settings, array $interfaces ): array {
+		// The base fields are inherited from the `GfFieldInput` interface.
+		$fields = [];
 
 		/**
 		 * Filter to modify the Form Field Input GraphQL fields.

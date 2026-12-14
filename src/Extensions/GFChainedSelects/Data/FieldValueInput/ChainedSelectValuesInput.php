@@ -14,8 +14,10 @@ use WPGraphQL\GF\Data\FieldValueInput\CheckboxValuesInput;
 
 /**
  * Class - ChainedSelectValuesInput
+ *
+ * @internal
  */
-class ChainedSelectValuesInput extends CheckboxValuesInput {
+final class ChainedSelectValuesInput extends CheckboxValuesInput {
 	/**
 	 * {@inheritDoc}
 	 */

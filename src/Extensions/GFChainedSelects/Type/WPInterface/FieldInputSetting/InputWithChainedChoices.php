@@ -15,14 +15,7 @@ use WPGraphQL\GF\Type\WPInterface\FieldInputSetting\AbstractFieldInputSetting;
 /**
  * Class - InputWithChainedChoices
  */
-class InputWithChainedChoices extends AbstractFieldInputSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldInputWithChainedChoicesSetting';
-
+final class InputWithChainedChoices extends AbstractFieldInputSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,7 +26,14 @@ class InputWithChainedChoices extends AbstractFieldInputSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldInputWithChainedChoicesSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'name' => [
 				'type'        => 'String',

@@ -16,14 +16,7 @@ use WPGraphQL\GF\Type\WPInterface\FieldSetting\AbstractFieldSetting;
 /**
  * Class - FieldWithBorderStyle
  */
-class FieldWithBorderStyle extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithBorderStyleSetting';
-
+final class FieldWithBorderStyle extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -34,7 +27,14 @@ class FieldWithBorderStyle extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithBorderStyleSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'borderStyle' => [
 				'type'        => SignatureFieldBorderStyleEnum::get_type_name(),

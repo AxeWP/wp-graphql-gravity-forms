@@ -16,14 +16,7 @@ use WPGraphQL\GF\Type\Enum\FormFieldLabelPlacementEnum;
 /**
  * Class - FieldWithLabelPlacement
  */
-class FieldWithLabelPlacement extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithLabelPlacementSetting';
-
+final class FieldWithLabelPlacement extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -34,7 +27,14 @@ class FieldWithLabelPlacement extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithLabelPlacementSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'descriptionPlacement' => [
 				'type'        => FormFieldDescriptionPlacementEnum::get_type_name(),

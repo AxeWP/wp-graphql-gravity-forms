@@ -11,13 +11,15 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Extensions\WPGraphQLSmartCache;
 
 use WPGraphQL\GF\Data\Loader\FormsLoader;
-use WPGraphQL\GF\Interfaces\Hookable;
 use WPGraphQL\GF\Type\WPObject\Form\Form;
+use WPGraphQL\GF\Vendor\AxeWP\Common\Contracts\Interfaces\Registrable;
 
 /**
  * Class - WPGraphQLSmartCache
+ *
+ * @internal
  */
-class WPGraphQLSmartCache implements Hookable {
+final class WPGraphQLSmartCache implements Registrable {
 	/**
 	 * The Gravity Forms actions that change a form.
 	 *
@@ -34,16 +36,18 @@ class WPGraphQLSmartCache implements Hookable {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function register_hooks(): void {
-		add_action( 'graphql_cache_invalidation_init', [ self::class, 'register_purge_hooks' ] );
+	public function register_hooks(): void {
+		add_action( 'graphql_cache_invalidation_init', [ $this, 'register_purge_hooks' ] );
 	}
 
 	/**
 	 * Purges the cached queries of a form when it changes.
 	 *
+	 * @internal called by `graphql_cache_invalidation_init`
+	 *
 	 * @param \WPGraphQL\SmartCache\Cache\Invalidation $invalidation The Smart Cache invalidation instance.
 	 */
-	public static function register_purge_hooks( $invalidation ): void {
+	public function register_purge_hooks( $invalidation ): void {
 		$purge_form = static function ( $form_id ) use ( $invalidation ): void {
 			$form_id = absint( $form_id );
 			if ( ! $form_id ) {

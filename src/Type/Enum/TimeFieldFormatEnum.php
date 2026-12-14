@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - TimeFieldFormatEnum
  */
-class TimeFieldFormatEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'TimeFieldFormatEnum';
-
+final class TimeFieldFormatEnum extends EnumType {
 	// Individual elements.
 	public const H12 = '12';
 	public const H24 = '24';
@@ -28,14 +23,21 @@ class TimeFieldFormatEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'TimeFieldFormatEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'How the time is displayed.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'H12' => [
 				'description' => static fn () => __( '12-hour time format.', 'wp-graphql-gravity-forms' ),

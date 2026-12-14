@@ -15,8 +15,10 @@ use GraphQL\Error\UserError;
 
 /**
  * Class - ProductValueInput
+ *
+ * @internal
  */
-class ProductValueInput extends AbstractFieldValueInput {
+final class ProductValueInput extends AbstractFieldValueInput {
 	/**
 	 * {@inheritDoc}
 	 *

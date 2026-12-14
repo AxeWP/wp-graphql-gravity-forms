@@ -1,40 +1,40 @@
 <?php
 /**
- * GraphQL Object Type - NameValuePropery
+ * GraphQL Object Type - NameFieldValue
  * An individual property for the 'value' Name field property.
  *
- * @package WPGraphQL\GF\Type\WPObject\FormField\FieldValue\ValueProperty
+ * @package WPGraphQL\GF\Type\WPObject\FormField\FieldValue
  * @since   0.5.0
  */
 
 declare( strict_types = 1 );
 
-namespace WPGraphQL\GF\Type\WPObject\FormField\FieldValue\ValueProperty;
+namespace WPGraphQL\GF\Type\WPObject\FormField\FieldValue;
 
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
- * Class - NameValueProperty
+ * Class - NameFieldValue
  */
-class NameFieldValue extends AbstractObject {
+final class NameFieldValue extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'NameFieldValue';
+	protected static function type_name(): string {
+		return 'NameFieldValue';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'The individual properties for each element of the Name value field.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'prefix' => [
 				'type'        => 'String',

@@ -15,36 +15,32 @@ namespace WPGraphQL\GF\Type\WPObject;
 use GraphQL\Type\Definition\ResolveInfo;
 use WPGraphQL\AppContext;
 use WPGraphQL\Data\Connection\PostObjectConnectionResolver;
-use WPGraphQL\GF\Interfaces\TypeWithConnections;
 use WPGraphQL\GF\Type\Enum\SubmissionConfirmationTypeEnum;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithConnections;
 
 /**
  * Class - Submission Confirmation
  */
-class SubmissionConfirmation extends AbstractObject implements TypeWithConnections {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'SubmissionConfirmation';
-
+final class SubmissionConfirmation extends ObjectType implements TypeWithConnections {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_type_config(): array {
-		$config = parent::get_type_config();
-
-		$config['connections'] = self::get_connections();
-
-		return $config;
+	protected static function type_name(): string {
+		return 'SubmissionConfirmation';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_connections(): array {
+	protected function get_description(): string {
+		return __( 'The Confirmation object returned on submission. Null if the submission was not successful.', 'wp-graphql-gravity-forms' );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_connections(): array {
 		return [
 			'page' => [
 				'toType'      => 'Page',
@@ -70,14 +66,7 @@ class SubmissionConfirmation extends AbstractObject implements TypeWithConnectio
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
-		return __( 'The Confirmation object returned on submission. Null if the submission was not successful.', 'wp-graphql-gravity-forms' );
-	}
-
-	/**
-	 * {@inheritDoc}
-	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'message'     => [
 				'type'        => 'String',

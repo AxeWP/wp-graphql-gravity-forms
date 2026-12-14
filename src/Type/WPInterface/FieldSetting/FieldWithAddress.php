@@ -11,25 +11,17 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\WPInterface\FieldSetting;
 
 use GF_Fields;
-use WPGraphQL\GF\Interfaces\TypeWithInterfaces;
 use WPGraphQL\GF\Type\Enum\AddressFieldCountryEnum;
 use WPGraphQL\GF\Type\Enum\AddressFieldProvinceEnum;
 use WPGraphQL\GF\Type\Enum\AddressFieldStateEnum;
 use WPGraphQL\GF\Type\Enum\AddressFieldTypeEnum;
 use WPGraphQL\GF\Type\WPInterface\FieldWithInputs;
-use WPGraphQL\Registry\TypeRegistry;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
 
 /**
  * Class - FieldWithAddress
  */
-class FieldWithAddress extends AbstractFieldSetting implements TypeWithInterfaces {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithAddressSetting';
-
+final class FieldWithAddress extends AbstractFieldSetting implements TypeWithInterfaces {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -40,18 +32,14 @@ class FieldWithAddress extends AbstractFieldSetting implements TypeWithInterface
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_type_config( ?TypeRegistry $type_registry = null ): array {
-		$config = parent::get_type_config( $type_registry );
-
-		$config['interfaces'] = static::get_interfaces();
-
-		return $config;
+	protected static function type_name(): string {
+		return 'GfFieldWithAddressSetting';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'addressType'     => [
 				'type'        => AddressFieldTypeEnum::get_type_name(),
@@ -98,7 +86,7 @@ class FieldWithAddress extends AbstractFieldSetting implements TypeWithInterface
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_interfaces(): array {
+	public function get_interfaces(): array {
 		return [
 			FieldWithInputs::get_type_name(),
 		];

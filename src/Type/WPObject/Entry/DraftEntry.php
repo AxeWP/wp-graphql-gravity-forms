@@ -16,23 +16,15 @@ use GraphQL\Error\UserError;
 use GraphQLRelay\Relay;
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Data\Factory;
-use WPGraphQL\GF\Interfaces\Field;
-use WPGraphQL\GF\Interfaces\TypeWithInterfaces;
 use WPGraphQL\GF\Type\Enum\DraftEntryIdTypeEnum;
 use WPGraphQL\GF\Type\WPInterface\Entry;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
 
 /**
  * Class - Draft
  */
-class DraftEntry extends AbstractObject implements TypeWithInterfaces, Field {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfDraftEntry';
-
+final class DraftEntry extends ObjectType implements TypeWithInterfaces {
 	/**
 	 * Field registered in WPGraphQL.
 	 *
@@ -43,34 +35,30 @@ class DraftEntry extends AbstractObject implements TypeWithInterfaces, Field {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function register(): void {
+	protected static function type_name(): string {
+		return 'GfDraftEntry';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function register(): void {
 		parent::register();
 
-		self::register_field();
+		$this->register_field();
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_type_config(): array {
-		$config = parent::get_type_config();
-
-		$config['interfaces'] = self::get_interfaces();
-
-		return $config;
-	}
-
-	/**
-	 * {@inheritDoc}
-	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'A Gravity Forms draft entry.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'resumeToken' => [
 				'type'        => 'String',
@@ -82,14 +70,14 @@ class DraftEntry extends AbstractObject implements TypeWithInterfaces, Field {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_interfaces(): array {
+	public function get_interfaces(): array {
 		return [ Entry::get_type_name() ];
 	}
 
 	/**
 	 * Register entry query.
 	 */
-	public static function register_field(): void {
+	protected function register_field(): void {
 		register_graphql_field(
 			'RootQuery',
 			self::$field_name,

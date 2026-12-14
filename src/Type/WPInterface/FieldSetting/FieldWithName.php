@@ -10,21 +10,13 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\WPInterface\FieldSetting;
 
-use WPGraphQL\GF\Interfaces\TypeWithInterfaces;
 use WPGraphQL\GF\Type\WPInterface\FieldWithInputs;
-use WPGraphQL\Registry\TypeRegistry;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
 
 /**
  * Class - FieldWithName
  */
-class FieldWithName extends AbstractFieldSetting implements TypeWithInterfaces {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithNameSetting';
-
+final class FieldWithName extends AbstractFieldSetting implements TypeWithInterfaces {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -35,25 +27,23 @@ class FieldWithName extends AbstractFieldSetting implements TypeWithInterfaces {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_type_config( ?TypeRegistry $type_registry = null ): array {
-		$config = parent::get_type_config( $type_registry );
+	protected static function type_name(): string {
+		return 'GfFieldWithNameSetting';
+	}
 
-		$config['interfaces'] = static::get_interfaces();
-
-		return $config;
+	/**
+	 * {@inheritDoc}
+	 *
+	 * The fields are inherited from the `GfFieldWithInputs` interface, so there's nothing to add here.
+	 */
+	public function get_fields(): array {
+		return [];
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
-		return FieldWithInputs::get_fields();
-	}
-
-	/**
-	 * {@inheritDoc}
-	 */
-	public static function get_interfaces(): array {
+	public function get_interfaces(): array {
 		return [
 			FieldWithInputs::get_type_name(),
 		];

@@ -13,30 +13,30 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\WPObject\Order;
 
 use WPGraphQL\GF\Type\Enum\CurrencyEnum;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - OrderSummary
  */
-class OrderSummary extends AbstractObject {
+final class OrderSummary extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'GfOrderSummary';
+	protected static function type_name(): string {
+		return 'GfOrderSummary';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'The entry order information.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'currency' => [
 				'type'        => CurrencyEnum::get_type_name(),

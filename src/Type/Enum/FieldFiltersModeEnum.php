@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - FieldFiltersModeEnum
  */
-class FieldFiltersModeEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FieldFiltersModeEnum';
-
+final class FieldFiltersModeEnum extends EnumType {
 	// Individual elements.
 	public const ALL = 'all';
 	public const ANY = 'any';
@@ -28,14 +23,21 @@ class FieldFiltersModeEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'FieldFiltersModeEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Whether to filter by ALL or ANY of the field filters. Default is ALL.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'ALL' => [
 				'description' => static fn () => __( 'All field filters (default).', 'wp-graphql-gravity-forms' ),

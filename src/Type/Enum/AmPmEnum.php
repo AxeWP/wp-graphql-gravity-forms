@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - AmPmEnum
  */
-class AmPmEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'AmPmEnum';
-
+final class AmPmEnum extends EnumType {
 	// Individual elements.
 	public const AM = 'am';
 	public const PM = 'pm';
@@ -28,14 +23,21 @@ class AmPmEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'AmPmEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'The AM or PM cycle in a 12-hour clock.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'AM' => [
 				'description' => static fn () => __( 'AM. The first 12-hour cycle of the day.', 'wp-graphql-gravity-forms' ),

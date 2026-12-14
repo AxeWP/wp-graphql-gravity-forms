@@ -30,9 +30,11 @@ use WPGraphQL\GF\Type\WPObject\Form\Form;
 /**
  * Class - Factory
  */
-class Factory {
+final class Factory {
 	/**
 	 * Registers loaders to AppContext.
+	 *
+	 * @internal called by `graphql_data_loader_classes`
 	 *
 	 * @param array<string,class-string<\WPGraphQL\Data\Loader\AbstractDataLoader>> $loaders Data loaders.
 	 *
@@ -49,6 +51,8 @@ class Factory {
 
 	/**
 	 * Resolves the GraphQL type name for Gravity Forms nodes.
+	 *
+	 * @internal called by `graphql_resolve_node_type`
 	 *
 	 * @param mixed $type     Node type.
 	 * @param mixed $node     Node object.
@@ -73,6 +77,8 @@ class Factory {
 
 	/**
 	 * Bump max query amount to account for forms with many fields.
+	 *
+	 * @internal called by `graphql_connection_max_query_amount`
 	 *
 	 * @param int                                  $max_query_amount Max query amount.
 	 * @param mixed                                $source     source passed down from the resolve tree.

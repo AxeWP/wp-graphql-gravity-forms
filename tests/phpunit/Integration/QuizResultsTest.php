@@ -11,8 +11,6 @@ use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 
 /**
  * Class - QuizResultsTest
- *
- * @requires function GFQuiz::get_instance
  */
 #[\PHPUnit\Framework\Attributes\RequiresMethod( 'GFQuiz', 'get_instance' )]
 class QuizResultsTest extends GFGraphQLTestCase {

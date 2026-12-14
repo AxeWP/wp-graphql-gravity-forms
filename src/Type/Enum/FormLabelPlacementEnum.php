@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - FormLabelPlacementEnum
  */
-class FormLabelPlacementEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FormLabelPlacementEnum';
-
+final class FormLabelPlacementEnum extends EnumType {
 	// Individual elements.
 	public const TOP   = 'top_label';
 	public const LEFT  = 'left_label';
@@ -29,14 +24,21 @@ class FormLabelPlacementEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'FormLabelPlacementEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Determines where the field labels should be placed in relation to the field.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'TOP'   => [
 				'description' => static fn () => __( 'Field labels are displayed on top of the fields.', 'wp-graphql-gravity-forms' ),

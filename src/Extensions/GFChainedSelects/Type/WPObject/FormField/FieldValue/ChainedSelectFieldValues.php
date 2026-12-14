@@ -1,6 +1,6 @@
 <?php
 /**
- * Array configs for the Value property.
+ * Array configs for the ChainedSelect field values.
  *
  * @package WPGraphQL\GF\Extensions\GFChainedSelects\Type\WPObject\FormField\FieldValue
  * @since   0.10.0
@@ -10,14 +10,15 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Extensions\GFChainedSelects\Type\WPObject\FormField\FieldValue;
 
-use WPGraphQL\AppContext;
 use WPGraphQL\GF\Model\FormField;
 use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
 
 /**
- * Class - ValueProperty
+ * Class - ChainedSelectFieldValues
+ *
+ * @internal
  */
-class ValueProperty extends FieldValues {
+final class ChainedSelectFieldValues extends FieldValues {
 	/**
 	 * Get `values` property for Chained Select field.
 	 *
@@ -28,12 +29,12 @@ class ValueProperty extends FieldValues {
 			'values' => [
 				'type'        => [ 'list_of' => 'String' ],
 				'description' => static fn () => __( 'ChainedSelect field value.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static function ( $source, array $args, AppContext $context ): ?array {
+				'resolve'     => static function ( $source ): ?array {
 					if ( ! $source instanceof FormField ) {
 						return null;
 					}
 
-					$gf_entry = self::get_entry( $source, $context );
+					$gf_entry = self::get_entry( $source );
 					if ( ! $gf_entry ) {
 						return null;
 					}

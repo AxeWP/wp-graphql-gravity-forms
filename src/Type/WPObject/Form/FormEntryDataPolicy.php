@@ -10,30 +10,30 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\WPObject\Form;
 
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - FormEntryDataPolicy
  */
-class FormEntryDataPolicy extends AbstractObject {
+final class FormEntryDataPolicy extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'FormEntryDataPolicy';
+	protected static function type_name(): string {
+		return 'FormEntryDataPolicy';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'The individual entry data exporting and erasing policies.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'key'          => [
 				'type'        => 'String',

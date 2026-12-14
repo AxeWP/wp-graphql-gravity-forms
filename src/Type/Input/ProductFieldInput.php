@@ -11,28 +11,30 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Input;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\InputType;
+
 /**
  * Class - ProductFieldInput
  */
-class ProductFieldInput extends AbstractInput {
+final class ProductFieldInput extends InputType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'ProductFieldInput';
+	protected static function type_name(): string {
+		return 'ProductFieldInput';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Input fields for Product field.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'quantity' => [
 				'type'        => 'Float',

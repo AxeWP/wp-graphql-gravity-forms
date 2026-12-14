@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - FormFieldVisibilityEnum
  */
-class FormFieldVisibilityEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FormFieldVisibilityEnum';
-
+final class FormFieldVisibilityEnum extends EnumType {
 	// Individual elements.
 	public const VISIBLE        = 'visible';
 	public const HIDDEN         = 'hidden';
@@ -29,14 +24,21 @@ class FormFieldVisibilityEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'FormFieldVisibilityEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Field visibility.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'VISIBLE'        => [
 				'description' => static fn () => __( 'The field is "visible".', 'wp-graphql-gravity-forms' ),

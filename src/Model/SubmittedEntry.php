@@ -87,19 +87,6 @@ class SubmittedEntry extends Model {
 		}
 
 		/**
-		 * Filter to control whether the user should be allowed to view entries.
-		 *
-		 * @since 0.10.0
-		 * @deprecated 0.13.5 Use `graphql_gf_can_view_form_entries` instead. Will be removed in the next breaking release.
-		 *
-		 * @param bool                    $can_view_entries Whether the current user should be allowed to view form entries.
-		 * @param int                     $form_id          The specific form ID being queried.
-		 * @param int                     $entry_id         The specific entry ID being queried.
-		 * @param array<int|string,mixed> $entry            The entry array.
-		 */
-		$can_view = apply_filters_deprecated( 'graphql_gf_can_view_entries', [ $can_view, $this->data['form_id'], (int) $this->data['id'], $this->data ], '0.13.5', 'graphql_gf_can_view_form_entries' );
-
-		/**
 		 * Filters whether the current user can view the entries of a form.
 		 *
 		 * Applied to each entry, and once per form to entry connections and `quizResults`, with a null `$entry`.

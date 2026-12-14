@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - DateFieldTypeEnum
  */
-class DateFieldTypeEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'DateFieldTypeEnum';
-
+final class DateFieldTypeEnum extends EnumType {
 	// Individual elements.
 	public const FIELD    = 'datefield';
 	public const DROPDOWN = 'datedropdown';
@@ -29,14 +24,21 @@ class DateFieldTypeEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'DateFieldTypeEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Type of date field to display.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'FIELD'    => [
 				'description' => static fn () => __( 'A simple date field.', 'wp-graphql-gravity-forms' ),

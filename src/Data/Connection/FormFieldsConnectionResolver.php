@@ -23,9 +23,11 @@ use WPGraphQL\GF\Utils\Utils;
 /**
  * Class - FormFieldsConnectionResolver
  *
+ * @internal
+ *
  * @extends \WPGraphQL\Data\Connection\AbstractConnectionResolver<array<int,\GF_Field>>
  */
-class FormFieldsConnectionResolver extends AbstractConnectionResolver {
+final class FormFieldsConnectionResolver extends AbstractConnectionResolver {
 	/**
 	 * The form model.
 	 *
@@ -50,20 +52,14 @@ class FormFieldsConnectionResolver extends AbstractConnectionResolver {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @throws \Exception If there is no Form model in the source or on the AppContext.
+	 * @throws \Exception If the source is not a Form model.
 	 */
 	public function __construct( $source, array $args, AppContext $context, ResolveInfo $info ) {
-		$form = $source instanceof Form ? $source : $context->get( 'gf', 'gfForm' );
-		if ( ! isset( $form ) ) {
-			throw new \Exception( 'The FormFieldsConnectionResolver requires a Form to be set on the AppContext.' );
-		}
-
-		// @todo Remove the `gfForm` fallback in the next breaking release.
 		if ( ! $source instanceof Form ) {
-			graphql_debug( __( 'Resolving form fields without a `Form` model as the source is deprecated, and will throw an error in the next breaking release. Pass the form model to `Factory::resolve_form_fields_connection()` instead.', 'wp-graphql-gravity-forms' ) );
+			throw new \Exception( 'The FormFieldsConnectionResolver requires a Form model as the source.' );
 		}
 
-		$this->form        = $form;
+		$this->form        = $source;
 		$this->form_fields = ! empty( $source->formFields ) ? $source->formFields : [];
 
 		parent::__construct( $source, $args, $context, $info );

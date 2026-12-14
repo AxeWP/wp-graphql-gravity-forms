@@ -18,14 +18,7 @@ use WPGraphQL\GF\Type\WPObject\PhoneFormat;
 /**
  * Class - FieldWithPhoneFormat
  */
-class FieldWithPhoneFormat extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithPhoneFormatSetting';
-
+final class FieldWithPhoneFormat extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -36,7 +29,14 @@ class FieldWithPhoneFormat extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithPhoneFormatSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'phoneFormatType'          => [
 				'type'        => PhoneFieldFormatEnum::get_type_name(),

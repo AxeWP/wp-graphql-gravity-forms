@@ -14,6 +14,8 @@ use GFCommon;
 use GF_Field_Number;
 /**
  * Class - ValueInput
+ *
+ * @internal
  */
 class ValueInput extends AbstractFieldValueInput {
 	/**

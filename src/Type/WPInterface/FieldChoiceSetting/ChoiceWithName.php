@@ -18,14 +18,7 @@ use WPGraphQL\GF\Type\WPInterface\FieldChoiceSetting\AbstractFieldChoiceSetting;
 /**
  * Class - ChoiceWithName
  */
-class ChoiceWithName extends AbstractFieldChoiceSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldChoiceWithNameSetting';
-
+final class ChoiceWithName extends AbstractFieldChoiceSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -36,16 +29,23 @@ class ChoiceWithName extends AbstractFieldChoiceSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function register_hooks(): void {
-		add_action( 'graphql_gf_after_register_form_field', [ self::class, 'add_choice_to_inputs' ], 11, 2 );
-
-		parent::register_hooks();
+	protected static function type_name(): string {
+		return 'GfFieldChoiceWithNameSetting';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function init(): void {
+		add_action( 'graphql_gf_after_register_form_field', [ $this, 'add_choice_to_inputs' ], 11, 2 );
+
+		parent::init();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'isSelected' => [
 				'type'        => 'Boolean',
@@ -57,10 +57,12 @@ class ChoiceWithName extends AbstractFieldChoiceSetting {
 	/**
 	 * Registers a GraphQL field to the GraphQL type that implements this interface.
 	 *
+	 * @internal called by `graphql_gf_after_register_form_field`
+	 *
 	 * @param \GF_Field $field    The Gravity Forms Field object.
 	 * @param string[]  $settings The `form_editor_field_settings()` keys.
 	 */
-	public static function add_choice_to_inputs( GF_Field $field, array $settings ): void {
+	public function add_choice_to_inputs( GF_Field $field, array $settings ): void {
 		if (
 			! in_array( self::$field_setting, $settings, true )
 		) {

@@ -15,23 +15,15 @@ use GFCommon;
 use GFFormsModel;
 use GFQuiz;
 use GF_Field;
-use WPGraphQL\GF\Interfaces\Field;
 use WPGraphQL\GF\Model\FormField as FormFieldModel;
 use WPGraphQL\GF\Type\WPInterface\Entry;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
 use WPGraphQL\GF\Type\WPObject\Form\Form;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - QuizResults
  */
-class QuizResults extends AbstractObject implements Field {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfQuizResults';
-
+final class QuizResults extends ObjectType {
 	/**
 	 * Field registered in WPGraphQL.
 	 *
@@ -48,23 +40,30 @@ class QuizResults extends AbstractObject implements Field {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function register(): void {
-		parent::register();
-
-		self::register_field();
+	protected static function type_name(): string {
+		return 'GfQuizResults';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	public function register(): void {
+		parent::register();
+
+		$this->register_field();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'The quiz results for all entries.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'averagePercentage' => [
 				'type'        => 'Float',
@@ -104,14 +103,14 @@ class QuizResults extends AbstractObject implements Field {
 	/**
 	 * Register quizResults.
 	 */
-	public static function register_field(): void {
+	protected function register_field(): void {
 		$from_type = sprintf( '%1$sTo%2$sConnection', Form::get_type_name(), Entry::get_type_name() );
 
 		register_graphql_field(
 			$from_type,
 			self::$field_name,
 			[
-				'type'        => static::get_type_name(),
+				'type'        => self::get_type_name(),
 				'description' => static fn () => __( 'The quiz results for the given form.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source ) {
 					$form_model = $source['gf_form'] ?? null;

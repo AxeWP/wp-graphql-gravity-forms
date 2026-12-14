@@ -69,85 +69,26 @@ function constants(): void {
 	}
 }
 
-/**
- * Checks if all the the required plugins are installed and activated.
- *
- * @return array<string,string> List of dependencies not ready.
- */
-function dependencies_not_ready(): array {
-	$wpgraphql_version = '2.21.1';
-	$gf_version        = '3.0.3';
-
-	$deps = [];
-
-	if ( ! class_exists( 'WPGraphQL' ) || ( defined( 'WPGRAPHQL_VERSION' ) && version_compare( WPGRAPHQL_VERSION, $wpgraphql_version, '<' ) ) ) {
-		$deps['WPGraphQL'] = $wpgraphql_version;
-	}
-
-	if ( ! class_exists( 'GFCommon' ) || ( ! empty( \GFCommon::$version ) && version_compare( \GFCommon::$version, $gf_version, '<' ) ) ) {
-		$deps['Gravity Forms'] = $gf_version;
-	}
-
-	return $deps;
-}
-
-/**
- * Initializes WPGraphQL for GF.
- */
-function init(): void {
-
-	$not_ready = dependencies_not_ready();
-
-	if ( empty( $not_ready ) && defined( 'WPGRAPHQL_GF_PLUGIN_DIR' ) ) {
-		require_once WPGRAPHQL_GF_PLUGIN_DIR . 'src/GF.php';
-		\WPGraphQL\GF\GF::instance();
-	}
-
-	// Output an error notice for the dependencies that are not ready.
-	foreach ( $not_ready as $dep => $version ) {
-		add_action(
-			'admin_notices',
-			static function () use ( $dep, $version ) {
-				?>
-				<div class="error notice">
-					<p>
-						<?php
-							printf(
-								/* translators: dependency not ready error message */
-								esc_html__( '%1$s (v%2$s) must be active for WPGraphQL for Gravity Forms to work.', 'wp-graphql-gravity-forms' ),
-								esc_attr( $dep ),
-								esc_attr( $version ),
-							);
-						?>
-					</p>
-				</div>
-				<?php
-			}
-		);
-	}
-}
-
-// Initialize the plugin.
-
 constants();
 
 // Load the autoloader.
 require_once __DIR__ . '/src/Autoloader.php';
-if ( ! \WPGraphQL\GF\Autoloader::autoload() ) {
+if ( ! Autoloader::autoload() ) {
 	return;
 }
 
-// Run this function when the plugin is activated.
-if ( file_exists( __DIR__ . '/activation.php' ) ) {
-	require_once __DIR__ . '/activation.php';
-	register_activation_hook( __FILE__, 'WPGraphQL\GF\activation_callback' );
-}
+// These must be registered when the file is first included, since `plugins_loaded` has already fired by the time a plugin is activated.
+register_activation_hook( __FILE__, __NAMESPACE__ . '\activation_callback' );
+register_deactivation_hook( __FILE__, __NAMESPACE__ . '\deactivation_callback' );
 
-// Run this function when the plugin is deactivated.
-if ( file_exists( __DIR__ . '/deactivation.php' ) ) {
-	require_once __DIR__ . '/deactivation.php';
-	register_deactivation_hook( __FILE__, 'WPGraphQL\GF\deactivation_callback' );
-}
+// Load the main plugin class once all the plugin dependencies are available.
+add_action(
+	'plugins_loaded',
+	static function (): void {
+		if ( ! Dependencies::check() ) {
+			return;
+		}
 
-add_action( 'plugins_loaded', 'WPGraphQL\GF\init' );
-
+		Main::get_instance();
+	}
+);

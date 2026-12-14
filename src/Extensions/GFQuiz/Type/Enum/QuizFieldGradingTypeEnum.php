@@ -10,19 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Extensions\GFQuiz\Type\Enum;
 
-use WPGraphQL\GF\Type\Enum\AbstractEnum;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
 
 /**
  * Class - QuizFieldGradingTypeEnum
  */
-class QuizFieldGradingTypeEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'QuizFieldGradingTypeEnum';
-
+final class QuizFieldGradingTypeEnum extends EnumType {
 	// Individual elements.
 	public const NONE     = 'none';
 	public const PASSFAIL = 'passfail';
@@ -31,14 +24,21 @@ class QuizFieldGradingTypeEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'QuizFieldGradingTypeEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Type of grading system used by Gravity Forms Quiz. Default is `NONE`.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'NONE'     => [
 				'description' => static fn () => __( 'No grading.', 'wp-graphql-gravity-forms' ),

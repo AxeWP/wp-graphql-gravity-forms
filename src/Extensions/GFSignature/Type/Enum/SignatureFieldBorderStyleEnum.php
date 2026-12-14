@@ -10,19 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Extensions\GFSignature\Type\Enum;
 
-use WPGraphQL\GF\Type\Enum\AbstractEnum;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
 
 /**
  * Class - SignatureFieldBorderStyleEnum
  */
-class SignatureFieldBorderStyleEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'SignatureFieldBorderStyleEnum';
-
+final class SignatureFieldBorderStyleEnum extends EnumType {
 	// Individual elements.
 	public const DASHED = 'dashed';
 	public const DOTTED = 'dotted';
@@ -36,14 +29,21 @@ class SignatureFieldBorderStyleEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'SignatureFieldBorderStyleEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Border style to be used around the signature area.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'DOTTED' => [
 				'description' => static fn () => __( 'A "dotted" border style.', 'wp-graphql-gravity-forms' ),

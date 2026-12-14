@@ -10,32 +10,34 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - FormValidationPlacementEnum
  */
-class FormValidationPlacementEnum extends AbstractEnum {
+final class FormValidationPlacementEnum extends EnumType {
 	// Individual elements.
 	public const ABOVE = 'above';
 	public const BELOW = 'below';
 
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'FormValidationPlacementEnum';
+	protected static function type_name(): string {
+		return 'FormValidationPlacementEnum';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Where field validation messages are displayed in relation to the field input.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'ABOVE' => [
 				'description' => static fn () => __( 'Above the field input.', 'wp-graphql-gravity-forms' ),

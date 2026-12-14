@@ -15,14 +15,7 @@ use WPGraphQL\GF\Type\Enum\PasswordFieldMinStrengthEnum;
 /**
  * Class - FieldWithPasswordStrength
  */
-class FieldWithPasswordStrength extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithPasswordStrengthSetting';
-
+final class FieldWithPasswordStrength extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,7 +26,14 @@ class FieldWithPasswordStrength extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithPasswordStrengthSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'hasPasswordStrengthIndicator' => [
 				'type'        => 'Boolean',

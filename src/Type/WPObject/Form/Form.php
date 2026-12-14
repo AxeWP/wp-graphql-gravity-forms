@@ -18,27 +18,19 @@ use WPGraphQL\GF\Connection\EntriesConnection;
 use WPGraphQL\GF\Connection\FormFieldsConnection;
 use WPGraphQL\GF\Data\Connection\EntriesConnectionResolver;
 use WPGraphQL\GF\Data\Factory;
-use WPGraphQL\GF\Interfaces\Field;
-use WPGraphQL\GF\Interfaces\TypeWithConnections;
-use WPGraphQL\GF\Interfaces\TypeWithInterfaces;
 use WPGraphQL\GF\Model\Form as FormModel;
 use WPGraphQL\GF\Type\Enum;
 use WPGraphQL\GF\Type\WPInterface\Entry;
 use WPGraphQL\GF\Type\WPInterface\FormField;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
 use WPGraphQL\GF\Utils\Utils;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithConnections;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
 
 /**
  * Class - Form
  */
-class Form extends AbstractObject implements TypeWithConnections, TypeWithInterfaces, Field {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfForm';
-
+final class Form extends ObjectType implements TypeWithConnections, TypeWithInterfaces {
 	/**
 	 * Field registered in WPGraphQL.
 	 *
@@ -49,21 +41,27 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function register(): void {
-		parent::register();
-
-		self::register_field();
+	protected static function type_name(): string {
+		return 'GfForm';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_type_config(): array {
+	public function register(): void {
+		parent::register();
+
+		$this->register_field();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * Sets the model, so WPGraphQL can track which forms are part of the response.
+	 */
+	protected function get_type_config(): array {
 		$config = parent::get_type_config();
 
-		$config['connections'] = static::get_connections();
-		$config['interfaces']  = static::get_interfaces();
-		// Lets WPGraphQL track which forms are part of the response.
 		$config['model'] = FormModel::class;
 
 		return $config;
@@ -72,11 +70,11 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_connections(): array {
+	public function get_connections(): array {
 		return [
 			'entries'    => [
 				'toType'           => Entry::get_type_name(),
-				'connectionArgs'   => EntriesConnection::get_filtered_connection_args( [ 'status', 'statusIn', 'dateFilters', 'fieldFilters', 'fieldFiltersMode', 'orderby' ] ),
+				'connectionArgs'   => EntriesConnection::get_connection_args( [ 'status', 'statusIn', 'dateFilters', 'fieldFilters', 'fieldFiltersMode', 'orderby' ] ),
 				'connectionFields' => [
 					'count' => [
 						'type'        => 'Int',
@@ -105,9 +103,6 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 				],
 				'description'      => static fn () => __( 'The entries submitted to the form.', 'wp-graphql-gravity-forms' ),
 				'resolve'          => static function ( $source, array $args, AppContext $context, ResolveInfo $info ) {
-					// Deprecated, for extensions that read the AppContext. @todo Remove in the next breaking release.
-					$context->set( 'gf', 'gfForm', $source );
-
 					$args['where']['formIds'] = $source->databaseId;
 
 					// Pass the form to the connection's fields, since it can have no entries.
@@ -119,11 +114,8 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 			'formFields' => [
 				'toType'         => FormField::get_type_name(),
 				'description'    => static fn () => __( 'The form fields associated with the form.', 'wp-graphql-gravity-forms' ),
-				'connectionArgs' => FormFieldsConnection::get_filtered_connection_args(),
+				'connectionArgs' => FormFieldsConnection::get_connection_args(),
 				'resolve'        => static function ( $source, array $args, AppContext $context, ResolveInfo $info ) {
-					// Deprecated, for extensions that read the AppContext. @todo Remove in the next breaking release.
-					$context->set( 'gf', 'gfForm', $source );
-
 					if ( empty( $source->formFields ) ) {
 						return null;
 					}
@@ -137,14 +129,14 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Gravity Forms form.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'columnLayout'                 => [
 				'type'        => Enum\FormColumnLayoutEnum::get_type_name(),
@@ -276,14 +268,14 @@ class Form extends AbstractObject implements TypeWithConnections, TypeWithInterf
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_interfaces(): array {
+	public function get_interfaces(): array {
 		return [ 'Node', 'DatabaseIdentifier' ];
 	}
 
 	/**
 	 * Register form query.
 	 */
-	public static function register_field(): void {
+	protected function register_field(): void {
 		register_graphql_field(
 			'RootQuery',
 			self::$field_name,

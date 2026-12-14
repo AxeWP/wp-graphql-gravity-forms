@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - CaptchaFieldBadgePositionEnum
  */
-class CaptchaFieldBadgePositionEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'CaptchaFieldBadgePositionEnum';
-
+final class CaptchaFieldBadgePositionEnum extends EnumType {
 	// Individual elements.
 	public const BOTTOM_RIGHT = 'bottomright';
 	public const BOTTOM_LEFT  = 'bottomleft';
@@ -29,14 +24,21 @@ class CaptchaFieldBadgePositionEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'CaptchaFieldBadgePositionEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'The position to place the (invisible) reCaptcha badge.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'BOTTOM_LEFT'  => [
 				'description' => static fn () => __( 'Bottom-left position.', 'wp-graphql-gravity-forms' ),

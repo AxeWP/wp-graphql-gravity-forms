@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - EntryTypeEnum
  */
-class EntryTypeEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'EntryTypeEnum';
-
+final class EntryTypeEnum extends EnumType {
 	// Individual elements.
 	public const DRAFT     = 'draft';
 	public const PARTIAL   = 'partial';
@@ -29,14 +24,21 @@ class EntryTypeEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'EntryTypeEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'The type of Gravity Forms entry.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'DRAFT'     => [
 				'description' => static fn () => __( 'A Gravity Forms draft entry.', 'wp-graphql-gravity-forms' ),
