@@ -9,7 +9,7 @@ A WordPress plugin that adds <a href="https://wpgraphql.com" target="_blank">WPG
 
 ---
 
-![Packagist License](https://img.shields.io/packagist/l/harness-software/wp-graphql-gravity-forms?color=green) ![Packagist Version](https://img.shields.io/packagist/v/harness-software/wp-graphql-gravity-forms?label=stable) ![GitHub commits since latest release (by SemVer)](https://img.shields.io/github/commits-since/axewp/wp-graphql-gravity-forms/v0.13.5) ![GitHub forks](https://img.shields.io/github/forks/axewp/wp-graphql-gravity-forms?style=social) ![GitHub Repo stars](https://img.shields.io/github/stars/axewp/wp-graphql-gravity-forms?style=social)<br />
+![Packagist License](https://img.shields.io/packagist/l/harness-software/wp-graphql-gravity-forms?color=green) ![Packagist Version](https://img.shields.io/packagist/v/harness-software/wp-graphql-gravity-forms?label=stable) ![GitHub commits since latest release (by SemVer)](https://img.shields.io/github/commits-since/axewp/wp-graphql-gravity-forms/latest) ![GitHub forks](https://img.shields.io/github/forks/axewp/wp-graphql-gravity-forms?style=social) ![GitHub Repo stars](https://img.shields.io/github/stars/axewp/wp-graphql-gravity-forms?style=social)<br />
 [![Coverage Status](https://codecov.io/gh/AxeWP/wp-graphql-gravity-forms/graph/badge.svg?token=VIYRD2ZSYR)](https://codecov.io/gh/AxeWP/wp-graphql-gravity-forms) [![WordPress Coding Standards](https://github.com/axewp/wp-graphql-gravity-forms/actions/workflows/phpcs.yml/badge.svg)](https://github.com/axewp/wp-graphql-gravity-forms/actions/workflows/phpcs.yml) [![Code Quality](https://github.com/axewp/wp-graphql-gravity-forms/actions/workflows/phpstan.yml/badge.svg)](https://github.com/axewp/wp-graphql-gravity-forms/actions/workflows/phpstan.yml) [![Schema Linter](https://github.com/axewp/wp-graphql-gravity-forms/actions/workflows/schema-linter.yml/badge.svg)](https://github.com/axewp/wp-graphql-gravity-forms/actions/workflows/schema-linter.yml)
 
 ## Overview
@@ -52,9 +52,10 @@ As we work [towards a 1.0 Release](https://github.com/axewp/wp-graphql-gravity-f
 
 Until we hit v1.0, we're using _a modified version_ of [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
-v0.x: "Major" releases. These releases introduce new features, and may contain breaking changes to either the PHP API or the GraphQL schema.
-v0.x.y: "Minor" releases. These releases introduce new features and enhancements and address bugs. They do not contain breaking changes.
-v0.x.y.z: "Patch" releases. These releases are reserved for addressing issue with the previous release only.
+- v0.x: "Major" releases. These releases may contain breaking changes to either the PHP API or the GraphQL schema.
+- v0.x.y: "Minor" releases. These releases introduce new features and enhancements and address bugs. They do not contain breaking changes.
+
+Releases are automated with [Release Please](https://github.com/googleapis/release-please), based on [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
 
 ## Development and Support
 
