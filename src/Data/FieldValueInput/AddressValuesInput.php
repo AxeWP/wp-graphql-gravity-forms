@@ -14,8 +14,10 @@ use GF_Field_Address;
 
 /**
  * Class - AddressValuesInput
+ *
+ * @internal
  */
-class AddressValuesInput extends AbstractFieldValueInput {
+final class AddressValuesInput extends AbstractFieldValueInput {
 	/**
 	 * {@inheritDoc}
 	 *

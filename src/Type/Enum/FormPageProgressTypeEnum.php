@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - FormPageProgressTypeEnum
  */
-class FormPageProgressTypeEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FormPageProgressTypeEnum';
-
+final class FormPageProgressTypeEnum extends EnumType {
 	// Individual elements.
 	public const PERCENTAGE = 'percentage';
 	public const STEPS      = 'steps';
@@ -29,14 +24,21 @@ class FormPageProgressTypeEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'FormPageProgressTypeEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Type of page progress indicator to be displayed.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'PERCENTAGE' => [
 				'description' => static fn () => __( 'Show page progress indicator as a percentage.', 'wp-graphql-gravity-forms' ),

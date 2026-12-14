@@ -13,6 +13,7 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Mutation;
 
 use GraphQL\Error\UserError;
+use GraphQL\Type\Definition\ResolveInfo;
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Data\EntryObjectMutation;
 use WPGraphQL\GF\Data\Factory;
@@ -22,18 +23,13 @@ use WPGraphQL\GF\Type\Input\UpdateDraftEntryMetaInput;
 use WPGraphQL\GF\Type\WPObject\Entry\DraftEntry;
 use WPGraphQL\GF\Type\WPObject\FieldError;
 use WPGraphQL\GF\Utils\GFUtils;
+use WPGraphQL\GF\Utils\Utils;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\MutationType;
 
 /**
  * Class - UpdateDraftEntry
  */
-class UpdateDraftEntry extends AbstractMutation {
-	/**
-	 * Mutation Name
-	 *
-	 * @var string
-	 */
-	public static $name = 'updateGfDraftEntry';
-
+final class UpdateDraftEntry extends MutationType {
 	/**
 	 * Gravity Forms field validation errors.
 	 *
@@ -51,7 +47,21 @@ class UpdateDraftEntry extends AbstractMutation {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_input_fields(): array {
+	protected static function type_name(): string {
+		return 'updateGfDraftEntry';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
+		return __( 'Updates a Gravity Forms draft entry.', 'wp-graphql-gravity-forms' );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_input_fields(): array {
 		return [
 			'id'             => [
 				'type'        => [ 'non_null' => 'ID' ],
@@ -79,7 +89,7 @@ class UpdateDraftEntry extends AbstractMutation {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_output_fields(): array {
+	protected function get_output_fields(): array {
 		return [
 			'draftEntry' => [
 				'type'        => DraftEntry::get_type_name(),
@@ -105,56 +115,54 @@ class UpdateDraftEntry extends AbstractMutation {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function mutate_and_get_payload(): callable {
-		return static function ( $input ): array {
-			// Reset the state from any previous mutation in the same request.
-			self::$errors             = [];
-			self::$field_value_inputs = [];
+	protected function mutate_and_get_payload( array $input, AppContext $context, ResolveInfo $info ): array {
+		// Reset the state from any previous mutation in the same request.
+		self::$errors             = [];
+		self::$field_value_inputs = [];
 
-			// Check for required fields.
-			static::check_required_inputs( $input );
+		// Check for required fields.
+		self::check_required_inputs( $input );
 
-			// Get the resume token.
-			$id_type      = isset( $input['idType'] ) ? $input['idType'] : 'global_id';
-			$resume_token = self::get_resume_token_from_id( $input['id'], $id_type );
+		// Get the resume token.
+		$id_type      = isset( $input['idType'] ) ? $input['idType'] : 'global_id';
+		$resume_token = Utils::get_resume_token_from_id( $input['id'], $id_type );
 
-			// Prepare the entry data.
-			$submission = GFUtils::get_draft_submission( $resume_token );
-			$form       = GFUtils::get_form( (int) $submission['partial_entry']['form_id'] );
+		// Prepare the entry data.
+		$submission = GFUtils::get_draft_submission( $resume_token );
+		$form       = GFUtils::get_form( (int) $submission['partial_entry']['form_id'] );
 
-			try {
-				$entry_data = self::prepare_draft_entry_data( $input, $submission, $form );
+		try {
+			$entry_data = self::prepare_draft_entry_data( $input, $submission, $form );
 
-				// Return early if field errors or doesn't compile.
-				if ( isset( $entry_data['errors'] ) || ! isset( $entry_data['form'] ) ) {
-					return $entry_data;
-				}
-
-				// Update the entry.
-				$resume_token = GFUtils::save_draft_submission(
-					$entry_data['form'],
-					$entry_data['partial_entry'],
-					$entry_data['field_values'],
-					$entry_data['page_number'],
-					$entry_data['files'],
-					$entry_data['gform_unique_id'],
-					$entry_data['ip'],
-					$entry_data['source_url'],
-					$resume_token
-				);
-
-				foreach ( self::$field_value_inputs as $field_value_input ) {
-					$field_value_input->after_update();
-				}
-			} finally {
-				GFUtils::flush_submission_state();
+			// Return early if field errors or doesn't compile.
+			if ( isset( $entry_data['errors'] ) || ! isset( $entry_data['form'] ) ) {
+				return $entry_data;
 			}
 
-			return [
-				'resumeToken' => $resume_token,
-				'resumeUrl'   => GFUtils::get_resume_url( $resume_token, $entry_data['source_url'], $form ),
-			];
-		};
+			// Update the entry.
+			$resume_token = GFUtils::save_draft_submission(
+				$entry_data['form'],
+				$entry_data['partial_entry'],
+				$entry_data['field_values'],
+				$entry_data['page_number'],
+				$entry_data['files'],
+				$entry_data['gform_unique_id'],
+				$entry_data['ip'],
+				$entry_data['source_url'],
+				$resume_token
+			);
+
+			foreach ( self::$field_value_inputs as $field_value_input ) {
+				$field_value_input->after_update();
+			}
+		} finally {
+			GFUtils::flush_submission_state();
+		}
+
+		return [
+			'resumeToken' => $resume_token,
+			'resumeUrl'   => GFUtils::get_resume_url( $resume_token, $entry_data['source_url'], $form ),
+		];
 	}
 
 	/**
@@ -269,11 +277,13 @@ class UpdateDraftEntry extends AbstractMutation {
 	}
 
 	/**
-	 * {@inheritDoc}
+	 * Checks that the input has data to update.
 	 *
-	 * @throws \GraphQL\Error\UserError .
+	 * @param array<string,mixed> $input The mutation input.
+	 *
+	 * @throws \GraphQL\Error\UserError If there's nothing to update.
 	 */
-	protected static function check_required_inputs( $input = null ): void {
+	private static function check_required_inputs( array $input ): void {
 		if ( empty( $input['entryMeta'] ) && empty( $input['fieldValues'] ) ) {
 			throw new UserError( esc_html__( 'Mutation not processed. No data provided to update.', 'wp-graphql-gravity-forms' ) );
 		}

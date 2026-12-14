@@ -114,8 +114,6 @@ class FileUploadMultipleFieldTest extends FormFieldTestCase implements FormField
 	 * Tests that the previous files are kept if Gravity Forms can't save some of the new ones.
 	 *
 	 * @param int $count The number of new files. The first one always fails.
-	 *
-	 * @dataProvider failedUploadProvider
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'failedUploadProvider' )]
 	public function testUpdateEntryWithFailedUpload( int $count ): void {
@@ -152,8 +150,6 @@ class FileUploadMultipleFieldTest extends FormFieldTestCase implements FormField
 	 * Tests that files used by another entry are kept.
 	 *
 	 * @param callable(string):string $get_value Gets the value that the other entry stores for the file URL.
-	 *
-	 * @dataProvider sharedFileProvider
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'sharedFileProvider' )]
 	public function testUpdateEntryKeepsFilesOfOtherEntries( callable $get_value ): void {

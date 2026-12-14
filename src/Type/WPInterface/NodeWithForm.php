@@ -12,31 +12,31 @@ namespace WPGraphQL\GF\Type\WPInterface;
 
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Data\Factory;
-use WPGraphQL\GF\Type\WPInterface\AbstractInterface;
 use WPGraphQL\GF\Type\WPObject\Form\Form;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\InterfaceType;
 
 /**
  * Class - NodeWithForm
  */
-class NodeWithForm extends AbstractInterface {
+final class NodeWithForm extends InterfaceType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'NodeWithForm';
+	protected static function type_name(): string {
+		return 'NodeWithForm';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'A node that can have a Gravity Forms form assigned to it.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'formDatabaseId' => [
 				'type'        => 'Int',

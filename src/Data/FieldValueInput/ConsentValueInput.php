@@ -14,8 +14,10 @@ use GFFormsModel;
 
 /**
  * Class - ConsentValueInput
+ *
+ * @internal
  */
-class ConsentValueInput extends AbstractFieldValueInput {
+final class ConsentValueInput extends AbstractFieldValueInput {
 	/**
 	 * {@inheritDoc}
 	 *

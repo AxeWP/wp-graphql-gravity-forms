@@ -11,30 +11,31 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\Enum;
 
 use WPGraphQL\GF\Utils\Utils;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
 use WPGraphQL\Type\WPEnumType;
 
 /**
  * Class - FormFieldTypeEnum
  */
-class FormFieldTypeEnum extends AbstractEnum {
+final class FormFieldTypeEnum extends EnumType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'FormFieldTypeEnum';
+	protected static function type_name(): string {
+		return 'FormFieldTypeEnum';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Gravity Forms Field Type.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		$fields = Utils::get_registered_form_field_types();
 
 		$values = [];

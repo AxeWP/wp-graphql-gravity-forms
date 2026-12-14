@@ -13,14 +13,7 @@ namespace WPGraphQL\GF\Type\WPInterface\FieldSetting;
 /**
  * Class - FieldWithMaxLength
  */
-class FieldWithMaxLength extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithMaxLengthSetting';
-
+final class FieldWithMaxLength extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -31,7 +24,14 @@ class FieldWithMaxLength extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithMaxLengthSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'maxLength' => [
 				'type'        => 'Int',

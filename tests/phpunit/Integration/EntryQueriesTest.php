@@ -552,23 +552,4 @@ class EntryQueriesTest extends GFGraphQLTestCase {
 		$this->factory->entry->delete( $other_entry_id );
 		$this->factory->form->delete( $other_form_id );
 	}
-
-	/**
-	 * Tests that the deprecated `graphql_gf_can_view_entries` filter still applies.
-	 */
-	public function testDeprecatedCanViewEntriesFilter(): void {
-		$this->setExpectedDeprecated( 'graphql_gf_can_view_entries' );
-
-		$query     = 'query( $id: ID! ) { gfSubmittedEntry( id: $id, idType: DATABASE_ID ) { databaseId } gfEntries { nodes { ... on GfSubmittedEntry { databaseId } } } }';
-		$variables = [ 'id' => $this->entry_id ];
-
-		wp_set_current_user( 0 );
-		add_filter( 'graphql_gf_can_view_entries', '__return_true' );
-		$actual = $this->graphql( compact( 'query', 'variables' ) );
-		remove_filter( 'graphql_gf_can_view_entries', '__return_true' );
-
-		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
-		$this->assertSame( $this->entry_id, $actual['data']['gfSubmittedEntry']['databaseId'] );
-		$this->assertSame( [ [ 'databaseId' => $this->entry_id ] ], $actual['data']['gfEntries']['nodes'] );
-	}
 }

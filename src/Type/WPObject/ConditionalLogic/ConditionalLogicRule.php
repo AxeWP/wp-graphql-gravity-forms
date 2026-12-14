@@ -13,30 +13,30 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\WPObject\ConditionalLogic;
 
 use WPGraphQL\GF\Type\Enum\FormRuleOperatorEnum;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - ConditionalLogicRule
  */
-class ConditionalLogicRule extends AbstractObject {
+final class ConditionalLogicRule extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'ConditionalLogicRule';
+	protected static function type_name(): string {
+		return 'ConditionalLogicRule';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Gravity Forms conditional logic rule.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'fieldId'      => [
 				'type'        => 'Float',

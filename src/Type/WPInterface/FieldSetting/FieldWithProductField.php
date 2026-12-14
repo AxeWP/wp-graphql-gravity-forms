@@ -17,14 +17,7 @@ use WPGraphQL\GF\Model\FormField;
 /**
  * Class - FieldWithProductField
  */
-class FieldWithProductField extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithProductFieldSetting';
-
+final class FieldWithProductField extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -35,13 +28,15 @@ class FieldWithProductField extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithProductFieldSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
-			'productField'          => [
-				'type'              => 'Int',
-				'description'       => static fn () => __( 'The id of the product field to which the field is associated.', 'wp-graphql-gravity-forms' ),
-				'deprecationReason' => static fn () => __( 'Use `connectedProductField` field instead.', 'wp-graphql-gravity-forms' ),
-			],
 			'connectedProductField' => [
 				'type'        => 'ProductField',
 				'description' => static fn () => __( 'The product field to which the field is associated.', 'wp-graphql-gravity-forms' ),
@@ -53,7 +48,7 @@ class FieldWithProductField extends AbstractFieldSetting {
 					$id_for_loader = FormFieldsLoader::prepare_loader_id( (int) $source->formId, (int) $source->productField );
 					$entry         = $source->get_source_entry();
 
-					return $context->get_loader( FormFieldsLoader::$name )->load_deferred( $id_for_loader )->then(
+					return $context->get_loader( FormFieldsLoader::$name )->load_deferred( $id_for_loader )?->then(
 						static fn ( $field ) => $field instanceof FormField && null !== $entry ? $field->with_entry( $entry ) : $field
 					);
 				},

@@ -13,14 +13,7 @@ namespace WPGraphQL\GF\Type\WPInterface\FieldSetting;
 /**
  * Class - FieldWithPostCategoryInitialItem
  */
-class FieldWithPostCategoryInitialItem extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithPostCategoryInitialItemSetting';
-
+final class FieldWithPostCategoryInitialItem extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -31,7 +24,14 @@ class FieldWithPostCategoryInitialItem extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithPostCategoryInitialItemSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'dropdownPlaceholder' => [
 				'type'        => 'String',

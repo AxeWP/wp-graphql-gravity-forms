@@ -11,28 +11,30 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Input;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\InputType;
+
 /**
  * Class - SubmitFormMetaInput
  */
-class SubmitFormMetaInput extends AbstractInput {
+final class SubmitFormMetaInput extends InputType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'SubmitFormMetaInput';
+	protected static function type_name(): string {
+		return 'SubmitFormMetaInput';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Entry meta input fields for submitting Gravity Forms forms.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'createdById'    => [
 				'type'        => 'Int',

@@ -10,35 +10,24 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Extensions\GFQuiz\Type\WPObject\QuizResults;
 
-use WPGraphQL\GF\Interfaces\TypeWithConnections;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithConnections;
 
 /**
  * Class - QuizResultsFieldCount
  */
-class QuizResultsFieldCount extends AbstractObject implements TypeWithConnections {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfQuizResultsFieldCount';
-
+final class QuizResultsFieldCount extends ObjectType implements TypeWithConnections {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_type_config(): array {
-		$config = parent::get_type_config();
-
-		$config['connections'] = self::get_connections();
-
-		return $config;
+	protected static function type_name(): string {
+		return 'GfQuizResultsFieldCount';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_connections(): array {
+	public function get_connections(): array {
 		return [
 			'formField' => [
 				'toType'      => 'QuizField',
@@ -54,14 +43,14 @@ class QuizResultsFieldCount extends AbstractObject implements TypeWithConnection
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'The quiz results summary for an individual quiz field.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'choiceCounts'   => [
 				'type'        => [ 'list_of' => QuizResultsChoiceCount::get_type_name() ],

@@ -15,14 +15,7 @@ use WPGraphQL\GF\Type\WPInterface\FieldSetting\AbstractFieldSetting;
 /**
  * Class - FieldWithBackgroundColor
  */
-class FieldWithBackgroundColor extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithBackgroundColorSetting';
-
+final class FieldWithBackgroundColor extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,7 +26,14 @@ class FieldWithBackgroundColor extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithBackgroundColorSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'backgroundColor' => [
 				'type'        => 'String',

@@ -556,10 +556,6 @@ trait ExpectedFormFields {
 		);
 	}
 
-	public function product_field_setting( GF_Field $field, array &$properties ): void {
-		$properties[] = $this->expectedField( 'productField', isset( $field->productField ) ? (int) $field->productField : self::IS_NULL );
-	}
-
 	public function range_setting( GF_Field $field, array &$properties ): void {
 		$properties[] = $this->expectedField( 'rangeMax', isset( $field->rangeMax ) ? (float) $field->rangeMax : self::IS_NULL );
 		$properties[] = $this->expectedField( 'rangeMin', isset( $field->rangeMin ) ? (float) $field->rangeMin : self::IS_NULL );

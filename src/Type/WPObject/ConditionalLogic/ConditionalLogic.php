@@ -14,30 +14,30 @@ namespace WPGraphQL\GF\Type\WPObject\ConditionalLogic;
 
 use WPGraphQL\GF\Type\Enum\ConditionalLogicActionTypeEnum;
 use WPGraphQL\GF\Type\Enum\ConditionalLogicLogicTypeEnum;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - ConditionalLogic
  */
-class ConditionalLogic extends AbstractObject {
+final class ConditionalLogic extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'ConditionalLogic';
+	protected static function type_name(): string {
+		return 'ConditionalLogic';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Gravity Forms conditional logic.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'actionType' => [
 				'type'        => ConditionalLogicActionTypeEnum::get_type_name(),

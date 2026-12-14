@@ -25,27 +25,7 @@ use WPGraphQL\GF\Type\WPObject\Entry\SubmittedEntry;
 /**
  * Class - Utils
  */
-class Utils {
-	/**
-	 * Adds deprecation reason to GraphQL field property.
-	 *
-	 * @param array<string,mixed> $property The field property to deprecate.
-	 * @param string              $reason   The reason for the deprecation. Should be wrapped in __().
-	 *
-	 * @return array<string,mixed>
-	 * @since 0.2.0
-	 */
-	public static function deprecate_property( array $property, string $reason ): array {
-		$property_key = array_key_first( $property );
-
-		// Add deprecation reason to property.
-		if ( isset( $property_key ) ) {
-			$property[ $property_key ]['deprecationReason'] = $reason;
-		}
-
-		return $property;
-	}
-
+final class Utils {
 	/**
 	 * Converts a string to snake_case.
 	 *
@@ -412,6 +392,30 @@ class Utils {
 	 */
 	public static function get_form_id_from_id( $id ): int {
 		return self::get_database_id_from_id( $id, FormsLoader::$name );
+	}
+
+	/**
+	 * Gets the draft entry resume token from an indeterminate GraphQL ID.
+	 *
+	 * @param int|string $id      The provided ID.
+	 * @param string     $id_type The ID type, from DraftEntryIdTypeEnum.
+	 *
+	 * @throws \GraphQL\Error\UserError If the ID isn't for a draft entry.
+	 */
+	public static function get_resume_token_from_id( $id, string $id_type ): string {
+		if ( 'resume_token' === $id_type ) {
+			$resume_token = $id;
+		} else {
+			$id_parts = Relay::fromGlobalId( $id );
+
+			if ( empty( $id_parts['id'] ) || DraftEntriesLoader::$name !== $id_parts['type'] ) {
+				throw new UserError( esc_html__( 'The ID passed is not a for a valid Gravity Forms draft entry.', 'wp-graphql-gravity-forms' ) );
+			}
+
+			$resume_token = $id_parts['id'];
+		}
+
+		return sanitize_text_field( $resume_token );
 	}
 
 	/**

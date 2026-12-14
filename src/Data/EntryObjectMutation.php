@@ -18,8 +18,10 @@ use WPGraphQL\GF\Utils\GFUtils;
 
 /**
  * Class - EntryObjectMutation
+ *
+ * @internal
  */
-class EntryObjectMutation {
+final class EntryObjectMutation {
 	/**
 	 * Returns the FieldValueInput object relative to the field type.
 	 *

@@ -15,6 +15,7 @@ namespace WPGraphQL\GF\Mutation;
 use GFAPI;
 use GF_Field;
 use GraphQL\Error\UserError;
+use GraphQL\Type\Definition\ResolveInfo;
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Data\EntryObjectMutation;
 use WPGraphQL\GF\Data\Factory;
@@ -26,22 +27,30 @@ use WPGraphQL\GF\Type\WPObject\FieldError;
 use WPGraphQL\GF\Type\WPObject\SubmissionConfirmation;
 use WPGraphQL\GF\Utils\GFUtils;
 use WPGraphQL\GF\Utils\Utils;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\MutationType;
 
 /**
  * Class - SubmitForm
  */
-class SubmitForm extends AbstractMutation {
+final class SubmitForm extends MutationType {
 	/**
-	 * Mutation Name
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static $name = 'SubmitGfForm';
+	protected static function type_name(): string {
+		return 'SubmitGfForm';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_input_fields(): array {
+	protected function get_description(): string {
+		return __( 'Submits a Gravity Forms form, creating an entry or saving a draft entry.', 'wp-graphql-gravity-forms' );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_input_fields(): array {
 		return [
 			'id'          => [
 				'type'        => [ 'non_null' => 'ID' ],
@@ -73,7 +82,7 @@ class SubmitForm extends AbstractMutation {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_output_fields(): array {
+	protected function get_output_fields(): array {
 		return [
 			'confirmation'     => [
 				'type'        => SubmissionConfirmation::get_type_name(),
@@ -135,51 +144,49 @@ class SubmitForm extends AbstractMutation {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function mutate_and_get_payload(): callable {
-		return static function ( $input ): array {
-			// Get the form database_id.
-			$form_id = Utils::get_form_id_from_id( $input['id'] );
+	protected function mutate_and_get_payload( array $input, AppContext $context, ResolveInfo $info ): array {
+		// Get the form database_id.
+		$form_id = Utils::get_form_id_from_id( $input['id'] );
 
-			$form = GFUtils::get_form( $form_id );
+		$form = GFUtils::get_form( $form_id );
 
-			// Set default values.
-			$target_page   = isset( $input['targetPage'] ) ? absint( $input['targetPage'] ) : 0;
-			$source_page   = isset( $input['sourcePage'] ) ? absint( $input['sourcePage'] ) : 0;
-			$save_as_draft = ! empty( $input['saveAsDraft'] );
+		// Set default values.
+		$target_page   = isset( $input['targetPage'] ) ? absint( $input['targetPage'] ) : 0;
+		$source_page   = isset( $input['sourcePage'] ) ? absint( $input['sourcePage'] ) : 0;
+		$save_as_draft = ! empty( $input['saveAsDraft'] );
 
-			try {
-				// Prepare the entry data first, so nothing is submitted if it's invalid.
-				$entry_data   = self::prepare_entry_data( $input, $form );
-				$field_values = self::prepare_field_values( $input['fieldValues'], $form, $save_as_draft );
+		try {
+			// Prepare the entry data first, so nothing is submitted if it's invalid.
+			$entry_data   = self::prepare_entry_data( $input, $form );
+			$field_values = self::prepare_field_values( $input['fieldValues'], $form, $save_as_draft );
 
-				$files        = EntryObjectMutation::initialize_files( $form['fields'], $input['fieldValues'], $save_as_draft, false );
-				$input_values = self::get_input_values( $save_as_draft, $field_values, $files );
+			$files        = EntryObjectMutation::initialize_files( $form['fields'], $input['fieldValues'], $save_as_draft, false );
+			$input_values = self::get_input_values( $save_as_draft, $field_values, $files );
 
-				$submission = GFUtils::submit_form(
-					$form_id,
-					$input_values,
-					$field_values,
-					$target_page,
-					$source_page,
-				);
-			} finally {
-				GFUtils::flush_submission_state();
-			}
+			$submission = GFUtils::submit_form(
+				$form_id,
+				$input_values,
+				$field_values,
+				$target_page,
+				$source_page,
+			);
+		} finally {
+			GFUtils::flush_submission_state();
+		}
 
-			if ( $submission['is_valid'] ) {
-				self::update_entry_properties( $form, $submission, $entry_data );
-			}
-			return [
-				'confirmation'     => isset( $submission['confirmation_type'] ) ? EntryObjectMutation::get_submission_confirmation( $submission ) : null,
-				'entryId'          => ! empty( $submission['entry_id'] ) ? absint( $submission['entry_id'] ) : null,
-				'errors'           => isset( $submission['validation_messages'] ) ? EntryObjectMutation::get_submission_errors( $submission['validation_messages'], $form_id ) : null,
-				'form_id'          => $form_id,
-				'resumeToken'      => $submission['resume_token'] ?? null,
-				'resumeUrl'        => isset( $submission['resume_token'] ) ? GFUtils::get_resume_url( $submission['resume_token'], $entry_data['source_url'] ?? '', $form ) : null,
-				'submission'       => $submission,
-				'targetPageNumber' => self::get_target_page_number( $target_page, $submission ),
-			];
-		};
+		if ( $submission['is_valid'] ) {
+			self::update_entry_properties( $form, $submission, $entry_data );
+		}
+		return [
+			'confirmation'     => isset( $submission['confirmation_type'] ) ? EntryObjectMutation::get_submission_confirmation( $submission ) : null,
+			'entryId'          => ! empty( $submission['entry_id'] ) ? absint( $submission['entry_id'] ) : null,
+			'errors'           => isset( $submission['validation_messages'] ) ? EntryObjectMutation::get_submission_errors( $submission['validation_messages'], $form_id ) : null,
+			'form_id'          => $form_id,
+			'resumeToken'      => $submission['resume_token'] ?? null,
+			'resumeUrl'        => isset( $submission['resume_token'] ) ? GFUtils::get_resume_url( $submission['resume_token'], $entry_data['source_url'] ?? '', $form ) : null,
+			'submission'       => $submission,
+			'targetPageNumber' => self::get_target_page_number( $target_page, $submission ),
+		];
 	}
 
 	/**

@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - AddressFieldTypeEnum
  */
-class AddressFieldTypeEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'AddressFieldTypeEnum';
-
+final class AddressFieldTypeEnum extends EnumType {
 	// Individual elements.
 	public const INTERNATIONAL = 'international';
 	public const US            = 'us';
@@ -29,14 +24,21 @@ class AddressFieldTypeEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'AddressFieldTypeEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Determines the type of address to be displayed.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'INTERNATIONAL' => [
 				'description' => static fn () => __( 'International address type.', 'wp-graphql-gravity-forms' ),

@@ -17,18 +17,18 @@ use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithLabel;
 /**
  * Class - FieldWithQuizQuestion
  */
-class FieldWithQuizQuestion extends FieldWithLabel {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithQuizQuestionSetting';
-
+final class FieldWithQuizQuestion extends FieldWithLabel {
 	/**
 	 * The name of GF Field Setting
 	 *
 	 * @var string
 	 */
 	public static string $field_setting = 'gquiz-setting-question';
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected static function type_name(): string {
+		return 'GfFieldWithQuizQuestionSetting';
+	}
 }

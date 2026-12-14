@@ -16,14 +16,7 @@ use WPGraphQL\GF\Type\WPInterface\FieldSetting\AbstractFieldSetting;
 /**
  * Class - FieldWithChainedSelectsAlignment
  */
-class FieldWithChainedSelectsAlignment extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithChainedSelectsAlignmentSetting';
-
+final class FieldWithChainedSelectsAlignment extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -34,7 +27,14 @@ class FieldWithChainedSelectsAlignment extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithChainedSelectsAlignmentSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'chainedSelectsAlignment' => [
 				'type'        => ChainedSelectFieldAlignmentEnum::get_type_name(),

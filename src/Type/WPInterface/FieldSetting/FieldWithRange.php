@@ -13,14 +13,7 @@ namespace WPGraphQL\GF\Type\WPInterface\FieldSetting;
 /**
  * Class - FieldWithRange
  */
-class FieldWithRange extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithRangeSetting';
-
+final class FieldWithRange extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -31,7 +24,14 @@ class FieldWithRange extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithRangeSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'rangeMax' => [
 				'type'        => 'Float',

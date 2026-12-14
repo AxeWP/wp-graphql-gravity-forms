@@ -16,6 +16,7 @@ use GFAPI;
 use GFCommon;
 use GFFormsModel;
 use GraphQL\Error\UserError;
+use GraphQL\Type\Definition\ResolveInfo;
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Data\EntryObjectMutation;
 use WPGraphQL\GF\Data\Factory;
@@ -26,18 +27,12 @@ use WPGraphQL\GF\Type\WPObject\Entry\SubmittedEntry;
 use WPGraphQL\GF\Type\WPObject\FieldError;
 use WPGraphQL\GF\Utils\GFUtils;
 use WPGraphQL\GF\Utils\Utils;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\MutationType;
 
 /**
  * Class - UpdateEntry
  */
-class UpdateEntry extends AbstractMutation {
-	/**
-	 * Mutation Name
-	 *
-	 * @var string
-	 */
-	public static $name = 'updateGfEntry';
-
+final class UpdateEntry extends MutationType {
 	/**
 	 * Gravity Forms field validation errors.
 	 *
@@ -55,7 +50,21 @@ class UpdateEntry extends AbstractMutation {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_input_fields(): array {
+	protected static function type_name(): string {
+		return 'updateGfEntry';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
+		return __( 'Updates a Gravity Forms entry.', 'wp-graphql-gravity-forms' );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_input_fields(): array {
 		return [
 			'id'             => [
 				'type'        => [ 'non_null' => 'ID' ],
@@ -79,7 +88,7 @@ class UpdateEntry extends AbstractMutation {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_output_fields(): array {
+	protected function get_output_fields(): array {
 		return [
 			'entry'  => [
 				'type'        => SubmittedEntry::get_type_name(),
@@ -101,69 +110,71 @@ class UpdateEntry extends AbstractMutation {
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @throws \GraphQL\Error\UserError If the user can't edit the entry.
 	 */
-	public static function mutate_and_get_payload(): callable {
-		return static function ( $input ): array {
-			// Reset the state from any previous mutation in the same request.
-			self::$errors             = [];
-			self::$field_value_inputs = [];
+	protected function mutate_and_get_payload( array $input, AppContext $context, ResolveInfo $info ): array {
+		// Reset the state from any previous mutation in the same request.
+		self::$errors             = [];
+		self::$field_value_inputs = [];
 
-			// Check for required fields.
-			static::check_required_inputs( $input );
+		// Check for required fields.
+		self::check_required_inputs( $input );
 
-			// Get the entry.
-			$entry_id = Utils::get_entry_id_from_id( $input['id'] );
-			$entry    = GFUtils::get_entry( $entry_id );
+		// Get the entry.
+		$entry_id = Utils::get_entry_id_from_id( $input['id'] );
+		$entry    = GFUtils::get_entry( $entry_id );
 
-			// Users without the capability can only edit their own entries. Entries submitted by guests have no owner.
-			$is_owner = is_user_logged_in() && get_current_user_id() === absint( $entry['created_by'] );
+		// Users without the capability can only edit their own entries. Entries submitted by guests have no owner.
+		$is_owner = is_user_logged_in() && get_current_user_id() === absint( $entry['created_by'] );
 
-			if ( ! $is_owner && ! GFCommon::current_user_can_any( 'gravityforms_edit_entries' ) ) {
-				throw new UserError( esc_html__( 'Sorry, you are not allowed to edit entries.', 'wp-graphql-gravity-forms' ) );
+		if ( ! $is_owner && ! GFCommon::current_user_can_any( 'gravityforms_edit_entries' ) ) {
+			throw new UserError( esc_html__( 'Sorry, you are not allowed to edit entries.', 'wp-graphql-gravity-forms' ) );
+		}
+
+		$new_status = self::get_status_change( $input, $entry );
+
+		// Prepare the entry data.
+		$form = GFUtils::get_form( (int) $entry['form_id'] );
+
+		try {
+			$entry_data = self::prepare_entry_data( $input, $entry, $form );
+
+			// Return early if field errors.
+			if ( ! empty( $entry_data['errors'] ) ) {
+				return [ 'errors' => $entry_data['errors'] ];
 			}
 
-			$new_status = self::get_status_change( $input, $entry );
+			$updated_entry_id = GFUtils::update_entry( $entry_data );
 
-			// Prepare the entry data.
-			$form = GFUtils::get_form( (int) $entry['form_id'] );
-
-			try {
-				$entry_data = self::prepare_entry_data( $input, $entry, $form );
-
-				// Return early if field errors.
-				if ( ! empty( $entry_data['errors'] ) ) {
-					return $entry_data;
-				}
-
-				$updated_entry_id = GFUtils::update_entry( $entry_data );
-
-				// Run any after_update routines for the field value inputs.
-				foreach ( self::$field_value_inputs as $field_value_input ) {
-					$field_value_input->after_update();
-				}
-
-				if ( null !== $new_status ) {
-					// Use GFAPI to ensure the status change triggers the appropriate Gravity Forms hooks.
-					GFAPI::update_entry_property( $updated_entry_id, 'status', $new_status );
-				}
-
-				self::update_post( $updated_entry_id, $form, array_column( $input['fieldValues'] ?? [], 'id' ) );
-			} finally {
-				GFUtils::flush_submission_state();
+			// Run any after_update routines for the field value inputs.
+			foreach ( self::$field_value_inputs as $field_value_input ) {
+				$field_value_input->after_update();
 			}
 
-			return [
-				'entryId' => $updated_entry_id,
-			];
-		};
+			if ( null !== $new_status ) {
+				// Use GFAPI to ensure the status change triggers the appropriate Gravity Forms hooks.
+				GFAPI::update_entry_property( $updated_entry_id, 'status', $new_status );
+			}
+
+			self::update_post( $updated_entry_id, $form, array_column( $input['fieldValues'] ?? [], 'id' ) );
+		} finally {
+			GFUtils::flush_submission_state();
+		}
+
+		return [
+			'entryId' => $updated_entry_id,
+		];
 	}
 
 	/**
-	 * {@inheritDoc}
+	 * Checks that the input has data to update.
 	 *
-	 * @throws \GraphQL\Error\UserError .
+	 * @param array<string,mixed> $input The mutation input.
+	 *
+	 * @throws \GraphQL\Error\UserError If there's nothing to update.
 	 */
-	protected static function check_required_inputs( $input = null ): void {
+	private static function check_required_inputs( array $input ): void {
 		if ( empty( $input['entryMeta'] ) && empty( $input['fieldValues'] ) ) {
 			throw new UserError( esc_html__( 'Mutation not processed. No data provided to update.', 'wp-graphql-gravity-forms' ) );
 		}
@@ -309,7 +320,7 @@ class UpdateEntry extends AbstractMutation {
 	 *
 	 * @return array<int|string,mixed> The prepared values.
 	 */
-	public static function prepare_field_values_for_save( array $values, array $entry, array $form ): array {
+	private static function prepare_field_values_for_save( array $values, array $entry, array $form ): array {
 		// We need the entry fresh to prepare the values.
 		$entry = array_merge( $entry, $values );
 
@@ -339,7 +350,7 @@ class UpdateEntry extends AbstractMutation {
 	 * @param array<string,mixed> $form      The form array.
 	 * @param ?int[]              $field_ids The IDs of the updated form fields. Defaults to all the fields on the form.
 	 */
-	public static function update_post( int $entry_id, array $form, ?array $field_ids = null ): void {
+	private static function update_post( int $entry_id, array $form, ?array $field_ids = null ): void {
 		$updated_fields = array_filter(
 			$form['fields'],
 			static fn ( $field ) => GFCommon::is_post_field( $field ) && ( null === $field_ids || in_array( (int) $field->id, $field_ids, true ) )

@@ -10,28 +10,30 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\WPInterface;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\InterfaceType;
+
 /**
  * Class - FieldWithInputs
  */
-class FieldWithInputs extends AbstractInterface {
+final class FieldWithInputs extends InterfaceType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'GfFieldWithInputs';
+	protected static function type_name(): string {
+		return 'GfFieldWithInputs';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'A Gravity Forms field with possible field inputs.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'inputs' => [
 				'type'        => [ 'list_of' => FieldInput::get_type_name() ],

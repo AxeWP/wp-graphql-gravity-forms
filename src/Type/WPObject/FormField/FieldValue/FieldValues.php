@@ -19,11 +19,12 @@ use WPGraphQL\GF\Data\Loader\FormsLoader;
 use WPGraphQL\GF\Model\FormField;
 use WPGraphQL\GF\Registry\FieldChoiceRegistry;
 use WPGraphQL\GF\Registry\FieldInputRegistry;
-use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\ValueProperty;
 use WPGraphQL\GF\Utils\Utils;
 
 /**
  * Class - FieldValues
+ *
+ * @internal
  */
 class FieldValues {
 	/**
@@ -36,8 +37,8 @@ class FieldValues {
 			'value' => [
 				'type'        => 'String',
 				'description' => static fn () => __( 'The string-formatted entry value for the `formField`. For complex fields this might be a JSON-encoded or serialized array.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static function ( $source, array $args, AppContext $context ) {
-					$gf_entry = self::get_entry( $source, $context );
+				'resolve'     => static function ( $source ) {
+					$gf_entry = self::get_entry( $source );
 					if ( ! $source instanceof FormField || ! isset( $gf_entry ) ) {
 						return null;
 					}
@@ -61,10 +62,10 @@ class FieldValues {
 	public static function address_values(): array {
 		return [
 			'addressValues' => [
-				'type'        => ValueProperty\AddressFieldValue::get_type_name(),
+				'type'        => AddressFieldValue::get_type_name(),
 				'description' => static fn () => __( 'Address field value.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static function ( $source, array $args, AppContext $context ) {
-					$gf_entry = self::get_entry( $source, $context );
+				'resolve'     => static function ( $source ) {
+					$gf_entry = self::get_entry( $source );
 					if ( ! $source instanceof FormField || ! isset( $gf_entry ) ) {
 						return null;
 					}
@@ -96,10 +97,10 @@ class FieldValues {
 	public static function checkbox_values(): array {
 		return [
 			'checkboxValues' => [
-				'type'        => [ 'list_of' => ValueProperty\CheckboxFieldValue::get_type_name() ],
+				'type'        => [ 'list_of' => CheckboxFieldValue::get_type_name() ],
 				'description' => static fn () => __( 'Checkbox field value.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static function ( $source, array $args, AppContext $context ) {
-					$gf_entry = self::get_entry( $source, $context );
+				'resolve'     => static function ( $source ) {
+					$gf_entry = self::get_entry( $source );
 					if ( ! $source instanceof FormField || ! isset( $gf_entry ) ) {
 						return null;
 					}
@@ -143,8 +144,8 @@ class FieldValues {
 			'consentValue' => [
 				'type'        => 'Boolean',
 				'description' => static fn () => __( 'Consent field value. This is `true` when consent is given, `false` when it is not.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static function ( $source, array $args, AppContext $context ) {
-					$gf_entry = self::get_entry( $source, $context );
+				'resolve'     => static function ( $source ) {
+					$gf_entry = self::get_entry( $source );
 					if ( ! $source instanceof FormField || ! isset( $gf_entry ) ) {
 						return null;
 					}
@@ -164,10 +165,10 @@ class FieldValues {
 	public static function file_upload_values(): array {
 		return [
 			'fileUploadValues' => [
-				'type'        => [ 'list_of' => ValueProperty\FileUploadFieldValue::get_type_name() ],
+				'type'        => [ 'list_of' => FileUploadFieldValue::get_type_name() ],
 				'description' => static fn () => __( 'File upload value', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
-					$gf_entry = self::get_entry( $source, $context );
+					$gf_entry = self::get_entry( $source );
 					$form     = self::get_form( $source, $context );
 					if (
 						! $source instanceof FormField ||
@@ -191,10 +192,10 @@ class FieldValues {
 	public static function image_values(): array {
 		return [
 			'imageValues' => [
-				'type'        => ValueProperty\ImageFieldValue::get_type_name(),
+				'type'        => ImageFieldValue::get_type_name(),
 				'description' => static fn () => __( 'Image field value.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
-					$gf_entry = self::get_entry( $source, $context );
+					$gf_entry = self::get_entry( $source );
 					$form     = self::get_form( $source, $context );
 					if (
 						! $source instanceof FormField ||
@@ -244,10 +245,10 @@ class FieldValues {
 	public static function list_values(): array {
 		return [
 			'listValues' => [
-				'type'        => [ 'list_of' => ValueProperty\ListFieldValue::get_type_name() ],
+				'type'        => [ 'list_of' => ListFieldValue::get_type_name() ],
 				'description' => static fn () => __( 'List field value.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static function ( $source, array $args, AppContext $context ) {
-					$gf_entry = self::get_entry( $source, $context );
+				'resolve'     => static function ( $source ) {
+					$gf_entry = self::get_entry( $source );
 					if ( ! $source instanceof FormField || ! $source->gfField instanceof \GF_Field_List || ! isset( $gf_entry ) ) {
 						return null;
 					}
@@ -300,10 +301,10 @@ class FieldValues {
 	public static function name_values(): array {
 		return [
 			'nameValues' => [
-				'type'        => ValueProperty\NameFieldValue::get_type_name(),
+				'type'        => NameFieldValue::get_type_name(),
 				'description' => static fn () => __( 'Name field value.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static function ( $source, array $args, AppContext $context ) {
-					$gf_entry = self::get_entry( $source, $context );
+				'resolve'     => static function ( $source ) {
+					$gf_entry = self::get_entry( $source );
 					if ( ! $source instanceof FormField || ! isset( $gf_entry ) ) {
 						return null;
 					}
@@ -328,10 +329,10 @@ class FieldValues {
 	public static function product_values(): array {
 		return [
 			'productValues' => [
-				'type'        => ValueProperty\ProductFieldValue::get_type_name(),
+				'type'        => ProductFieldValue::get_type_name(),
 				'description' => static fn () => __( 'Product field values.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source, array $args, AppContext $context ) {
-					$gf_entry = self::get_entry( $source, $context );
+					$gf_entry = self::get_entry( $source );
 					$form     = self::get_form( $source, $context );
 					if ( ! $source instanceof FormField || ! isset( $gf_entry, $form ) ) {
 						return null;
@@ -413,10 +414,10 @@ class FieldValues {
 	public static function time_values(): array {
 		return [
 			'timeValues' => [
-				'type'        => ValueProperty\TimeFieldValue::get_type_name(),
+				'type'        => TimeFieldValue::get_type_name(),
 				'description' => static fn () => __( 'Time field value.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static function ( $source, array $args, AppContext $context ) {
-					$gf_entry = self::get_entry( $source, $context );
+				'resolve'     => static function ( $source ) {
+					$gf_entry = self::get_entry( $source );
 					if ( ! $source instanceof FormField || ! isset( $gf_entry ) ) {
 						return null;
 					}
@@ -451,8 +452,8 @@ class FieldValues {
 			'values' => [
 				'type'        => [ 'list_of' => 'String' ],
 				'description' => static fn () => __( 'An array of field values.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static function ( $source, array $args, AppContext $context ) {
-					$gf_entry = self::get_entry( $source, $context );
+				'resolve'     => static function ( $source ) {
+					$gf_entry = self::get_entry( $source );
 					if ( ! $source instanceof FormField || ! isset( $gf_entry ) ) {
 						return null;
 					}
@@ -544,7 +545,7 @@ class FieldValues {
 	 *
 	 * @return array<string,mixed>
 	 */
-	public static function prepare_connected_choice( GF_Field $field, int $input_key ): array {
+	private static function prepare_connected_choice( GF_Field $field, int $input_key ): array {
 		$type = FieldChoiceRegistry::get_type_name( $field );
 
 		$choice                 = $field->choices[ $input_key ] ?? [];
@@ -555,14 +556,14 @@ class FieldValues {
 	}
 
 	/**
-	 * Prepares the selected input for concumption for the FieldInput interface by adding the GraphQL object type to the return array.
+	 * Prepares the selected input for consumption for the FieldInput interface by adding the GraphQL object type to the return array.
 	 *
 	 * @param \GF_Field $field The gravity forms field object.
 	 * @param int       $input_key The input key that represents field's selected input.
 	 *
 	 * @return array<string,mixed>
 	 */
-	public static function prepare_connected_input( GF_Field $field, int $input_key ): array {
+	private static function prepare_connected_input( GF_Field $field, int $input_key ): array {
 		$type = FieldInputRegistry::get_type_name( $field );
 
 		$input                 = $field->inputs[ $input_key ] ?? [];
@@ -588,27 +589,13 @@ class FieldValues {
 	 * Gets the entry to resolve the field's values from.
 	 *
 	 * @since 0.13.5
-	 * @todo Remove the `gfEntry` fallback in the next breaking release, and use `FormField::get_source_entry()` instead.
 	 *
-	 * @param mixed                 $source  The form field model.
-	 * @param \WPGraphQL\AppContext $context The AppContext object.
+	 * @param mixed $source The form field model.
 	 *
 	 * @return \WPGraphQL\GF\Model\SubmittedEntry|\WPGraphQL\GF\Model\DraftEntry|null
 	 */
-	protected static function get_entry( $source, AppContext $context ) {
-		$entry = $source instanceof FormField ? $source->get_source_entry() : null;
-
-		if ( isset( $entry ) ) {
-			return $entry;
-		}
-
-		$entry = $context->get( 'gf', 'gfEntry' );
-
-		if ( isset( $entry ) ) {
-			graphql_debug( __( 'A form field resolved its value from the `gfEntry` AppContext key, which is deprecated. In the next breaking release, form fields will only resolve values from the entry they were queried from. To query form fields from an entry, pass it to `Factory::resolve_form_fields_connection()` or `FormField::with_entry()`.', 'wp-graphql-gravity-forms' ) );
-		}
-
-		return $entry;
+	protected static function get_entry( $source ) {
+		return $source instanceof FormField ? $source->get_source_entry() : null;
 	}
 
 	/**
@@ -630,21 +617,5 @@ class FieldValues {
 		$form = $context->get_loader( FormsLoader::$name )->load( (int) $source->formId );
 
 		return null !== $form ? $form->form : null;
-	}
-
-	/**
-	 * Checks that the necessary values to retrieve the values are set in the resolver.
-	 *
-	 * @param mixed                 $source .
-	 * @param \WPGraphQL\AppContext $context .
-	 *
-	 * @deprecated 0.13.0
-	 */
-	protected static function is_field_and_entry( $source, AppContext $context ): bool {
-		_deprecated_function( __METHOD__, '0.13.0' );
-		$gf_entry = self::get_entry( $source, $context );
-		return $source instanceof FormField
-			&& isset( $gf_entry )
-			&& isset( $gf_entry->entry );
 	}
 }

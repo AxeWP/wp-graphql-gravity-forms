@@ -10,31 +10,31 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\WPInterface\FieldValue;
 
-use WPGraphQL\GF\Type\WPInterface\AbstractInterface;
 use WPGraphQL\GF\Type\WPInterface\FieldInput;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\InterfaceType;
 
 /**
  * Class - FieldValueWithInput
  */
-class FieldValueWithInput extends AbstractInterface {
+final class FieldValueWithInput extends InterfaceType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'GfFieldValueWithInput';
+	protected static function type_name(): string {
+		return 'GfFieldValueWithInput';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Gravity Forms field value with connected input.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'connectedInput' => [
 				'type'        => FieldInput::get_type_name(),

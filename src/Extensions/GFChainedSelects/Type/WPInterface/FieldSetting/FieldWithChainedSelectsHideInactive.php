@@ -15,14 +15,7 @@ use WPGraphQL\GF\Type\WPInterface\FieldSetting\AbstractFieldSetting;
 /**
  * Class - FieldWithChainedSelectsHideInactive
  */
-class FieldWithChainedSelectsHideInactive extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithChainedSelectsHideInactiveSetting';
-
+final class FieldWithChainedSelectsHideInactive extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,7 +26,14 @@ class FieldWithChainedSelectsHideInactive extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithChainedSelectsHideInactiveSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'shouldHideInactiveChoices' => [
 				'type'        => 'Boolean',

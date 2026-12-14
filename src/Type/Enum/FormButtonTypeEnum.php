@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - FormButtonTypeEnum
  */
-class FormButtonTypeEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FormButtonTypeEnum';
-
+final class FormButtonTypeEnum extends EnumType {
 	// Individual elements.
 	public const TEXT  = 'text';
 	public const IMAGE = 'image';
@@ -28,14 +23,21 @@ class FormButtonTypeEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'FormButtonTypeEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Type of button to be displayed. Default is TEXT.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'IMAGE' => [
 				'description' => static fn () => __( 'Image button.', 'wp-graphql-gravity-forms' ),

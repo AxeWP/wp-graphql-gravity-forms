@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - FormNotificationToTypeEnum
  */
-class FormNotificationToTypeEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FormNotificationToTypeEnum';
-
+final class FormNotificationToTypeEnum extends EnumType {
 	// Individual elements.
 	public const EMAIL   = 'email';
 	public const FIELD   = 'field';
@@ -30,14 +25,21 @@ class FormNotificationToTypeEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'FormNotificationToTypeEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'What to use for the notification "to".', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'EMAIL'   => [
 				'description' => static fn () => __( 'Email address.', 'wp-graphql-gravity-forms' ),

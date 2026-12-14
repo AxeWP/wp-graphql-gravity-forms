@@ -1,29 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.6/phpunit.xsd"
+	xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd"
 	bootstrap="tests/phpunit/bootstrap.php"
 	backupGlobals="false"
-	cacheResultFile="tests/_output/.phpunit.result.cache"
+	cacheDirectory="tests/_output/.phpunit.cache"
 	colors="true"
 	beStrictAboutTestsThatDoNotTestAnything="true"
-	convertDeprecationsToExceptions="true"
-	convertErrorsToExceptions="true"
-	convertNoticesToExceptions="true"
-	convertWarningsToExceptions="true"
+	displayDetailsOnTestsThatTriggerErrors="true"
+	displayDetailsOnTestsThatTriggerWarnings="true"
+	displayDetailsOnTestsThatTriggerNotices="true"
+	displayDetailsOnTestsThatTriggerDeprecations="true"
+	displayDetailsOnPhpunitDeprecations="true"
 	failOnWarning="true"
+	failOnNotice="true"
+	failOnDeprecation="true"
+	failOnPhpunitDeprecation="false"
 >
 	<testsuites>
 		<testsuite name="integration">
 			<directory suffix="Test.php">tests/phpunit/Integration</directory>
 		</testsuite>
 	</testsuites>
-	<coverage includeUncoveredFiles="true">
+	<source ignoreIndirectDeprecations="true">
 		<include>
 			<directory suffix=".php">src</directory>
 			<file>activation.php</file>
 			<file>deactivation.php</file>
 		</include>
+	</source>
+	<coverage includeUncoveredFiles="true">
 		<report>
 			<clover outputFile="tests/_output/php-coverage.xml" />
 			<html outputDirectory="tests/_output/html" />

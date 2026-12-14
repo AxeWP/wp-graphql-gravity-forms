@@ -11,21 +11,13 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\WPObject\Settings;
 
 use GFCommon;
-use WPGraphQL\GF\Interfaces\Field;
 use WPGraphQL\GF\Type\Enum\CurrencyEnum;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - Settings
  */
-class Settings extends AbstractObject implements Field {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfSettings';
-
+final class Settings extends ObjectType {
 	/**
 	 * Field registered in WPGraphQL.
 	 *
@@ -36,23 +28,30 @@ class Settings extends AbstractObject implements Field {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function register(): void {
-		parent::register();
-
-		self::register_field();
+	protected static function type_name(): string {
+		return 'GfSettings';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	public function register(): void {
+		parent::register();
+
+		$this->register_field();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Gravity Forms Settings.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'currency'                   => [
 				'type'        => CurrencyEnum::get_type_name(),
@@ -79,12 +78,6 @@ class Settings extends AbstractObject implements Field {
 				'description' => static fn () => __( 'Whether to display the forms menu in the WordPress top toolbar. The forms menu will display the ten forms recently opened in the form editor.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn (): bool => (bool) get_option( 'gform_enable_toolbar_menu' ),
 			],
-			'isHtml5Enabled'             => [
-				'type'              => 'Boolean',
-				'description'       => static fn () => __( 'Whether the server-generated form markup uses HTML5.', 'wp-graphql-gravity-forms' ),
-				'resolve'           => static fn (): bool => (bool) get_option( 'rg_gforms_enable_html5', false ),
-				'deprecationReason' => static fn () => __( 'Gravity Forms always uses HTML5 since version 2.8, and no longer reads this setting.', 'wp-graphql-gravity-forms' ),
-			],
 			'isAkismetEnabled'           => [
 				'type'        => 'Boolean',
 				'description' => static fn () => __( 'Whether the Akismet integration is enabled. Always false when Akismet isn\'t installed, or the Gravity Forms Akismet Add-On handles it.', 'wp-graphql-gravity-forms' ),
@@ -100,19 +93,13 @@ class Settings extends AbstractObject implements Field {
 				'description' => static fn () => __( 'Logging settings.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn () => [],
 			],
-			'recaptcha'                  => [
-				'type'              => SettingsRecaptcha::get_type_name(),
-				'description'       => static fn () => __( 'Recaptcha settings.', 'wp-graphql-gravity-forms' ),
-				'resolve'           => static fn () => [],
-				'deprecationReason' => static fn () => __( 'The reCAPTCHA integration in Gravity Forms core is deprecated in Gravity Forms 3.x, in favor of the reCAPTCHA Add-On.', 'wp-graphql-gravity-forms' ),
-			],
 		];
 	}
 
 	/**
-	 * {@inheritDoc}
+	 * Register settings query.
 	 */
-	public static function register_field(): void {
+	protected function register_field(): void {
 		register_graphql_field(
 			'RootQuery',
 			self::$field_name,

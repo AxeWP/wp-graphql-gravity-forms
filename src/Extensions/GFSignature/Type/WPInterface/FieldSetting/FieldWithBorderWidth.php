@@ -16,14 +16,7 @@ use WPGraphQL\GF\Type\WPInterface\FieldSetting\AbstractFieldSetting;
 /**
  * Class - FieldWithBorderWidth
  */
-class FieldWithBorderWidth extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithBorderWidthSetting';
-
+final class FieldWithBorderWidth extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -34,7 +27,14 @@ class FieldWithBorderWidth extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithBorderWidthSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'borderWidth' => [
 				'type'        => SignatureFieldBorderWidthEnum::get_type_name(),

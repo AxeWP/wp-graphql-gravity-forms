@@ -8,8 +8,6 @@
 namespace Tests\WPGraphQL\GF\Integration;
 
 use Tests\WPGraphQL\GF\Helper\GFHelpers\Dummy;
-use Tests\WPGraphQL\GF\Helper\GFHelpers\GFHelpers;
-use WPGraphQL\GF\Type\Enum\RecaptchaTypeEnum;
 
 /**
  * Class - SettingsTest
@@ -36,11 +34,8 @@ class SettingsTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 			'hasBackgroundUpdates'    => [ 'gform_enable_background_updates' => $this->dummy->yesno() ],
 			'hasDefaultCss'           => [ 'rg_gforms_disable_css' => $this->dummy->yesno() ],
 			'hasToolbar'              => [ 'gform_enable_toolbar_menu' => $this->dummy->yesno() ],
-			'isHtml5Enabled'          => [ 'rg_gforms_enable_html5' => $this->dummy->yesno() ],
 			'isLoggingEnabled'        => [ 'gform_enable_logging' => $this->dummy->yesno() ],
 			'isNoConflictModeEnabled' => [ 'gform_enable_noconflict' => $this->dummy->yesno() ],
-			'recaptchaType'           => [ 'rg_gforms_captcha_type' => 'invisible' ],
-			'publicKey'               => [ 'rg_gforms_captcha_public_key' => '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI' ],
 		];
 
 		foreach ( $this->options as $key => $setting ) {
@@ -89,9 +84,6 @@ class SettingsTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 	 * Tests that `isAkismetEnabled` follows the Gravity Forms setting when Akismet is available.
 	 *
 	 * Runs in its own process, since the Akismet stub can't be removed and would enable spam checks in other tests.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
 	 */
 	#[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
 	#[\PHPUnit\Framework\Attributes\PreserveGlobalState( false )]
@@ -142,7 +134,6 @@ class SettingsTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 					hasBackgroundUpdates
 					hasDefaultCss
 					hasToolbar
-					isHtml5Enabled
 					isNoConflictModeEnabled
 					logging {
 						isLoggingEnabled
@@ -150,10 +141,6 @@ class SettingsTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 							isEnabled
 							name
 						}
-					}
-					recaptcha {
-						publicKey
-						type
 					}
 				}
 			}
@@ -176,19 +163,11 @@ class SettingsTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 					$this->expectedField( 'hasBackgroundUpdates', $this->options['hasBackgroundUpdates']['gform_enable_background_updates'] ),
 					$this->expectedField( 'hasDefaultCss', ! $this->options['hasDefaultCss']['rg_gforms_disable_css'] ),
 					$this->expectedField( 'hasToolbar', $this->options['hasToolbar']['gform_enable_toolbar_menu'] ),
-					$this->expectedField( 'isHtml5Enabled', $this->options['isHtml5Enabled']['rg_gforms_enable_html5'] ),
 					$this->expectedField( 'isNoConflictModeEnabled', $this->options['isNoConflictModeEnabled']['gform_enable_noconflict'] ),
 					$this->expectedObject(
 						'logging',
 						[
 							$this->expectedField( 'isLoggingEnabled', $this->options['isLoggingEnabled']['gform_enable_logging'] ),
-						]
-					),
-					$this->expectedObject(
-						'recaptcha',
-						[
-							$this->expectedField( 'publicKey', $this->options['publicKey']['rg_gforms_captcha_public_key'] ),
-							$this->expectedField( 'type', GFHelpers::get_enum_for_value( RecaptchaTypeEnum::get_type_name(), $this->options['recaptchaType']['rg_gforms_captcha_type'] ) ),
 						]
 					),
 				]

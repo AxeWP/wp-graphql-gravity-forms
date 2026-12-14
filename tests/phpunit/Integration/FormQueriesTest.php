@@ -81,8 +81,6 @@ class FormQueriesTest extends GFGraphQLTestCase {
 	 * @param string   $status       The `FormStatusEnum` value of the hidden form.
 	 * @param string[] $allowed_caps The capabilities that can view the form.
 	 * @param string   $denied_cap   A form capability that can't view the form.
-	 *
-	 * @dataProvider hiddenFormProvider
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'hiddenFormProvider' )]
 	public function testHiddenFormPermissions( string $property, int $value, string $status, array $allowed_caps, string $denied_cap ): void {
@@ -233,8 +231,6 @@ class FormQueriesTest extends GFGraphQLTestCase {
 	 *
 	 * @param array<string,mixed> $pagination The pagination settings, as saved by the form editor.
 	 * @param array<string,mixed> $expected   The expected GraphQL response.
-	 *
-	 * @dataProvider paginationProvider
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'paginationProvider' )]
 	public function testFormPagination( array $pagination, array $expected ): void {
@@ -310,7 +306,6 @@ class FormQueriesTest extends GFGraphQLTestCase {
 		$styles = [
 			'blue'    => 'BLUE',
 			'gray'    => 'GRAY',
-			'grey'    => 'GREY',
 			'green'   => 'GREEN',
 			'orange'  => 'ORANGE',
 			'red'     => 'RED',
@@ -357,8 +352,6 @@ class FormQueriesTest extends GFGraphQLTestCase {
 	 * @param string  $logic_type        The stored logic type.
 	 * @param string  $operator          The stored operator.
 	 * @param ?string $expected_operator The expected GraphQL operator, or null when the enum doesn't support it.
-	 *
-	 * @dataProvider conditionalLogicProvider
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'conditionalLogicProvider' )]
 	public function testFormConditionalLogic( string $action_type, string $logic_type, string $operator, ?string $expected_operator ): void {
@@ -563,8 +556,6 @@ class FormQueriesTest extends GFGraphQLTestCase {
 	 *
 	 * @param string $form_placement The stored form placement.
 	 * @param string $expected       The expected GraphQL form placement.
-	 *
-	 * @dataProvider subLabelPlacementProvider
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'subLabelPlacementProvider' )]
 	public function testFormSubLabelPlacement( string $form_placement, string $expected ): void {

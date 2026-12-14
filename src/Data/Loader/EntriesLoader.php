@@ -18,8 +18,10 @@ use WPGraphQL\GF\Model\SubmittedEntry;
 
 /**
  * Class - EntriesLoader
+ *
+ * @internal
  */
-class EntriesLoader extends AbstractDataLoader {
+final class EntriesLoader extends AbstractDataLoader {
 	/**
 	 * Loader name. Same as the GraphQL Object.
 	 *

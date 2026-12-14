@@ -10,20 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\WPInterface\FieldChoiceSetting;
 
-use WPGraphQL\GF\Type\WPInterface\FieldChoice;
 use WPGraphQL\GF\Type\WPInterface\FieldChoiceSetting\AbstractFieldChoiceSetting;
 
 /**
  * Class - ChoiceWithColumns
  */
-class ChoiceWithColumns extends AbstractFieldChoiceSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldChoiceWithColumnsSetting';
-
+final class ChoiceWithColumns extends AbstractFieldChoiceSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -34,8 +26,16 @@ class ChoiceWithColumns extends AbstractFieldChoiceSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
-		// All types need to have fields, so we explicitly list the interface fields.
-		return FieldChoice::get_fields();
+	protected static function type_name(): string {
+		return 'GfFieldChoiceWithColumnsSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * The fields are inherited from the `GfFieldChoice` interface, so there's nothing to add here.
+	 */
+	public function get_fields(): array {
+		return [];
 	}
 }

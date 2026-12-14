@@ -11,28 +11,30 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Input;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\InputType;
+
 /**
  * Class - UpdateDraftEntryMetaInput
  */
-class UpdateDraftEntryMetaInput extends AbstractInput {
+final class UpdateDraftEntryMetaInput extends InputType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'UpdateDraftEntryMetaInput';
+	protected static function type_name(): string {
+		return 'UpdateDraftEntryMetaInput';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Entry meta input fields for updating draft Gravity Forms entries.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'createdById'    => [
 				'type'        => 'Int',

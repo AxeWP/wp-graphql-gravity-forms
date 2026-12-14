@@ -16,30 +16,30 @@ use WPGraphQL\GF\Data\Loader\FormFieldsLoader;
 use WPGraphQL\GF\Model\FormField as FormFieldModel;
 use WPGraphQL\GF\Type\Enum\CurrencyEnum;
 use WPGraphQL\GF\Type\WPInterface\FormField;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - OrderItem
  */
-class OrderItem extends AbstractObject {
+final class OrderItem extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'GfOrderItem';
+	protected static function type_name(): string {
+		return 'GfOrderItem';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'The entry order item.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'section'            => [
 				'type'        => 'String',
@@ -134,10 +134,10 @@ class OrderItem extends AbstractObject {
 	 * @param int                                                               $field_id The form field ID.
 	 * @param \WPGraphQL\AppContext                                             $context  The AppContext object.
 	 */
-	public static function resolve_connected_form_field( $entry, int $field_id, AppContext $context ): SyncPromise {
+	public static function resolve_connected_form_field( $entry, int $field_id, AppContext $context ): ?SyncPromise {
 		$id_for_loader = FormFieldsLoader::prepare_loader_id( (int) $entry->formDatabaseId, $field_id );
 
-		return $context->get_loader( FormFieldsLoader::$name )->load_deferred( $id_for_loader )->then(
+		return $context->get_loader( FormFieldsLoader::$name )->load_deferred( $id_for_loader )?->then(
 			static fn ( $field ) => $field instanceof FormFieldModel ? $field->with_entry( $entry ) : null
 		);
 	}

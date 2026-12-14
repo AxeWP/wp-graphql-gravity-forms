@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - ConditionalLogicActionTypeEnum
  */
-class ConditionalLogicActionTypeEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'ConditionalLogicActionTypeEnum';
-
+final class ConditionalLogicActionTypeEnum extends EnumType {
 	// Individual elements.
 	public const SHOW = 'show';
 	public const HIDE = 'hide';
@@ -28,14 +23,21 @@ class ConditionalLogicActionTypeEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'ConditionalLogicActionTypeEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'The type of action the conditional logic will perform.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'SHOW' => [
 				'description' => static fn () => __( 'Image button.', 'wp-graphql-gravity-forms' ),

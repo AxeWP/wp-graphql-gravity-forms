@@ -15,14 +15,7 @@ use WPGraphQL\GF\Type\WPInterface\FieldInputSetting\AbstractFieldInputSetting;
 /**
  * Class - InputWithPassword
  */
-class InputWithPassword extends AbstractFieldInputSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldInputWithPasswordSetting';
-
+final class InputWithPassword extends AbstractFieldInputSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,7 +26,14 @@ class InputWithPassword extends AbstractFieldInputSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldInputWithPasswordSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'customLabel' => [
 				'type'        => 'String',

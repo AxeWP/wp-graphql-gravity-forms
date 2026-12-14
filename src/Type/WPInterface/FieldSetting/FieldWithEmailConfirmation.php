@@ -10,21 +10,13 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\WPInterface\FieldSetting;
 
-use WPGraphQL\GF\Interfaces\TypeWithInterfaces;
 use WPGraphQL\GF\Type\WPInterface\FieldWithInputs;
-use WPGraphQL\Registry\TypeRegistry;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
 
 /**
  * Class - FieldWithEmailConfirmation
  */
-class FieldWithEmailConfirmation extends AbstractFieldSetting implements TypeWithInterfaces {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfGfFieldWithEmailConfirmationSetting';
-
+final class FieldWithEmailConfirmation extends AbstractFieldSetting implements TypeWithInterfaces {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -35,18 +27,14 @@ class FieldWithEmailConfirmation extends AbstractFieldSetting implements TypeWit
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_type_config( ?TypeRegistry $type_registry = null ): array {
-		$config = parent::get_type_config( $type_registry );
-
-		$config['interfaces'] = static::get_interfaces();
-
-		return $config;
+	protected static function type_name(): string {
+		return 'GfGfFieldWithEmailConfirmationSetting';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'hasEmailConfirmation' => [
 				'type'        => 'Boolean',
@@ -59,7 +47,7 @@ class FieldWithEmailConfirmation extends AbstractFieldSetting implements TypeWit
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_interfaces(): array {
+	public function get_interfaces(): array {
 		return [
 			FieldWithSubLabelPlacement::get_type_name(),
 			FieldWithInputs::get_type_name(),

@@ -14,31 +14,31 @@ namespace WPGraphQL\GF\Type\WPObject\Form;
 
 use WPGraphQL\GF\Type\Enum\FormPageProgressStyleEnum;
 use WPGraphQL\GF\Type\Enum\FormPageProgressTypeEnum;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
 use WPGraphQL\GF\Type\WPObject\Button\FormLastPageButton;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - FormPagination
  */
-class FormPagination extends AbstractObject {
+final class FormPagination extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'FormPagination';
+	protected static function type_name(): string {
+		return 'FormPagination';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Gravity Forms form pagination data.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'backgroundColor'              => [
 				'type'        => 'String',

@@ -23,9 +23,11 @@ use WPGraphQL\GF\Utils\Utils;
 /**
  * Class - FormsConnectionResolver
  *
+ * @internal
+ *
  * @extends \WPGraphQL\Data\Connection\AbstractConnectionResolver<array<int|string,array<string,mixed>>>
  */
-class FormsConnectionResolver extends AbstractConnectionResolver {
+final class FormsConnectionResolver extends AbstractConnectionResolver {
 	/**
 	 * {@inheritDoc}
 	 */

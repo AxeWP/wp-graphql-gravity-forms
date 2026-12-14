@@ -3,38 +3,38 @@
  * GraphQL Object Type - FileUploadFieldValue
  * An individual property for the 'fileUpload' field property.
  *
- * @package WPGraphQL\GF\Type\WPObject\FormField\FieldValue\ValueProperty
+ * @package WPGraphQL\GF\Type\WPObject\FormField\FieldValue
  * @since   0.11.0
  */
 
 declare( strict_types = 1 );
 
-namespace WPGraphQL\GF\Type\WPObject\FormField\FieldValue\ValueProperty;
+namespace WPGraphQL\GF\Type\WPObject\FormField\FieldValue;
 
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - FileUploadFieldValue
  */
-class FileUploadFieldValue extends AbstractObject {
+final class FileUploadFieldValue extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'FileUploadFieldValue';
+	protected static function type_name(): string {
+		return 'FileUploadFieldValue';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'The individual file properties from an uploaded file.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'basePath' => [
 				'type'        => 'String',

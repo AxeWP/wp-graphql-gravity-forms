@@ -9,7 +9,6 @@ declare( strict_types = 1 );
 
 namespace Tests\WPGraphQL\GF\TestCase;
 
-use ReflectionClass;
 use Tests\WPGraphQL\TestCase\WPGraphQLUnitTestCase;
 
 /**
@@ -18,66 +17,14 @@ use Tests\WPGraphQL\TestCase\WPGraphQLUnitTestCase;
 abstract class TestCase extends WPGraphQLUnitTestCase {
 	/**
 	 * {@inheritDoc}
-	 */
-	public function set_up(): void {
-		$this->ignore_third_party_deprecations();
-
-		parent::set_up();
-	}
-
-	/**
-	 * {@inheritDoc}
-	 */
-	public function tear_down(): void {
-		parent::tear_down();
-
-		restore_error_handler();
-	}
-
-	/**
-	 * Stops PHP deprecations in WordPress, other plugins and Composer packages from failing our tests.
-	 *
-	 * PHPUnit 9 converts every deprecation to an exception, which also interrupts the file being loaded.
-	 *
-	 * @todo Replace with `ignoreIndirectDeprecations` in phpunit.xml.dist when PHPUnit 9 is no longer supported.
-	 */
-	private function ignore_third_party_deprecations(): void {
-		$phpunit_handler = null;
-		$phpunit_handler = set_error_handler( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Wraps the PHPUnit handler.
-			static function ( int $type, string $message, string $file = '', int $line = 0 ) use ( &$phpunit_handler ): bool {
-				$is_deprecation = in_array( $type, [ E_DEPRECATED, E_USER_DEPRECATED ], true );
-
-				if ( $is_deprecation && ! self::is_plugin_file( $file ) ) {
-					return true;
-				}
-
-				return null !== $phpunit_handler && (bool) $phpunit_handler( $type, $message, $file, $line );
-			}
-		);
-	}
-
-	/**
-	 * Whether the file is part of this plugin or its tests.
-	 *
-	 * @param string $file The absolute path to the file.
-	 */
-	private static function is_plugin_file( string $file ): bool {
-		$path = str_replace( TESTS_REPO_ROOT_DIR . '/', '', $file );
-
-		return 1 === preg_match( '#^(src/|tests/phpunit/|[^/]+\.php$)#', $path );
-	}
-
-	/**
-	 * {@inheritDoc}
 	 *
 	 * Prevents wp-phpunit failures with PHPUnit 11.5.
 	 *
 	 * @return array<string, array<string, list<string>>>
 	 */
-	public function getAnnotations(): array {
-		// `TestCase::name()` replaced `getName()` in PHPUnit 10.
-		$method_name       = method_exists( $this, 'name' ) ? $this->name() : $this->getName( false );
-		$class_reflection  = new ReflectionClass( static::class );
+	public function getAnnotations(): array { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid -- Required compatibility method name.
+		$class_reflection  = new \ReflectionClass( static::class );
+		$method_name       = $this->name();
 		$method_reflection = $class_reflection->hasMethod( $method_name )
 			? $class_reflection->getMethod( $method_name )
 			: null;
@@ -128,4 +75,6 @@ abstract class TestCase extends WPGraphQLUnitTestCase {
 
 		return $annotations;
 	}
+
+	// Add any common setup or utility methods for tests here.
 }

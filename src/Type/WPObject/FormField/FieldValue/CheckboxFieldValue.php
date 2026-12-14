@@ -1,54 +1,43 @@
 <?php
 /**
- * GraphQL Object Type - CheckboxValuePropery
+ * GraphQL Object Type - CheckboxFieldValue
  * An individual property for the 'value' Checkbox field property.
  *
- * @package WPGraphQL\GF\Type\WPObject\FormField\FieldValue\ValueProperty
+ * @package WPGraphQL\GF\Type\WPObject\FormField\FieldValue
  * @since   0.5.0
  */
 
 declare( strict_types = 1 );
 
-namespace WPGraphQL\GF\Type\WPObject\FormField\FieldValue\ValueProperty;
+namespace WPGraphQL\GF\Type\WPObject\FormField\FieldValue;
 
-use WPGraphQL\GF\Interfaces\TypeWithInterfaces;
 use WPGraphQL\GF\Type\WPInterface\FieldValue\FieldValueWithChoice;
 use WPGraphQL\GF\Type\WPInterface\FieldValue\FieldValueWithInput;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
 
 /**
- * Class - CheckboxValueProperty
+ * Class - CheckboxFieldValue
  */
-class CheckboxFieldValue extends AbstractObject implements TypeWithInterfaces {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'CheckboxFieldValue';
-
+final class CheckboxFieldValue extends ObjectType implements TypeWithInterfaces {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_type_config(): array {
-		$config = parent::get_type_config();
-
-		$config['interfaces'] = self::get_interfaces();
-
-		return $config;
+	protected static function type_name(): string {
+		return 'CheckboxFieldValue';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'The individual properties for each element of the Checkbox value field.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_interfaces(): array {
+	public function get_interfaces(): array {
 		return [
 			FieldValueWithChoice::get_type_name(),
 			FieldValueWithInput::get_type_name(),
@@ -58,7 +47,7 @@ class CheckboxFieldValue extends AbstractObject implements TypeWithInterfaces {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'inputId' => [
 				'type'        => 'Float',

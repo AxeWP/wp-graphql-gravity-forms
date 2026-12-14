@@ -19,15 +19,16 @@ use WPGraphQL\GF\Data\Loader\FormsLoader;
 use WPGraphQL\GF\Mutation\SubmitForm;
 use WPGraphQL\GF\Type\Enum\FormFieldTypeEnum;
 use WPGraphQL\GF\Type\WPInterface\FormField;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ConnectionType;
 
 /**
  * Class - FormFieldsConnection
  */
-class FormFieldsConnection extends AbstractConnection {
+final class FormFieldsConnection extends ConnectionType {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function register(): void {
+	public function register(): void {
 		// SubmitGfFormPayload to FormFields.
 		register_graphql_connection(
 			[
@@ -47,9 +48,6 @@ class FormFieldsConnection extends AbstractConnection {
 						return null;
 					}
 
-					// Deprecated, for extensions that read the AppContext. @todo Remove in the next breaking release.
-					$context->set( 'gf', 'gfForm', $form );
-
 					// Set the Args for the connection resolver.
 					$args['where']['pageNumber'] = $source['targetPageNumber'];
 
@@ -62,7 +60,7 @@ class FormFieldsConnection extends AbstractConnection {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_connection_args(): array {
+	protected static function connection_args(): array {
 		return [
 			'ids'         => [
 				'type'        => [ 'list_of' => 'ID' ],

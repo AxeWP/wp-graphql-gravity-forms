@@ -127,8 +127,6 @@ class AddressFieldTest extends FormFieldTestCase implements FormFieldTestCaseInt
 	 *
 	 * @param ?array<string,string> $address  The submitted address, or null to leave it out.
 	 * @param bool                  $is_draft Whether to submit the entry from a draft.
-	 *
-	 * @dataProvider fixedCountryProvider
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'fixedCountryProvider' )]
 	public function testSubmitFixedCountry( ?array $address, bool $is_draft ): void {

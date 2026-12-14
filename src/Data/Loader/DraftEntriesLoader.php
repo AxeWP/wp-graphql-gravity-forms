@@ -19,8 +19,10 @@ use WPGraphQL\GF\Model\DraftEntry;
 
 /**
  * Class - DraftEntriesLoader
+ *
+ * @internal
  */
-class DraftEntriesLoader extends AbstractDataLoader {
+final class DraftEntriesLoader extends AbstractDataLoader {
 	/**
 	 * Loader name. Same as the GraphQL Object.
 	 *

@@ -14,34 +14,26 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\WPObject\FormField;
 
 use GF_Fields;
-use WPGraphQL\GF\Interfaces\Hookable;
-use WPGraphQL\GF\Interfaces\Registrable;
 use WPGraphQL\GF\Registry\FormFieldRegistry;
 use WPGraphQL\GF\Utils\Utils;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\GraphQLType;
 
 /**
  * Class - FormFields
  */
-class FormFields implements Hookable, Registrable {
-	/**
-	 * {@inheritDoc}
-	 *
-	 * @var bool
-	 */
-	public static bool $should_load_eagerly = false;
-
+final class FormFields implements GraphQLType {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function register_hooks(): void {
-		// Hooks are applied later in the lifecycle, to ensure the TypeRegister is always up to date.
-		self::register();
+	public function init(): void {
+		// Hooks are applied later in the lifecycle (by FormFieldRegistry), to ensure the TypeRegistry is always up to date.
+		$this->register();
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function register(): void {
+	public function register(): void {
 		$fields = GF_Fields::get_all();
 
 		foreach ( $fields as $field ) {

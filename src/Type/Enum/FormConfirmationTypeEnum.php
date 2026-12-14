@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - FormConfirmationTypeEnum
  */
-class FormConfirmationTypeEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FormConfirmationTypeEnum';
-
+final class FormConfirmationTypeEnum extends EnumType {
 	// Individual elements.
 	public const MESSAGE  = 'message';
 	public const PAGE     = 'page';
@@ -29,14 +24,21 @@ class FormConfirmationTypeEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'FormConfirmationTypeEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Type of form confirmation to be used.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'MESSAGE'  => [
 				'description' => static fn () => __( 'Use a confirmation "message".', 'wp-graphql-gravity-forms' ),

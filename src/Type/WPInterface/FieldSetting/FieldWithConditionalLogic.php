@@ -15,14 +15,7 @@ use WPGraphQL\GF\Type\WPObject\ConditionalLogic\ConditionalLogic;
 /**
  * Class - FieldWithConditionalLogic
  */
-class FieldWithConditionalLogic extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithConditionalLogicSetting';
-
+final class FieldWithConditionalLogic extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -35,7 +28,14 @@ class FieldWithConditionalLogic extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithConditionalLogicSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'conditionalLogic' => [
 				'type'        => ConditionalLogic::get_type_name(),

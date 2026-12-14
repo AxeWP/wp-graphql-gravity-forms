@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - PasswordFieldMinStrengthEnum
  */
-class PasswordFieldMinStrengthEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'PasswordFieldMinStrengthEnum';
-
+final class PasswordFieldMinStrengthEnum extends EnumType {
 	// Individual elements.
 	public const SHORT  = 'short';
 	public const BAD    = 'bad';
@@ -30,14 +25,21 @@ class PasswordFieldMinStrengthEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'PasswordFieldMinStrengthEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Indicates how strong the password should be.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'SHORT'  => [
 				'description' => static fn () => __( 'The password strength must be "short" or better.', 'wp-graphql-gravity-forms' ),

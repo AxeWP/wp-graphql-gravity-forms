@@ -12,23 +12,14 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Extensions\GFQuiz\Type\WPObject\Form;
 
-use WPGraphQL\AppContext;
 use WPGraphQL\GF\Extensions\GFQuiz\Type\Enum\QuizFieldGradingTypeEnum;
-use WPGraphQL\GF\Interfaces\Field;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
 use WPGraphQL\GF\Type\WPObject\Form\Form;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - FormConfirmation
  */
-class FormQuiz extends AbstractObject implements Field {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FormQuiz';
-
+final class FormQuiz extends ObjectType {
 	/**
 	 * Field registered in WPGraphQL.
 	 *
@@ -39,23 +30,30 @@ class FormQuiz extends AbstractObject implements Field {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function register(): void {
-		parent::register();
-
-		self::register_field();
+	protected static function type_name(): string {
+		return 'FormQuiz';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	public function register(): void {
+		parent::register();
+
+		$this->register_field();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Quiz-specific settings that will affect ALL Quiz fields in the form.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'failConfirmation'               => [
 				'type'        => FormQuizConfirmation::get_type_name(),
@@ -139,8 +137,8 @@ class FormQuiz extends AbstractObject implements Field {
 			'maxScore'                       => [
 				'type'        => 'Float',
 				'description' => static fn () => __( 'The maximum score for this form.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static function ( $source, array $args, AppContext $context ): ?float {
-					$form_model = $context->get( 'gf', 'gfForm' );
+				'resolve'     => static function ( $source ): ?float {
+					$form_model = $source['gf_form'] ?? null;
 					if ( ! isset( $form_model ) ) {
 						return null;
 					}
@@ -179,18 +177,15 @@ class FormQuiz extends AbstractObject implements Field {
 	/**
 	 * Register quiz.
 	 */
-	public static function register_field(): void {
+	protected function register_field(): void {
 		register_graphql_field(
 			Form::get_type_name(),
 			self::$field_name,
 			[
-				'type'        => static::get_type_name(),
+				'type'        => self::get_type_name(),
 				'description' => static fn () => __( 'Quiz-specific settings that will affect ALL Quiz fields in the form. Requires Gravity Forms Quiz addon.', 'wp-graphql-gravity-forms' ),
-				'resolve'     => static function ( $source, array $args, AppContext $context ): ?array {
-					// FYI: If a user doesn't explicitly save the quiz settings on the backend, this will be null.
-					$context->set( 'gf', 'gfForm', $source );
-					return empty( $source->quiz ) ? null : $source->quiz;
-				},
+				// FYI: If a user doesn't explicitly save the quiz settings on the backend, this will be null.
+				'resolve'     => static fn ( $source ): ?array => empty( $source->quiz ) ? null : [ 'gf_form' => $source ] + $source->quiz,
 			]
 		);
 	}

@@ -12,8 +12,10 @@ namespace WPGraphQL\GF\Data\FieldValueInput;
 
 /**
  * Class - EmailValuesInput
+ *
+ * @internal
  */
-class EmailValuesInput extends AbstractFieldValueInput {
+final class EmailValuesInput extends AbstractFieldValueInput {
 	/**
 	 * {@inheritDoc}
 	 *

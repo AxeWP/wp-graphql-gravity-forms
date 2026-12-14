@@ -13,24 +13,6 @@ use WPGraphQL\GF\Utils\Utils;
  * Class - UtilsUtilsTest
  */
 class UtilsUtilsTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
-		/**
-		 * Tests that deprecationReason is added to the property definition.
-		 */
-	public function testDeprecateProperty(): void {
-		$property = [
-			'propertyName' => [
-				'type'        => 'String',
-				'description' => 'Some description',
-			],
-		];
-
-		$deprecationReason = 'This is a test deprecation';
-
-		$deprecatedProperty = Utils::deprecate_property( $property, $deprecationReason );
-
-		$this->assertEquals( $deprecationReason, $deprecatedProperty['propertyName']['deprecationReason'] );
-	}
-
 	/**
 	 * Tests Utils::to_snake_case() .
 	 */

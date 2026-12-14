@@ -11,30 +11,30 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Extensions\GFChainedSelects\Type\Input;
 
-use WPGraphQL\GF\Type\Input\AbstractInput;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\InputType;
 
 /**
  * Class - ChainedSelectFieldInput
  */
-class ChainedSelectFieldInput extends AbstractInput {
+final class ChainedSelectFieldInput extends InputType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'ChainedSelectFieldInput';
+	protected static function type_name(): string {
+		return 'ChainedSelectFieldInput';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Input fields for a single ChainedSelect.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'inputId' => [
 				'type'        => 'Float',

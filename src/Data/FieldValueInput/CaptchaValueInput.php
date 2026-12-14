@@ -14,8 +14,10 @@ use GF_Field;
 
 /**
  * Class - CaptchaValueInput
+ *
+ * @internal
  */
-class CaptchaValueInput extends AbstractFieldValueInput {
+final class CaptchaValueInput extends AbstractFieldValueInput {
 	/**
 	 * {@inheritDoc}
 	 */

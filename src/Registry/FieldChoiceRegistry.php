@@ -21,8 +21,10 @@ use WPGraphQL\GF\Utils\Utils;
 
 /**
  * Class - FieldChoiceRegistry
+ *
+ * @internal
  */
-class FieldChoiceRegistry {
+final class FieldChoiceRegistry {
 	/**
 	 * The GraphQL type names registered in this registry.
 	 *
@@ -107,7 +109,7 @@ class FieldChoiceRegistry {
 	 *
 	 * @return array{description:callable():string,interfaces:string[],fields:array<string,array<string,mixed>>,eagerlyLoadType:bool}
 	 */
-	public static function get_config_from_settings( string $choice_name, GF_Field $field, array $settings ): array {
+	private static function get_config_from_settings( string $choice_name, GF_Field $field, array $settings ): array {
 		$interfaces = self::get_interfaces( $settings );
 
 		$fields = self::get_fields( $choice_name, $field, $settings, $interfaces );
@@ -131,7 +133,7 @@ class FieldChoiceRegistry {
 	 *
 	 * @return string[]
 	 */
-	public static function get_interfaces( array $settings ): array {
+	private static function get_interfaces( array $settings ): array {
 		// Every Choice is a FieldChoice.
 		$interfaces = [
 			FieldChoice::get_type_name(),
@@ -169,8 +171,9 @@ class FieldChoiceRegistry {
 	 *
 	 * @return array<string,array<string,mixed>>
 	 */
-	public static function get_fields( string $choice_name, GF_Field $field, array $settings, array $interfaces ): array {
-		$fields = FieldChoice::get_fields();
+	private static function get_fields( string $choice_name, GF_Field $field, array $settings, array $interfaces ): array {
+		// The base fields are inherited from the `GfFieldChoice` interface.
+		$fields = [];
 
 		/**
 		 * Filter to modify the Form Field Choice GraphQL fields.

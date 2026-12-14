@@ -22,7 +22,7 @@ use GraphQL\Error\UserError;
 /**
  * Class - GFUtils
  */
-class GFUtils {
+final class GFUtils {
 	/**
 	 * Returns IP address.
 	 * Uses GFFormsModel::get_ip()

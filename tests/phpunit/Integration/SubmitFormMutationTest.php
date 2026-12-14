@@ -917,8 +917,6 @@ class SubmitFormMutationTest extends GFGraphQLTestCase {
 	 * @param string  $action          The form's honeypot action.
 	 * @param string  $honeypot_value  The value submitted for the honeypot.
 	 * @param ?string $expected_status The expected entry status, or null when no entry should be created.
-	 *
-	 * @dataProvider honeypotProvider
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'honeypotProvider' )]
 	public function testSubmitWithHoneypot( string $action, string $honeypot_value, ?string $expected_status ): void {

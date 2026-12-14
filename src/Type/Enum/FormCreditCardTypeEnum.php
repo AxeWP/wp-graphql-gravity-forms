@@ -11,30 +11,31 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\Enum;
 
 use GFCommon;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
 use WPGraphQL\Type\WPEnumType;
 
 /**
  * Class - FormCreditCardTypeEnum
  */
-class FormCreditCardTypeEnum extends AbstractEnum {
+final class FormCreditCardTypeEnum extends EnumType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'FormFormCreditCardTypeEnum';
+	protected static function type_name(): string {
+		return 'FormFormCreditCardTypeEnum';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Type of Credit Card supported by Gravity Forms.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		$cards = GFCommon::get_card_types();
 
 		$values = [];

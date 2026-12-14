@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - FormSubmitButtonWidthEnum
  */
-class FormSubmitButtonWidthEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FormSubmitButtonWidthEnum';
-
+final class FormSubmitButtonWidthEnum extends EnumType {
 	// Individual elements.
 	public const AUTO = 'auto';
 	public const FULL = 'full';
@@ -28,14 +23,21 @@ class FormSubmitButtonWidthEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'FormSubmitButtonWidthEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Submit button width.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'AUTO' => [
 				'description' => static fn () => __( 'The width is set to match that of the button text.', 'wp-graphql-gravity-forms' ),

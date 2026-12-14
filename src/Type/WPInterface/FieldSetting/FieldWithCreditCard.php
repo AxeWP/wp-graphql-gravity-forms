@@ -15,14 +15,7 @@ use WPGraphQL\GF\Type\Enum\FormCreditCardTypeEnum;
 /**
  * Class - FieldWithCreditCard
  */
-class FieldWithCreditCard extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithCreditCardSetting';
-
+final class FieldWithCreditCard extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,7 +26,14 @@ class FieldWithCreditCard extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithCreditCardSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'supportedCreditCards' => [
 				'type'        => [ 'list_of' => FormCreditCardTypeEnum::get_type_name() ],

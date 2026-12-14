@@ -17,8 +17,6 @@ class CoreSchemaFiltersTest extends TestCase {
 	/**
 	 * Tests which content types are allowed for HTTP requests.
 	 *
-	 * @dataProvider contentTypeProvider
-	 *
 	 * @param bool   $is_valid     Whether WPGraphQL considers the content type valid.
 	 * @param string $content_type The content type of the request.
 	 * @param bool   $expected     The expected result.

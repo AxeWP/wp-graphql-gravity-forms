@@ -3,38 +3,38 @@
  * GraphQL Object Type - ProductFieldValue
  * An individual value property for the Product field.
  *
- * @package WPGraphQL\GF\Type\WPObject\FormField\FieldValue\ValueProperty
+ * @package WPGraphQL\GF\Type\WPObject\FormField\FieldValue
  * @since 0.12.0
  */
 
 declare( strict_types = 1 );
 
-namespace WPGraphQL\GF\Type\WPObject\FormField\FieldValue\ValueProperty;
+namespace WPGraphQL\GF\Type\WPObject\FormField\FieldValue;
 
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - ProductFieldValue
  */
-class ProductFieldValue extends AbstractObject {
+final class ProductFieldValue extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'ProductFieldValue';
+	protected static function type_name(): string {
+		return 'ProductFieldValue';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'The individual properties for each element of the Product value field.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'name'     => [
 				'type'        => 'String',

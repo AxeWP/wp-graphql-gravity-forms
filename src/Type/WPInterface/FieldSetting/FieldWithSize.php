@@ -15,14 +15,7 @@ use WPGraphQL\GF\Type\Enum\FormFieldSizeEnum;
 /**
  * Class - FieldWithSize
  */
-class FieldWithSize extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithSizeSetting';
-
+final class FieldWithSize extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,7 +26,14 @@ class FieldWithSize extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithSizeSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'size' => [
 				'type'        => FormFieldSizeEnum::get_type_name(),

@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - EntryStatusEnum
  */
-class EntryStatusEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'EntryStatusEnum';
-
+final class EntryStatusEnum extends EnumType {
 	// Individual elements.
 	public const ACTIVE = 'active';
 	public const ALL    = 'ALL';
@@ -30,14 +25,21 @@ class EntryStatusEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'EntryStatusEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Status of entries to get. Default is ACTIVE.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'ACTIVE' => [
 				'description' => static fn () => __( 'Active entries (default).', 'wp-graphql-gravity-forms' ),

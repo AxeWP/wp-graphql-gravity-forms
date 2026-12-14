@@ -15,14 +15,7 @@ use WPGraphQL\GF\Type\WPInterface\FieldInputSetting\AbstractFieldInputSetting;
 /**
  * Class - InputWithTimeFormat
  */
-class InputWithTimeFormat extends AbstractFieldInputSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldInputWithTimeFormatSetting';
-
+final class InputWithTimeFormat extends AbstractFieldInputSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,7 +26,14 @@ class InputWithTimeFormat extends AbstractFieldInputSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldInputWithTimeFormatSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'autocompleteAttribute' => [
 				'type'        => 'String',

@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - FormLimitEntriesPeriodEnum
  */
-class FormLimitEntriesPeriodEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FormLimitEntriesPeriodEnum';
-
+final class FormLimitEntriesPeriodEnum extends EnumType {
 	// Individual elements.
 	public const DAY   = 'day';
 	public const WEEK  = 'week';
@@ -30,14 +25,21 @@ class FormLimitEntriesPeriodEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'FormLimitEntriesPeriodEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'When limitEntries is set to 1, this property specifies the time period during which submissions are allowed.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'DAY'   => [
 				'description' => static fn () => __( 'Limit entries by "day".', 'wp-graphql-gravity-forms' ),

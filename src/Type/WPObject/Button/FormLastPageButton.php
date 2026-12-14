@@ -13,30 +13,30 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\WPObject\Button;
 
 use WPGraphQL\GF\Type\Enum\FormButtonTypeEnum;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - FormLastPageButton
  */
-class FormLastPageButton extends AbstractObject {
+final class FormLastPageButton extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'FormLastPageButton';
+	protected static function type_name(): string {
+		return 'FormLastPageButton';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Gravity Forms button.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'type'     => [
 				'type'        => FormButtonTypeEnum::get_type_name(),

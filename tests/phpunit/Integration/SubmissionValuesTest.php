@@ -221,8 +221,6 @@ class SubmissionValuesTest extends GFGraphQLTestCase {
 	/**
 	 * Tests that optional choice fields with prices accept a blank value.
 	 *
-	 * @dataProvider choiceInputTypeProvider
-	 *
 	 * @param string $input_type The input type of the field.
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'choiceInputTypeProvider' )]
@@ -279,8 +277,6 @@ class SubmissionValuesTest extends GFGraphQLTestCase {
 
 	/**
 	 * Tests that formatted numbers are saved the same way by submit and update mutations.
-	 *
-	 * @dataProvider numberFormatProvider
 	 *
 	 * @param string $format   The number format.
 	 * @param string $value    The formatted value.

@@ -10,32 +10,34 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - EntryTransactionTypeEnum
  */
-class EntryTransactionTypeEnum extends AbstractEnum {
+final class EntryTransactionTypeEnum extends EnumType {
 	// Individual elements.
 	public const PAYMENT      = 1;
 	public const SUBSCRIPTION = 2;
 
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'EntryTransactionTypeEnum';
+	protected static function type_name(): string {
+		return 'EntryTransactionTypeEnum';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'The type of payment transaction for the entry.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'PAYMENT'      => [
 				'description' => static fn () => __( 'A one-time payment.', 'wp-graphql-gravity-forms' ),

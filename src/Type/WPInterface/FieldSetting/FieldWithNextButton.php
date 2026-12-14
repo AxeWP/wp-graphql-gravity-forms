@@ -15,14 +15,7 @@ use WPGraphQL\GF\Type\WPObject\Button\FormButton;
 /**
  * Class - FieldWithNextButton
  */
-class FieldWithNextButton extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithNextButtonSetting';
-
+final class FieldWithNextButton extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,7 +26,14 @@ class FieldWithNextButton extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithNextButtonSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'nextButton' => [
 				'type'        => FormButton::get_type_name(),

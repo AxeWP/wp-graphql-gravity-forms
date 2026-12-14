@@ -12,30 +12,30 @@ namespace WPGraphQL\GF\Type\WPObject\Order;
 
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Type\WPInterface\FormField;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - OrderItemOption
  */
-class OrderItemOption extends AbstractObject {
+final class OrderItemOption extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'GfOrderItemOption';
+	protected static function type_name(): string {
+		return 'GfOrderItemOption';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'An option on an Order item.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'connectedFormField' => [
 				'type'        => FormField::get_type_name(),

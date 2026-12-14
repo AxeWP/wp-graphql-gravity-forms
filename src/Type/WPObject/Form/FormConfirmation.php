@@ -15,37 +15,26 @@ namespace WPGraphQL\GF\Type\WPObject\Form;
 use GraphQL\Type\Definition\ResolveInfo;
 use WPGraphQL\AppContext;
 use WPGraphQL\Data\Connection\PostObjectConnectionResolver;
-use WPGraphQL\GF\Interfaces\TypeWithConnections;
 use WPGraphQL\GF\Type\Enum\FormConfirmationTypeEnum;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
 use WPGraphQL\GF\Type\WPObject\ConditionalLogic\ConditionalLogic;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithConnections;
 
 /**
  * Class - FormConfirmation
  */
-class FormConfirmation extends AbstractObject implements TypeWithConnections {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FormConfirmation';
-
+final class FormConfirmation extends ObjectType implements TypeWithConnections {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_type_config(): array {
-		$config = parent::get_type_config();
-
-		$config['connections'] = self::get_connections();
-
-		return $config;
+	protected static function type_name(): string {
+		return 'FormConfirmation';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_connections(): array {
+	public function get_connections(): array {
 		return [
 			'page' => [
 				'toType'      => 'Page',
@@ -72,14 +61,14 @@ class FormConfirmation extends AbstractObject implements TypeWithConnections {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Properties for all the email notifications which exist for a form.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'conditionalLogic' => [
 				'type'        => ConditionalLogic::get_type_name(),

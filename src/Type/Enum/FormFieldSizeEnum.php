@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - FormFieldSizeEnum
  */
-class FormFieldSizeEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FormFieldSizeEnum';
-
+final class FormFieldSizeEnum extends EnumType {
 	// Individual elements.
 	public const SMALL  = 'small';
 	public const MEDIUM = 'medium';
@@ -29,14 +24,21 @@ class FormFieldSizeEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'FormFieldSizeEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'The size of the field when displayed on the page.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'SMALL'  => [
 				'description' => static fn () => __( 'Small field size.', 'wp-graphql-gravity-forms' ),

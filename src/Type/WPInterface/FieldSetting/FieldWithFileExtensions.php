@@ -15,14 +15,7 @@ use GFCommon;
 /**
  * Class - FieldWithFileExtensions
  */
-class FieldWithFileExtensions extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithFileExtensionsSetting';
-
+final class FieldWithFileExtensions extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,7 +26,14 @@ class FieldWithFileExtensions extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithFileExtensionsSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'allowedExtensions' => [
 				'type'        => [ 'list_of' => 'String' ],

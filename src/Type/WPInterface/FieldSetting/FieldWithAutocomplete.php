@@ -15,14 +15,7 @@ use GF_Field;
 /**
  * Class - FieldWithAutocomplete
  */
-class FieldWithAutocomplete extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithAutocompleteSetting';
-
+final class FieldWithAutocomplete extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,16 +26,23 @@ class FieldWithAutocomplete extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function register_hooks(): void {
-		add_filter( 'graphql_gf_form_field_setting_fields', [ self::class, 'add_fields_to_child_type' ], 10, 4 );
-
-		parent::register_hooks();
+	protected static function type_name(): string {
+		return 'GfFieldWithAutocompleteSetting';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function init(): void {
+		add_filter( 'graphql_gf_form_field_setting_fields', [ $this, 'add_fields_to_child_type' ], 10, 4 );
+
+		parent::init();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'hasAutocomplete' => [
 				'type'        => 'Boolean',
@@ -55,6 +55,8 @@ class FieldWithAutocomplete extends AbstractFieldSetting {
 	/**
 	 * Registers a GraphQL field to the GraphQL type that implements this interface.
 	 *
+	 * @internal called by `graphql_gf_form_field_setting_fields`
+	 *
 	 * @param array<string,array<string,mixed>> $fields An array of GraphQL field configs.
 	 * @param \GF_Field                         $field The Gravity Forms Field object.
 	 * @param string[]                          $settings The `form_editor_field_settings()` keys.
@@ -62,7 +64,7 @@ class FieldWithAutocomplete extends AbstractFieldSetting {
 	 *
 	 * @return array<string,array<string,mixed>>
 	 */
-	public static function add_fields_to_child_type( array $fields, GF_Field $field, array $settings, array $interfaces ): array {
+	public function add_fields_to_child_type( array $fields, GF_Field $field, array $settings, array $interfaces ): array {
 		// Bail early.
 		if (
 			! in_array( self::get_type_name(), $interfaces, true ) ||

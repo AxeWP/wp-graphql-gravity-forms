@@ -12,29 +12,30 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\Input;
 
 use WPGraphQL\GF\Type\Enum\FormsConnectionOrderByEnum;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\InputType;
 
 /**
  * Class - FormsConnectionOrderbyInput
  */
-class FormsConnectionOrderbyInput extends AbstractInput {
+final class FormsConnectionOrderbyInput extends InputType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'FormsConnectionOrderbyInput';
+	protected static function type_name(): string {
+		return 'FormsConnectionOrderbyInput';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Options for ordering the connection.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'column' => [
 				'type'        => FormsConnectionOrderByEnum::get_type_name(),

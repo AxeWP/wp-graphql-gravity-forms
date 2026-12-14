@@ -10,24 +10,16 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Extensions\GFChainedSelects\Type\WPInterface\FieldSetting;
 
-use WPGraphQL\GF\Interfaces\TypeWithInterfaces;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\AbstractFieldSetting;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithChoices as FieldWithChoicesSetting;
 use WPGraphQL\GF\Type\WPInterface\FieldWithChoices;
 use WPGraphQL\GF\Type\WPInterface\FieldWithInputs;
-use WPGraphQL\Registry\TypeRegistry;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
 
 /**
  * Class - FieldWithChainedChoices
  */
-class FieldWithChainedChoices extends AbstractFieldSetting implements TypeWithInterfaces {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithChainedChoicesSetting';
-
+final class FieldWithChainedChoices extends AbstractFieldSetting implements TypeWithInterfaces {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -38,37 +30,35 @@ class FieldWithChainedChoices extends AbstractFieldSetting implements TypeWithIn
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_type_config( ?TypeRegistry $type_registry = null ): array {
-		$config = parent::get_type_config( $type_registry );
-
-		$config['interfaces'] = static::get_interfaces();
-
-		return $config;
+	protected static function type_name(): string {
+		return 'GfFieldWithChainedChoicesSetting';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function register_hooks(): void {
-		add_filter( 'graphql_gf_form_field_settings_with_choices', [ self::class, 'add_setting' ], 10 );
-		add_filter( 'graphql_gf_form_field_settings_with_inputs', [ self::class, 'add_setting' ], 10 );
+	public function init(): void {
+		add_filter( 'graphql_gf_form_field_settings_with_choices', [ $this, 'add_setting' ], 10 );
+		add_filter( 'graphql_gf_form_field_settings_with_inputs', [ $this, 'add_setting' ], 10 );
 
-		parent::register_hooks();
+		parent::init();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * This setting is identical to `choices_setting`, so the fields are inherited from the `GfFieldWithChoicesSetting` interface.
+	 */
+	public function get_fields(): array {
+		return [];
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
-		// This setting is identical to `choices_setting` but for some reason exists independently.
-		return FieldWithChoicesSetting::get_fields();
-	}
-
-	/**
-	 * {@inheritDoc}
-	 */
-	public static function get_interfaces(): array {
+	public function get_interfaces(): array {
 		return [
+			FieldWithChoicesSetting::get_type_name(),
 			FieldWithChoices::get_type_name(),
 			FieldWithInputs::get_type_name(),
 		];
@@ -77,11 +67,13 @@ class FieldWithChainedChoices extends AbstractFieldSetting implements TypeWithIn
 	/**
 	 * Adds the `chained_choices_setting` setting to the list of settings that have the GraphQL choices field.
 	 *
+	 * @internal called by `graphql_gf_form_field_settings_with_choices` and `graphql_gf_form_field_settings_with_inputs`
+	 *
 	 * @param string[] $settings the GF Field settings.
 	 *
 	 * @return string[]
 	 */
-	public static function add_setting( array $settings ): array {
+	public function add_setting( array $settings ): array {
 		if ( ! in_array( self::$field_setting, $settings, true ) ) {
 			$settings[] = self::$field_setting;
 		}

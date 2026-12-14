@@ -11,30 +11,30 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\WPObject\Form;
 
 use WPGraphQL\GF\Type\Enum\FormRetentionPolicyEnum;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - FormPersonalData
  */
-class FormPersonalData extends AbstractObject {
+final class FormPersonalData extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'FormPersonalData';
+	protected static function type_name(): string {
+		return 'FormPersonalData';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Gravity Forms form Personal Data settings.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'daysToRetain'    => [
 				'type'        => 'Int',

@@ -10,21 +10,13 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Extensions\GFQuiz\Type\WPObject\Entry;
 
-use WPGraphQL\GF\Interfaces\Field;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
 use WPGraphQL\GF\Type\WPObject\Entry\SubmittedEntry;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - EntryQuizResults
  */
-class EntryQuizResults extends AbstractObject implements Field {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'EntryQuizResults';
-
+final class EntryQuizResults extends ObjectType {
 	/**
 	 * Field registered in WPGraphQL.
 	 *
@@ -35,23 +27,30 @@ class EntryQuizResults extends AbstractObject implements Field {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function register(): void {
-		parent::register();
-
-		self::register_field();
+	protected static function type_name(): string {
+		return 'EntryQuizResults';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	public function register(): void {
+		parent::register();
+
+		$this->register_field();
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'The quiz results for the entry. Requires Gravity Forms Quiz to be enabled.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'score'          => [
 				'type'        => 'Int',
@@ -87,12 +86,12 @@ class EntryQuizResults extends AbstractObject implements Field {
 	/**
 	 * Register quizResults.
 	 */
-	public static function register_field(): void {
+	protected function register_field(): void {
 		register_graphql_field(
 			SubmittedEntry::get_type_name(),
 			self::$field_name,
 			[
-				'type'        => static::get_type_name(),
+				'type'        => self::get_type_name(),
 				'description' => static fn () => __( 'The quiz results for the entry. Requires Gravity Forms Quiz to be enabled.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static function ( $source ) {
 					return ! empty( $source->entry ) ? $source->entry : null;

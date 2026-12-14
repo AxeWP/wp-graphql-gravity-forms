@@ -14,7 +14,7 @@ namespace WPGraphQL\GF\Mutation;
 
 use GFAPI;
 use GFFormsModel;
-
+use GraphQL\Type\Definition\ResolveInfo;
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Data\EntryObjectMutation;
 use WPGraphQL\GF\Data\Factory;
@@ -23,22 +23,31 @@ use WPGraphQL\GF\Type\WPObject\Entry\SubmittedEntry;
 use WPGraphQL\GF\Type\WPObject\FieldError;
 use WPGraphQL\GF\Type\WPObject\SubmissionConfirmation;
 use WPGraphQL\GF\Utils\GFUtils;
+use WPGraphQL\GF\Utils\Utils;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\MutationType;
 
 /**
  * Class - SubmitDraftEntry
  */
-class SubmitDraftEntry extends AbstractMutation {
+final class SubmitDraftEntry extends MutationType {
 	/**
-	 * Mutation Name
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static $name = 'submitGfDraftEntry';
+	protected static function type_name(): string {
+		return 'submitGfDraftEntry';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_input_fields(): array {
+	protected function get_description(): string {
+		return __( 'Submits a Gravity Forms draft entry, turning it into a submitted entry.', 'wp-graphql-gravity-forms' );
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_input_fields(): array {
 		return [
 			'id'     => [
 				'type'        => [ 'non_null' => 'ID' ],
@@ -54,7 +63,7 @@ class SubmitDraftEntry extends AbstractMutation {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_output_fields(): array {
+	protected function get_output_fields(): array {
 		return [
 			'confirmation' => [
 				'type'        => SubmissionConfirmation::get_type_name(),
@@ -81,39 +90,37 @@ class SubmitDraftEntry extends AbstractMutation {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function mutate_and_get_payload(): callable {
-		return static function ( $input ): array {
-			// Get the resume token.
-			$id_type      = isset( $input['idType'] ) ? $input['idType'] : 'global_id';
-			$resume_token = self::get_resume_token_from_id( $input['id'], $id_type );
+	protected function mutate_and_get_payload( array $input, AppContext $context, ResolveInfo $info ): array {
+		// Get the resume token.
+		$id_type      = isset( $input['idType'] ) ? $input['idType'] : 'global_id';
+		$resume_token = Utils::get_resume_token_from_id( $input['id'], $id_type );
 
-			// Prepare the entry data.
-			$submission = GFUtils::get_draft_submission( $resume_token );
-			$form       = GFUtils::get_form( (int) $submission['partial_entry']['form_id'] );
+		// Prepare the entry data.
+		$submission = GFUtils::get_draft_submission( $resume_token );
+		$form       = GFUtils::get_form( (int) $submission['partial_entry']['form_id'] );
 
-			$submission['page_number'] = GFUtils::get_last_form_page( $form );
+		$submission['page_number'] = GFUtils::get_last_form_page( $form );
 
-			$field_values = EntryObjectMutation::add_missing_address_countries( $submission['field_values'], $form );
+		$field_values = EntryObjectMutation::add_missing_address_countries( $submission['field_values'], $form );
 
-			$result = GFUtils::submit_form(
-				$submission['partial_entry']['form_id'],
-				$field_values, // $input_values,
-				$field_values,
-			);
+		$result = GFUtils::submit_form(
+			$submission['partial_entry']['form_id'],
+			$field_values, // $input_values,
+			$field_values,
+		);
 
-			if ( ! empty( $result['entry_id'] ) ) {
-				self::update_entry_meta( (int) $result['entry_id'], $submission['partial_entry'], $form );
+		if ( ! empty( $result['entry_id'] ) ) {
+			self::update_entry_meta( (int) $result['entry_id'], $submission['partial_entry'], $form );
 
-				GFFormsModel::delete_draft_submission( $resume_token );
-				GFFormsModel::purge_expired_draft_submissions();
-			}
+			GFFormsModel::delete_draft_submission( $resume_token );
+			GFFormsModel::purge_expired_draft_submissions();
+		}
 
-			return [
-				'confirmation' => isset( $result['confirmation_type'] ) ? EntryObjectMutation::get_submission_confirmation( $result ) : null,
-				'entryId'      => ! empty( $result['entry_id'] ) ? absint( $result['entry_id'] ) : null,
-				'errors'       => isset( $result['validation_messages'] ) ? EntryObjectMutation::get_submission_errors( $result['validation_messages'], (int) $form['id'] ) : null,
-			];
-		};
+		return [
+			'confirmation' => isset( $result['confirmation_type'] ) ? EntryObjectMutation::get_submission_confirmation( $result ) : null,
+			'entryId'      => ! empty( $result['entry_id'] ) ? absint( $result['entry_id'] ) : null,
+			'errors'       => isset( $result['validation_messages'] ) ? EntryObjectMutation::get_submission_errors( $result['validation_messages'], (int) $form['id'] ) : null,
+		];
 	}
 
 	/**

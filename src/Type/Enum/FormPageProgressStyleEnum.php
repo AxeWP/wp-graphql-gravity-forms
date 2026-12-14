@@ -10,21 +10,15 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - FormPageProgressStyleEnum
  */
-class FormPageProgressStyleEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FormPageProgressStyleEnum';
-
+final class FormPageProgressStyleEnum extends EnumType {
 	// Individual elements.
 	public const BLUE    = 'blue';
 	public const GRAY    = 'gray';
-	public const GREY    = 'grey';
 	public const GREEN   = 'green';
 	public const ORANGE  = 'orange';
 	public const RED     = 'red';
@@ -36,14 +30,21 @@ class FormPageProgressStyleEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'FormPageProgressStyleEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Style of progress bar.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'BLUE'    => [
 				'description' => static fn () => __( 'Blue progress bar style.', 'wp-graphql-gravity-forms' ),
@@ -52,11 +53,6 @@ class FormPageProgressStyleEnum extends AbstractEnum {
 			'GRAY'    => [
 				'description' => static fn () => __( 'Gray progress bar style.', 'wp-graphql-gravity-forms' ),
 				'value'       => self::GRAY,
-			],
-			'GREY'    => [
-				'description'       => static fn () => __( 'Grey progress bar style.', 'wp-graphql-gravity-forms' ),
-				'value'             => self::GREY,
-				'deprecationReason' => static fn () => __( 'Gravity Forms stores this style as `gray`. Use `GRAY` instead.', 'wp-graphql-gravity-forms' ),
 			],
 			'GREEN'   => [
 				'description' => static fn () => __( 'Green progress bar style.', 'wp-graphql-gravity-forms' ),

@@ -15,31 +15,31 @@ namespace WPGraphQL\GF\Type\WPObject\Form;
 use WPGraphQL\GF\Type\Enum\FormButtonTypeEnum;
 use WPGraphQL\GF\Type\Enum\FormSubmitButtonLocationEnum;
 use WPGraphQL\GF\Type\Enum\FormSubmitButtonWidthEnum;
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
 use WPGraphQL\GF\Type\WPObject\ConditionalLogic\ConditionalLogic;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - FormSubmitButton
  */
-class FormSubmitButton extends AbstractObject {
+final class FormSubmitButton extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'FormSubmitButton';
+	protected static function type_name(): string {
+		return 'FormSubmitButton';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Gravity Forms submit button.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'type'                 => [
 				'type'        => FormButtonTypeEnum::get_type_name(),

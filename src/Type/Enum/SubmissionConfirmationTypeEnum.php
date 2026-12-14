@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - SubmissionConfirmationTypeEnum
  */
-class SubmissionConfirmationTypeEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'SubmissionConfirmationTypeEnum';
-
+final class SubmissionConfirmationTypeEnum extends EnumType {
 	// Individual elements.
 	public const MESSAGE  = 'message';
 	public const REDIRECT = 'redirect';
@@ -28,14 +23,21 @@ class SubmissionConfirmationTypeEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'SubmissionConfirmationTypeEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Type of confirmation returned by the submission.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'MESSAGE'  => [
 				'description' => static fn () => __( 'A confirmation "message".', 'wp-graphql-gravity-forms' ),

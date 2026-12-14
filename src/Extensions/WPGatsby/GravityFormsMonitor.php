@@ -21,14 +21,16 @@ use WPGraphQL\GF\Type\WPObject\Form\Form;
 
 /**
  * Class - ActionMonitors
+ *
+ * @internal
  */
-class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
+final class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 	/**
 	 * An array of enabled actions to monitor.
 	 *
 	 * @var string[]
 	 */
-	public static array $enabled_actions;
+	private array $enabled_actions;
 
 	/**
 	 * The class constructor.
@@ -36,7 +38,7 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 	 * @param \WPGatsby\ActionMonitor\ActionMonitor $action_monitor .
 	 */
 	public function __construct( ActionMonitor $action_monitor ) {
-		self::$enabled_actions = Settings::get_enabled_actions();
+		$this->enabled_actions = Settings::get_enabled_actions();
 
 		parent::__construct( $action_monitor );
 	}
@@ -75,7 +77,7 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 	 * @param array<string,mixed> $args the action config.
 	 */
 	public function log( string $action_name, array $args ): void {
-		if ( ! in_array( $action_name, self::$enabled_actions, true ) ) {
+		if ( ! in_array( $action_name, $this->enabled_actions, true ) ) {
 			return;
 		}
 
@@ -104,6 +106,8 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 	/**
 	 * Wraps `after_update_form()` for specific gf actions.
 	 *
+	 * @internal called by `gform_post_form_duplicated`
+	 *
 	 * @param int $old_id .
 	 * @param int $new_id .
 	 */
@@ -113,6 +117,8 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 
 	/**
 	 * Triggers a Gatsby `log_action()` after a form is updated.
+	 *
+	 * @internal called by `gform_post_form_activated`, `gform_post_form_deactivated`, `gform_post_form_restored` and `gform_post_form_trashed`
 	 *
 	 * @param int $form_id .
 	 */
@@ -133,6 +139,8 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 	/**
 	 * Wraps `after_update_form()` for specific gf actions.
 	 *
+	 * @internal called by `gform_post_update_form_meta`
+	 *
 	 * @param mixed $form_meta .
 	 * @param int   $form_id The form ID.
 	 */
@@ -142,6 +150,8 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 
 	/**
 	 * Triggers either `after_create_form()` or `after_update_form()`
+	 *
+	 * @internal called by `gform_after_save_form`
 	 *
 	 * @param array<string,mixed> $form   The form array.
 	 * @param bool                $is_new Whether the form was created or updated.
@@ -156,6 +166,8 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 
 	/**
 	 * Triggers a Gatsby `log_action()` after a form is deleted.
+	 *
+	 * @internal called by `gform_after_delete_form`
 	 *
 	 * @param int $form_id .
 	 */
@@ -176,6 +188,8 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 	/**
 	 * Triggers a Gatsby `log_action()` after an entry is created.
 	 *
+	 * @internal called by `gform_after_submission`
+	 *
 	 * @param array<int|string,mixed> $entry The entry array.
 	 */
 	public function after_create_entry( array $entry ): void {
@@ -194,6 +208,8 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 
 	/**
 	 * Triggers a Gatsby `log_action()` after an entry is updated.
+	 *
+	 * @internal called by `gform_after_update_entry`
 	 *
 	 * @param array<string,mixed> $form The form array.
 	 * @param int                 $entry_id The entry ID.
@@ -215,6 +231,8 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 	/**
 	 * Wraps `after_update_entry()` for specific gf actions.
 	 *
+	 * @internal called by `gform_post_update_entry`
+	 *
 	 * @param array<int|string,mixed> $entry The entry array.
 	 */
 	public function post_update_entry( array $entry ): void {
@@ -225,6 +243,8 @@ class GravityFormsMonitor extends \WPGatsby\ActionMonitor\Monitors\Monitor {
 	 * Triggers a Gatsby `log_action()` after a draft entry is updated.
 	 *
 	 * Currently unused, as Draft Entries arent yet part of the schema.
+	 *
+	 * @internal called by `gform_incomplete_submission_post_save`
 	 *
 	 * @param array<int|string,mixed> $submission .
 	 * @param string                  $resume_token .

@@ -10,30 +10,30 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\WPObject\FormField;
 
-use WPGraphQL\GF\Type\WPObject\AbstractObject;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
  * Class - FormFieldDataPolicy
  */
-class FormFieldDataPolicy extends AbstractObject {
+final class FormFieldDataPolicy extends ObjectType {
 	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
+	 * {@inheritDoc}
 	 */
-	public static string $type = 'FormFieldDataPolicy';
+	protected static function type_name(): string {
+		return 'FormFieldDataPolicy';
+	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'The form field-specifc policies for exporting and erasing personal data.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'shouldErase'           => [
 				'type'        => 'Boolean',

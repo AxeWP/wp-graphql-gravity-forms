@@ -10,19 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Extensions\GFQuiz\Type\Enum;
 
-use WPGraphQL\GF\Type\Enum\AbstractEnum;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
 
 /**
  * Class - QuizFieldTypeEnum
  */
-class QuizFieldTypeEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'QuizFieldTypeEnum';
-
+final class QuizFieldTypeEnum extends EnumType {
 	// Individual elements.
 	public const CHECKBOX = 'checkbox';
 	public const RADIO    = 'radio';
@@ -31,14 +24,21 @@ class QuizFieldTypeEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'QuizFieldTypeEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'The Gravity Forms field type used to display the current Quiz Field.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'CHECKBOX' => [
 				'description' => static fn () => __( 'Gravity Forms `CheckboxField`.', 'wp-graphql-gravity-forms' ),

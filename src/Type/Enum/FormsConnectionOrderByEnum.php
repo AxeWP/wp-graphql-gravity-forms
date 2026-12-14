@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - FormsConnectionOrderByEnum
  */
-class FormsConnectionOrderByEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FormsConnectionOrderByEnum';
-
+final class FormsConnectionOrderByEnum extends EnumType {
 	// Individual elements.
 	public const DATE_CREATED = 'date_created';
 	public const ID           = 'id';
@@ -31,14 +26,21 @@ class FormsConnectionOrderByEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'FormsConnectionOrderByEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Type of button to be displayed. Default is TEXT.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'DATE_CREATED' => [
 				'description' => static fn () => __( 'The date the form was created.', 'wp-graphql-gravity-forms' ),

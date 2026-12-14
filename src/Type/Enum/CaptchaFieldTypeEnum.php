@@ -10,17 +10,12 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Enum;
 
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\EnumType;
+
 /**
  * Class - CaptchaFieldTypeEnum
  */
-class CaptchaFieldTypeEnum extends AbstractEnum {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'CaptchaFieldTypeEnum';
-
+final class CaptchaFieldTypeEnum extends EnumType {
 	// Individual elements.
 	public const RECAPTCHA = 'recaptcha';
 	public const SIMPLE    = 'simple_captcha';
@@ -29,14 +24,21 @@ class CaptchaFieldTypeEnum extends AbstractEnum {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected static function type_name(): string {
+		return 'CaptchaFieldTypeEnum';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	protected function get_description(): string {
 		return __( 'Type of CAPTCHA field to be used.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_values(): array {
+	protected function get_values(): array {
 		return [
 			'RECAPTCHA' => [
 				'description' => static fn () => __( 'reCAPTCHA type.', 'wp-graphql-gravity-forms' ),

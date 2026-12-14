@@ -32,13 +32,16 @@ use WPGraphQL\GF\Type\WPInterface\FieldWithPersonalData;
 use WPGraphQL\GF\Type\WPInterface\FormField;
 use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
 use WPGraphQL\GF\Utils\Utils;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\GraphQLType;
 use WPGraphQL\Registry\TypeRegistry;
 use WPGraphQL\Utils\QueryAnalyzer;
 
 /**
  * Class - FormFieldRegisty
+ *
+ * @internal
  */
-class FormFieldRegistry {
+final class FormFieldRegistry {
 	/**
 	 * Register the Form Field type to the WPGraphQL schema.
 	 *
@@ -263,7 +266,7 @@ class FormFieldRegistry {
 	 *
 	 * @return array{interfaces:string[],fields:array<string,array<string,mixed>>}
 	 */
-	public static function get_config_from_settings( GF_Field $field, array $settings ): array {
+	private static function get_config_from_settings( GF_Field $field, array $settings ): array {
 		// Every GF_field is a FormField.
 		$interfaces = [
 			FormField::get_type_name(),
@@ -312,7 +315,7 @@ class FormFieldRegistry {
 	 * @param \GF_Field $field The Gravity Forms field object.
 	 * @param string    $setting The Gravity Forms field setting key.
 	 */
-	public static function get_setting_interface_class( GF_Field $field, string $setting ): ?string {
+	private static function get_setting_interface_class( GF_Field $field, string $setting ): ?string {
 		$class = null;
 
 		$classes = GFTypeRegistry::form_field_settings();
@@ -336,7 +339,8 @@ class FormFieldRegistry {
 				break;
 		}
 
-		if ( empty( $class ) || ! property_exists( $class, 'type' ) ) {
+		// Only GraphQL types (with a type name) can be used as interfaces.
+		if ( empty( $class ) || ! is_a( $class, GraphQLType::class, true ) || ! method_exists( $class, 'get_type_name' ) ) {
 			return null;
 		}
 
@@ -348,7 +352,7 @@ class FormFieldRegistry {
 	 *
 	 * @param string $field_name The name of the field.
 	 */
-	public static function get_description( string $field_name ): string {
+	private static function get_description( string $field_name ): string {
 		// @todo Remove once these types are interfaces.
 		if ( in_array( $field_name, [ 'multi_choice', 'image_choice' ], true ) ) {
 			// translators: GF field type.
@@ -368,7 +372,7 @@ class FormFieldRegistry {
 	 *
 	 * @return array<string,array<string,mixed>> The GraphQL fields config.
 	 */
-	public static function get_fields( GF_Field $field, array $settings, $interfaces ): array {
+	private static function get_fields( GF_Field $field, array $settings, $interfaces ): array {
 		$fields = [];
 
 		/**
@@ -391,7 +395,7 @@ class FormFieldRegistry {
 	 *
 	 * @return array<string,array<string,mixed>>
 	 */
-	public static function get_field_value_fields( GF_Field $field ): array {
+	private static function get_field_value_fields( GF_Field $field ): array {
 		$fields = [];
 		if ( ! empty( $field->displayOnly ) || in_array( $field->type, [ 'html', 'page', 'section' ], true ) ) {
 			return $fields;

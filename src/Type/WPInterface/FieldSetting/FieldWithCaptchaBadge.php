@@ -15,14 +15,7 @@ use WPGraphQL\GF\Type\Enum\CaptchaFieldBadgePositionEnum;
 /**
  * Class - FieldWithCaptchaBadge
  */
-class FieldWithCaptchaBadge extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithCaptchaBadgeSetting';
-
+final class FieldWithCaptchaBadge extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,7 +26,14 @@ class FieldWithCaptchaBadge extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithCaptchaBadgeSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'captchaBadgePosition' => [
 				'type'        => CaptchaFieldBadgePositionEnum::get_type_name(),

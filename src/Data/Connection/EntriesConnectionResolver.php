@@ -32,9 +32,11 @@ use WPGraphQL\GF\Utils\Utils;
 /**
  * Class - EntriesConnectionResolver
  *
+ * @internal
+ *
  * @extends \WPGraphQL\Data\Connection\AbstractConnectionResolver<\GF_Query>
  */
-class EntriesConnectionResolver extends AbstractConnectionResolver {
+final class EntriesConnectionResolver extends AbstractConnectionResolver {
 	/**
 	 * Offset index.
 	 *
@@ -237,17 +239,6 @@ class EntriesConnectionResolver extends AbstractConnectionResolver {
 		$can_view = current_user_can( 'gravityforms_view_entries' ) || current_user_can( 'gform_full_access' );
 
 		$queried_form_ids = $this->get_query_args()['form_ids'];
-
-		/**
-		 * Filter to control whether the user should be allowed to view entries.
-		 *
-		 * @since 0.10.0
-		 * @deprecated 0.13.5 Use `graphql_gf_can_view_form_entries` instead. Will be removed in the next breaking release.
-		 *
-		 * @param bool      $can_view_entries Whether the current user should be allowed to view form entries.
-		 * @param int|int[] $form_ids         The IDs of the forms being queried, or `0` for every form.
-		 */
-		$can_view = apply_filters_deprecated( 'graphql_gf_can_view_entries', [ $can_view, $queried_form_ids ], '0.13.5', 'graphql_gf_can_view_form_entries' );
 
 		// Without `where.formIds`, the connection queries the entries of every form.
 		$form_ids = array_map( 'intval', $queried_form_ids ?: GFFormsModel::get_form_ids( null, null ) );

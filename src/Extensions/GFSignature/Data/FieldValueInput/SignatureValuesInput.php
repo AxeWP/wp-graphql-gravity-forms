@@ -16,8 +16,10 @@ use WPGraphQL\GF\Data\FieldValueInput\ValueInput;
 
 /**
  * Class - SignatureValuesInput
+ *
+ * @internal
  */
-class SignatureValuesInput extends ValueInput {
+final class SignatureValuesInput extends ValueInput {
 	/**
 	 * {@inheritDoc}
 	 *

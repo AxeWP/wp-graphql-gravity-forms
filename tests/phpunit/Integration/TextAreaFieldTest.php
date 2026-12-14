@@ -26,11 +26,10 @@ class TextAreaFieldTest extends FormFieldTestCase implements FormFieldTestCaseIn
 	 *
 	 * @see https://github.com/AxeWP/wp-graphql-gravity-forms/issues/574
 	 *
-	 * @dataProvider textarea_height_provider
-	 *
 	 * @param array<string,string> $stored   The properties stored on the field.
 	 * @param ?string              $expected The expected enum value.
 	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'textarea_height_provider' )]
 	public function testTextareaHeight( array $stored, ?string $expected ): void {
 		$types  = [ 'textarea', 'post_content', 'post_excerpt' ];
 		$fields = [];

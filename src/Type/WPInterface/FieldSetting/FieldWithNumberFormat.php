@@ -15,14 +15,7 @@ use WPGraphQL\GF\Type\Enum\NumberFieldFormatEnum;
 /**
  * Class - FieldWithNumberFormat
  */
-class FieldWithNumberFormat extends AbstractFieldSetting {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'GfFieldWithNumberFormatSetting';
-
+final class FieldWithNumberFormat extends AbstractFieldSetting {
 	/**
 	 * The name of GF Field Setting
 	 *
@@ -33,7 +26,14 @@ class FieldWithNumberFormat extends AbstractFieldSetting {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	protected static function type_name(): string {
+		return 'GfFieldWithNumberFormatSetting';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function get_fields(): array {
 		return [
 			'numberFormat' => [
 				'type'        => NumberFieldFormatEnum::get_type_name(),

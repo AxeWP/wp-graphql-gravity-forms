@@ -12,6 +12,7 @@
 	"files": [
 		"src",
 		"vendor",
+		"vendor-prefixed",
 		"activation.php",
 		"deactivation.php",
 		"LICENSE",

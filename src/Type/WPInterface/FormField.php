@@ -14,43 +14,30 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Type\WPInterface;
 
 use GraphQL\Error\UserError;
-use WPGraphQL\GF\Interfaces\TypeWithInterfaces;
 use WPGraphQL\GF\Type\Enum\FormFieldTypeEnum;
 use WPGraphQL\GF\Type\Enum\FormFieldVisibilityEnum;
-use WPGraphQL\GF\Type\WPInterface\AbstractInterface;
 use WPGraphQL\GF\Utils\Utils;
-use WPGraphQL\Registry\TypeRegistry;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\InterfaceType;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
+use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Traits\TypeResolverTrait;
 
 /**
  * Class - FormField
  */
-class FormField extends AbstractInterface implements TypeWithInterfaces {
-	/**
-	 * Type registered in WPGraphQL.
-	 *
-	 * @var string
-	 */
-	public static string $type = 'FormField';
+final class FormField extends InterfaceType implements TypeWithInterfaces {
+	use TypeResolverTrait;
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_type_config( ?TypeRegistry $type_registry = null ): array {
-		$config = parent::get_type_config( $type_registry );
-
-		$config['interfaces'] = static::get_interfaces();
-
-		if ( null !== $type_registry ) {
-			$config['resolveType'] = static::resolve_type( $type_registry );
-		}
-
-		return $config;
+	protected static function type_name(): string {
+		return 'FormField';
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_interfaces(): array {
+	public function get_interfaces(): array {
 		return [
 			'Node',
 		];
@@ -59,14 +46,14 @@ class FormField extends AbstractInterface implements TypeWithInterfaces {
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_description(): string {
+	protected function get_description(): string {
 		return __( 'Gravity Forms field.', 'wp-graphql-gravity-forms' );
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
-	public static function get_fields(): array {
+	public function get_fields(): array {
 		return [
 			'displayOnly'                => [
 				'type'        => 'Boolean',
@@ -117,30 +104,28 @@ class FormField extends AbstractInterface implements TypeWithInterfaces {
 	}
 
 	/**
-	 * Resolves the interface to the GraphQL type.
+	 * {@inheritDoc}
 	 *
-	 * @param \WPGraphQL\Registry\TypeRegistry $type_registry The WPGraphQL type registry.
+	 * @throws \GraphQL\Error\UserError If the type cannot be resolved.
 	 */
-	public static function resolve_type( TypeRegistry $type_registry ): callable {
-		return static function ( $value ) use ( $type_registry ) {
-			$possible_types    = Utils::get_registered_form_field_types();
-			$possible_subtypes = Utils::get_possible_form_field_child_types( $value->type );
+	protected function get_resolved_type_name( $value ): string {
+		$possible_types    = Utils::get_registered_form_field_types();
+		$possible_subtypes = Utils::get_possible_form_field_child_types( $value->type );
 
-			if ( isset( $possible_subtypes[ $value->inputType ] ) ) {
-				return $possible_subtypes[ $value->inputType ];
-			}
+		if ( isset( $possible_subtypes[ $value->inputType ] ) ) {
+			return $possible_subtypes[ $value->inputType ];
+		}
 
-			if ( isset( $possible_types[ $value->type ] ) ) {
-				return $type_registry->get_type( $possible_types[ $value->type ] );
-			}
+		if ( isset( $possible_types[ $value->type ] ) ) {
+			return $possible_types[ $value->type ];
+		}
 
-			throw new UserError(
-				sprintf(
-				/* translators: %s: GF field type */
-					esc_html__( 'The "%s" Gravity Forms field type is not (yet) supported by the schema.', 'wp-graphql-gravity-forms' ),
-					esc_html( $value->type )
-				)
-			);
-		};
+		throw new UserError(
+			sprintf(
+			/* translators: %s: GF field type */
+				esc_html__( 'The "%s" Gravity Forms field type is not (yet) supported by the schema.', 'wp-graphql-gravity-forms' ),
+				esc_html( $value->type )
+			)
+		);
 	}
 }

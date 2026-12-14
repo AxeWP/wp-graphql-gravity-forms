@@ -14,8 +14,10 @@ use WPGraphQL_Settings_API;
 
 /**
  * Class - Settings
+ *
+ * @internal
  */
-class Settings {
+final class Settings {
 	/**
 	 * An instance of the Settings API.
 	 *
@@ -54,7 +56,7 @@ class Settings {
 	/**
 	 * Gets an instance of the WPGraphQL settings api.
 	 */
-	public static function get_settings_api(): WPGraphQL_Settings_API {
+	private static function get_settings_api(): WPGraphQL_Settings_API {
 		if ( ! isset( self::$settings_api ) ) {
 			self::$settings_api = new WPGraphQL_Settings_API();
 		}
@@ -64,6 +66,8 @@ class Settings {
 
 	/**
 	 * Registers settings to enable/disable action monitoring to Settings>GatsbyJS.
+	 *
+	 * @internal called by `admin_init`
 	 */
 	public static function register_settings(): void {
 		$settings_api = self::get_settings_api();
@@ -114,16 +118,5 @@ class Settings {
 		 * @param string[] $enabled_actions. An array of enabled actions.
 		 */
 		return apply_filters( 'graphql_gf_gatsby_enabled_actions', array_values( $enabled_actions ) ?: [] );
-	}
-
-	/**
-	 * Checks whether a specific Gravity Forms action is being monitored.
-	 *
-	 * @param string $action_name the name of the action triggering.
-	 */
-	public static function is_action_enabled( string $action_name ): bool {
-		$enabled_actions = self::get_enabled_actions();
-
-		return ! empty( $enabled_actions ) && in_array( $action_name, $enabled_actions, true );
 	}
 }
