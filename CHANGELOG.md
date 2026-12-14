@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.14.0](https://github.com/AxeWP/wp-graphql-gravity-forms/compare/v0.13.5...v0.14.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* migrate to axewp-common and the AxeWP plugin scaffold ([#625](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/625))
+* drop support for Gravity Forms < 3.0.3 ([#624](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/624))
+* bump min PHP 8.2, WordPress 6.9 and WPGraphQL 2.21.1 ([#622](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/622))
+
+### Features
+
+* bump min PHP 8.2, WordPress 6.9 and WPGraphQL 2.21.1 ([#622](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/622)) ([5a00fca](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/5a00fca623f6b4b5063363f83759f8b4a46fddc7))
+* drop support for Gravity Forms &lt; 3.0.3 ([#624](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/624)) ([3de1abd](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/3de1abd6284ae5559b6cb21d034c6a185649f0c8))
+
+
+### Miscellaneous Chores
+
+* **deps:** bump the github-actions-updates group with 2 updates ([#628](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/628)) ([f703fee](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/f703fee0f9bfe0f8e1abe65d895316e6d9e3f81c))
+
+
+### Code Refactoring
+
+* migrate to axewp-common and the AxeWP plugin scaffold ([#625](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/625)) ([d17e8c8](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/d17e8c8dc571ad6b916272e3f62d70c433825a92))
+
 ## [Unreleased]
 
 - feat!: bump minimum required WordPress version to 6.9, PHP version to 8.2, Gravity Forms to 3.0.3, and WPGraphQL version to 2.21.1.

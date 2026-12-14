@@ -8,7 +8,7 @@
  * Author URI: https://axepress.dev
  * Update URI: https://github.com/axewp/wp-graphql-gravity-forms/releases
  * x-release-please-start-version
- * Version: 0.13.5
+ * Version: 0.14.0
  * x-release-please-end
  * Text Domain: wp-graphql-gravity-forms
  * Domain Path: /languages
@@ -42,7 +42,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function constants(): void {
 	// Plugin version.
 	if ( ! defined( 'WPGRAPHQL_GF_VERSION' ) ) {
-		define( 'WPGRAPHQL_GF_VERSION', '0.13.5' ); // x-release-please-version.
+		define( 'WPGRAPHQL_GF_VERSION', '0.14.0' ); // x-release-please-version.
 	}
 
 	// Plugin Folder Path.
