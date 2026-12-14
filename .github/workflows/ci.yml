@@ -3,13 +3,12 @@ name: CI
 on:
   push:
     branches:
-      - develop
       - main
   pull_request:
     branches:
-      - develop
       - main
       - release/**
+      - release-**
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
