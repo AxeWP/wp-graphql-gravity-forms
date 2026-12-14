@@ -71,7 +71,7 @@
 	"require": {
 		"php": ">=8.2",
 		"axepress/axewp-common": "^0.5.0",
-		"yahnis-elsts/plugin-update-checker": "^5.6"
+		"yahnis-elsts/plugin-update-checker": "^6.0"
 	},
 	"require-dev": {
 		"axepress/wp-graphql-cs": "^2.1.0",
