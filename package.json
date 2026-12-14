@@ -14,7 +14,7 @@
 		"vendor",
 		"activation.php",
 		"deactivation.php",
-		"LICENSE",
+		"LICENSE.md",
 		"README.md",
 		"readme.txt",
 		"wp-graphql-gravity-forms.php"

@@ -6,3 +6,6 @@ vendor-prefixed
 CHANGELOG.md
 package-lock.json
 composer.lock
+
+# Keep the license text verbatim.
+LICENSE.md

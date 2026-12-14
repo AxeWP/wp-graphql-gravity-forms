@@ -1,0 +1,22 @@
+{
+	"$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+	"packages": {
+		".": {
+			"release-type": "php",
+			"changelog-path": "CHANGELOG.md",
+			"include-v-in-tag": true,
+			"bump-minor-pre-major": true,
+			"bump-patch-for-minor-pre-major": true,
+			"extra-files": [
+				{
+					"type": "generic",
+					"path": "wp-graphql-gravity-forms.php"
+				},
+				{
+					"type": "generic",
+					"path": "readme.txt"
+				}
+			]
+		}
+	}
+}
