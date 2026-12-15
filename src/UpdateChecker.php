@@ -66,8 +66,7 @@ final class UpdateChecker implements Registrable {
 	 * @return bool|null
 	 */
 	public function disable_autoupdates( $update, $item ) {
-		// Bail early while respecting user filters.
-		if ( isset( $item->slug ) && 'wp-graphql-gravity-forms' === $item->slug ) {
+		if ( isset( $item->slug ) && 'wp-graphql-gravity-forms' === $item->slug && ! empty( $item->new_version ) && self::is_breaking_release( (string) $item->new_version ) ) {
 			return false;
 		}
 
@@ -88,11 +87,7 @@ final class UpdateChecker implements Registrable {
 		}
 		$new_version = $response->new_version;
 
-		$current_version_parts = explode( '.', WPGRAPHQL_GF_VERSION );
-		$new_version_parts     = explode( '.', $new_version );
-
-		// Return early if user is moving to minor release.
-		if ( version_compare( $current_version_parts[0] . '.' . $current_version_parts[1], $new_version_parts[0] . '.' . $new_version_parts[1], '=' ) ) {
+		if ( ! self::is_breaking_release( $new_version ) ) {
 			return;
 		}
 
@@ -100,5 +95,17 @@ final class UpdateChecker implements Registrable {
 		$message = sprintf( __( '<strong>Warning!</strong> Version %s may contain breaking changes. Please review the <a href="https://github.com/axewp/wp-graphql-gravity-forms/releases" target="_blank">release notes</a> before upgrading.', 'wp-graphql-gravity-forms' ), $new_version );
 
 		echo '</p></div><div class="notice inline notice-error notice-alt"><p>' . wp_kses_post( $message );
+	}
+
+	/**
+	 * Whether the version is a breaking release, i.e. its major or minor version differs from the installed one.
+	 *
+	 * @param string $new_version The version of the update.
+	 */
+	private static function is_breaking_release( string $new_version ): bool {
+		$current_version_parts = explode( '.', WPGRAPHQL_GF_VERSION );
+		$new_version_parts     = explode( '.', $new_version );
+
+		return ! version_compare( $current_version_parts[0] . '.' . $current_version_parts[1], $new_version_parts[0] . '.' . $new_version_parts[1], '=' );
 	}
 }
