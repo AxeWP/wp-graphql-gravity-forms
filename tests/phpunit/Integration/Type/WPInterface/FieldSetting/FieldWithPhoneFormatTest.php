@@ -73,7 +73,7 @@ class FieldWithPhoneFormatTest extends GFGraphQLTestCase {
 						nodes {
 							... on PhoneField {
 								phoneFormatType
-								_phoneFormatExperimental {
+								phoneFormat {
 									label
 									type
 									mask
@@ -95,7 +95,7 @@ class FieldWithPhoneFormatTest extends GFGraphQLTestCase {
 		$field = $response['data']['gfForm']['formFields']['nodes'][0];
 		$this->assertSame( $expected, $field['phoneFormatType'] );
 
-		$properties = $field['_phoneFormatExperimental'];
+		$properties = $field['phoneFormat'];
 		$this->assertNotEmpty( $properties['label'] );
 		unset( $properties['label'] );
 
@@ -184,8 +184,7 @@ class FieldWithPhoneFormatTest extends GFGraphQLTestCase {
 						nodes {
 							... on PhoneField {
 								phoneFormatType
-								phoneFormat
-								_phoneFormatExperimental {
+								phoneFormat {
 									type
 									label
 									mask
@@ -206,8 +205,7 @@ class FieldWithPhoneFormatTest extends GFGraphQLTestCase {
 
 		$field = $response['data']['gfForm']['formFields']['nodes'][0];
 		$this->assertSame( $expected, $field['phoneFormatType'] );
-		$this->assertSame( $expected, $field['phoneFormat'] );
-		$this->assertSame( [ 'type' => $expected ] + $custom_format, $field['_phoneFormatExperimental'] );
+		$this->assertSame( [ 'type' => $expected ] + $custom_format, $field['phoneFormat'] );
 
 		// Unsupported formats should explain how to add them.
 		$debug_messages = wp_json_encode( array_column( $response['extensions']['debug'] ?? [], 'message' ) );
