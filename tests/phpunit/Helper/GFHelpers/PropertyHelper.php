@@ -44,7 +44,7 @@ class PropertyHelper extends GFHelpers {
 	}
 
 	public function borderWidth( $value = null ) {
-		return ! empty( $value ) ? $value : $this->dummy->number( 0, 3 );
+		return ! empty( $value ) ? $value : '2';
 	}
 
 	public function boxWidth( $value = null ) {

@@ -17,6 +17,16 @@ use Tests\WPGraphQL\TestCase\WPGraphQLUnitTestCase;
 abstract class TestCase extends WPGraphQLUnitTestCase {
 	/**
 	 * {@inheritDoc}
+	 */
+	public function setUp(): void {
+		parent::setUp();
+
+		// Build the schema in the test, so the type classes it covers run there.
+		$this->clearSchema();
+	}
+
+	/**
+	 * {@inheritDoc}
 	 *
 	 * Prevents wp-phpunit failures with PHPUnit 11.5.
 	 *

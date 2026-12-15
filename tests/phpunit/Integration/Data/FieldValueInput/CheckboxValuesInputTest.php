@@ -1,0 +1,138 @@
+<?php
+/**
+ * Tests the CheckboxValuesInput class.
+ *
+ * @package Tests\WPGraphQL\GF\Integration\Data\FieldValueInput
+ */
+
+namespace Tests\WPGraphQL\GF\Integration\Data\FieldValueInput;
+
+use GFAPI;
+use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
+use WPGraphQL\GF\Data\FieldValueInput\CheckboxValuesInput;
+
+/**
+ * Class - CheckboxValuesInputTest
+ */
+#[CoversClass( CheckboxValuesInput::class )]
+class CheckboxValuesInputTest extends GFGraphQLTestCase {
+	/**
+	 * {@inheritDoc}
+	 */
+	public function setUp(): void {
+		parent::setUp();
+
+		wp_set_current_user( $this->admin->ID );
+	}
+
+	/**
+	 * Tests that checkboxes use the price of the selected choice.
+	 */
+	public function testCheckboxPrice(): void {
+		$form_id = $this->create_form_with_fields(
+			[
+				'OptionField',
+				[
+					'inputType'  => 'checkbox',
+					'isRequired' => false,
+					'choices'    => [
+						[
+							'text'  => 'Small',
+							'value' => 'small',
+							'price' => '$1.00',
+						],
+						[
+							'text'  => 'Large',
+							'value' => 'large',
+							'price' => '$5.00',
+						],
+					],
+					'inputs'     => [
+						[
+							'id'    => '1.1',
+							'label' => 'Small',
+						],
+						[
+							'id'    => '1.2',
+							'label' => 'Large',
+						],
+					],
+				],
+			]
+		);
+
+		$actual = $this->submit_form(
+			$form_id,
+			[
+				[
+					'id'             => 1,
+					'checkboxValues' => [
+						[
+							'inputId' => 1.2,
+							'value'   => 'large',
+						],
+					],
+				],
+			]
+		);
+
+		$this->assertEmpty( $actual['errors'] );
+
+		$entry = GFAPI::get_entry( $actual['entry']['databaseId'] );
+		$this->assertSame( 'large|5', $entry['1.2'] );
+	}
+
+	/**
+	 * Tests that a checkbox value for an input the field doesn't have fails the mutation.
+	 */
+	public function testUnknownInputIdIsRejected(): void {
+		$form_id = $this->create_form(
+			[
+				'fields' => [
+					[
+						'id'      => 1,
+						'type'    => 'checkbox',
+						'label'   => 'Checkboxes',
+						'choices' => [
+							[
+								'text'  => 'One',
+								'value' => 'one',
+							],
+						],
+						'inputs'  => [
+							[
+								'id'    => '1.1',
+								'label' => 'One',
+							],
+						],
+					],
+				],
+			]
+		);
+
+		$actual = $this->graphql(
+			[
+				'query'     => 'mutation( $input: SubmitGfFormInput! ) { submitGfForm( input: $input ) { entry { id } } }',
+				'variables' => [
+					'input' => [
+						'id'          => $form_id,
+						'fieldValues' => [
+							[
+								'id'             => 1,
+								'checkboxValues' => [
+									[
+										'inputId' => 1.9,
+										'value'   => 'one',
+									],
+								],
+							],
+						],
+					],
+				],
+			]
+		);
+
+		$this->assertSame( 'Field 1 has no input with an id of 1.9.', $actual['errors'][0]['message'] ?? null );
+	}
+}

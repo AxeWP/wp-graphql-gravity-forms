@@ -55,10 +55,9 @@ class FormFieldTestCase extends GFGraphQLTestCase {
 	protected $value;
 
 	/**
-	 * Set up.
+	 * {@inheritDoc}
 	 */
 	public function setUp(): void {
-		// Before...
 		$this->is_draft = false;
 
 		parent::setUp();
@@ -90,22 +89,18 @@ class FormFieldTestCase extends GFGraphQLTestCase {
 		if ( $this->test_draft ) {
 			$this->draft_token = $this->createDraftEntry();
 		}
-
-		$this->clearSchema();
 	}
 
 	/**
-	 * Run after each test.
+	 * {@inheritDoc}
 	 */
 	public function tearDown(): void {
-		// Your tear down methods here.
 		$this->factory->entry->delete( $this->entry_id );
 		$this->factory->draft_entry->delete( $this->draft_token );
 		$this->factory->form->delete( $this->form_id );
 		GFFormsModel::set_current_lead( null );
 		unset( $_POST );
 
-		// Then...
 		parent::tearDown();
 	}
 
