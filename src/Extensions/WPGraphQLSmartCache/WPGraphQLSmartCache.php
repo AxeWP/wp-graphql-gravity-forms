@@ -10,10 +10,13 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Extensions\WPGraphQLSmartCache;
 
+use GFAPI;
 use WPGraphQL\GF\Data\Loader\DraftEntriesLoader;
 use WPGraphQL\GF\Data\Loader\EntriesLoader;
+use WPGraphQL\GF\Data\Loader\EntryNotesLoader;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
 use WPGraphQL\GF\Type\WPObject\Entry\DraftEntry;
+use WPGraphQL\GF\Type\WPObject\Entry\EntryNote;
 use WPGraphQL\GF\Type\WPObject\Entry\SubmittedEntry;
 use WPGraphQL\GF\Type\WPObject\Form\Form;
 use WPGraphQL\GF\Vendor\AxeWP\Common\Contracts\Interfaces\Registrable;
@@ -45,7 +48,7 @@ final class WPGraphQLSmartCache implements Registrable {
 	}
 
 	/**
-	 * Purges the cached queries of forms and entries when they change.
+	 * Purges the cached queries of forms, entries and entry notes when they change.
 	 *
 	 * @internal called by `graphql_cache_invalidation_init`
 	 *
@@ -54,6 +57,7 @@ final class WPGraphQLSmartCache implements Registrable {
 	public function register_purge_hooks( $invalidation ): void {
 		$this->register_form_hooks( $invalidation );
 		$this->register_entry_hooks( $invalidation );
+		$this->register_entry_note_hooks( $invalidation );
 	}
 
 	/**
@@ -116,5 +120,44 @@ final class WPGraphQLSmartCache implements Registrable {
 
 		add_action( 'gform_incomplete_submission_post_save', static fn ( $submission, $resume_token ) => $purge_draft_entry( $resume_token ), 10, 2 );
 		add_action( 'graphql_gf_after_delete_draft_entry', $purge_draft_entry );
+	}
+
+	/**
+	 * Purges the cached queries of an entry note when it changes.
+	 *
+	 * @param \WPGraphQL\SmartCache\Cache\Invalidation $invalidation The Smart Cache invalidation instance.
+	 */
+	private function register_entry_note_hooks( $invalidation ): void {
+		$purge_note = static function ( $note_id ) use ( $invalidation ): void {
+			$event = 'gravityforms_entry_note_updated';
+
+			$invalidation->purge_nodes( EntryNotesLoader::$name, absint( $note_id ), $event );
+			$invalidation->purge( 'list:' . strtolower( EntryNote::get_type_name() ), $event );
+		};
+
+		// New notes aren't tracked by the queries of their entry.
+		add_action(
+			'gform_post_note_added',
+			static function ( $note_id, $entry_id ) use ( $invalidation, $purge_note ): void {
+				$purge_note( $note_id );
+				$invalidation->purge_nodes( EntriesLoader::$name, absint( $entry_id ), 'gravityforms_entry_note_updated' );
+			},
+			10,
+			2
+		);
+		add_action( 'graphql_gf_after_update_entry_note', $purge_note );
+		add_action( 'gform_pre_note_deleted', $purge_note );
+
+		// Deleting an entry removes its notes without firing `gform_pre_note_deleted`.
+		add_action(
+			'gform_delete_entry',
+			static function ( $entry_id ) use ( $purge_note ): void {
+				$notes = GFAPI::get_notes( [ 'entry_id' => absint( $entry_id ) ] );
+
+				foreach ( is_array( $notes ) ? $notes : [] as $note ) {
+					$purge_note( $note->id );
+				}
+			}
+		);
 	}
 }

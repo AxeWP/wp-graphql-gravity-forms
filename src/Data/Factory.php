@@ -16,14 +16,17 @@ use GraphQL\Deferred;
 use GraphQL\Type\Definition\ResolveInfo;
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Data\Connection\EntriesConnectionResolver;
+use WPGraphQL\GF\Data\Connection\EntryNotesConnectionResolver;
 use WPGraphQL\GF\Data\Connection\FormFieldsConnectionResolver;
 use WPGraphQL\GF\Data\Connection\FormsConnectionResolver;
 use WPGraphQL\GF\Data\Loader\DraftEntriesLoader;
 use WPGraphQL\GF\Data\Loader\EntriesLoader;
+use WPGraphQL\GF\Data\Loader\EntryNotesLoader;
 use WPGraphQL\GF\Data\Loader\FormFieldsLoader;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
 use WPGraphQL\GF\Model;
 use WPGraphQL\GF\Type\WPObject\Entry\DraftEntry;
+use WPGraphQL\GF\Type\WPObject\Entry\EntryNote;
 use WPGraphQL\GF\Type\WPObject\Entry\SubmittedEntry;
 use WPGraphQL\GF\Type\WPObject\Form\Form;
 
@@ -43,6 +46,7 @@ final class Factory {
 	public static function register_loader_classes( array $loaders ): array {
 		$loaders[ DraftEntriesLoader::$name ] = DraftEntriesLoader::class;
 		$loaders[ EntriesLoader::$name ]      = EntriesLoader::class;
+		$loaders[ EntryNotesLoader::$name ]   = EntryNotesLoader::class;
 		$loaders[ FormsLoader::$name ]        = FormsLoader::class;
 		$loaders[ FormFieldsLoader::$name ]   = FormFieldsLoader::class;
 
@@ -69,6 +73,9 @@ final class Factory {
 				break;
 			case is_a( $node, Model\DraftEntry::class ):
 				$type = DraftEntry::get_type_name();
+				break;
+			case is_a( $node, Model\EntryNote::class ):
+				$type = EntryNote::get_type_name();
 				break;
 		}
 
@@ -172,6 +179,32 @@ final class Factory {
 	 */
 	public static function resolve_entries_connection( $source, array $args, AppContext $context, ResolveInfo $info ) {
 		$resolver = new EntriesConnectionResolver( $source, $args, $context, $info );
+
+		return $resolver->get_connection();
+	}
+
+	/**
+	 * Resolves an entry note by its database ID.
+	 *
+	 * @param int                   $id      The note database ID.
+	 * @param \WPGraphQL\AppContext $context The AppContext.
+	 */
+	public static function resolve_entry_note( $id, AppContext $context ): ?Deferred {
+		return $context->get_loader( EntryNotesLoader::$name )->load_deferred( $id );
+	}
+
+	/**
+	 * Wrapper for the EntryNotesConnectionResolver.
+	 *
+	 * @param mixed                                $source  The source.
+	 * @param array<string,mixed>                  $args    The GraphQL args.
+	 * @param \WPGraphQL\AppContext                $context The AppContext.
+	 * @param \GraphQL\Type\Definition\ResolveInfo $info    The ResolveInfo.
+	 *
+	 * @return \GraphQL\Deferred
+	 */
+	public static function resolve_entry_notes_connection( $source, array $args, AppContext $context, ResolveInfo $info ) {
+		$resolver = new EntryNotesConnectionResolver( $source, $args, $context, $info );
 
 		return $resolver->get_connection();
 	}

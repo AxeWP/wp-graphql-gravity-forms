@@ -88,6 +88,7 @@ final class TypeRegistry implements Registrable {
 			Enum\DateFieldTypeEnum::class,
 			Enum\DraftEntryIdTypeEnum::class,
 			Enum\EntryIdTypeEnum::class,
+			Enum\EntryNoteIdTypeEnum::class,
 			Enum\EntryStatusEnum::class,
 			Enum\EntryTransactionTypeEnum::class,
 			Enum\EntryTypeEnum::class,
@@ -239,6 +240,7 @@ final class TypeRegistry implements Registrable {
 			WPObject\Order\OrderSummary::class,
 			// Entries.
 			WPObject\Entry\DraftEntry::class,
+			WPObject\Entry\EntryNote::class,
 			WPObject\Entry\SubmittedEntry::class,
 			// Forms.
 			WPObject\Form\Form::class,
@@ -464,6 +466,7 @@ final class TypeRegistry implements Registrable {
 	private function connections(): array {
 		$classes_to_register = [
 			Connection\EntriesConnection::class,
+			Connection\EntryNotesConnection::class,
 			Connection\FormsConnection::class,
 			Connection\FormFieldsConnection::class,
 		];
@@ -485,12 +488,15 @@ final class TypeRegistry implements Registrable {
 	 */
 	private function mutations(): array {
 		$classes_to_register = [
+			Mutation\CreateEntryNote::class,
 			Mutation\DeleteDraftEntry::class,
 			Mutation\DeleteEntry::class,
+			Mutation\DeleteEntryNote::class,
 			Mutation\SubmitDraftEntry::class,
 			Mutation\SubmitForm::class,
 			Mutation\UpdateDraftEntry::class,
 			Mutation\UpdateEntry::class,
+			Mutation\UpdateEntryNote::class,
 		];
 
 		/**

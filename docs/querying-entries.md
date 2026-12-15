@@ -134,6 +134,26 @@ Submitted entries that include a [Quiz Field](https://docs.gravityforms.com/quiz
 }
 ```
 
+### Entry Notes
+
+Submitted entries return their notes with `GfSubmittedEntry.notes`, oldest first. `gfEntryNotes` lists the notes of any entry, and `gfEntryNote` returns a single note. Notes are added, changed and deleted with the `createGfEntryNote`, `updateGfEntryNote` and `deleteGfEntryNote` mutations.
+
+#### Example Query
+
+```graphql
+{
+  gfSubmittedEntry(id: 2977, idType: DATABASE_ID) {
+    notes(where: { noteType: "user" }) {
+      nodes {
+        dateCreated
+        userName
+        value
+      }
+    }
+  }
+}
+```
+
 ## Get a Single Draft Entry
 
 [Draft entries](https://docs.gravityforms.com/database-storage-structure-reference/#wp-gf-draft-submissions) can be queried directly with `gfDraftEntry` or as part of `gfEntry` . The query is similar to [querying `GfSubmittedEntry` objects](#get-a-single-entry).
@@ -259,6 +279,8 @@ Coming soon 🤫
 This plugin respects Gravity Forms default access permissions.
 
 That means by default logged-in users may access their own individual submitted entries, while users with either the `gravityforms_view_entries` or `gform_full_access` capabilities can view others submitted entries and query for lists of entries.
+
+Entry notes require the `gravityforms_view_entry_notes` capability to view, and `gravityforms_edit_entry_notes` to add, change or delete. Use the [`graphql_gf_can_view_entry_notes`](actions-and-filters.md#graphql_gf_can_view_entry_notes) filter to change who can view them.
 
 By default, Gravity Forms does not limit permissions for accessing draft entries, as an entry-specific `resumeToken` is used to provide access.
 

@@ -5,6 +5,7 @@
 - [`graphql_gf_init`](#graphql_gf_init)
 - [`graphql_gf_after_delete_draft_entry`](#graphql_gf_after_delete_draft_entry)
 - [`graphql_gf_after_register_types`](#graphql_gf_after_register_types)
+- [`graphql_gf_after_update_entry_note`](#graphql_gf_after_update_entry_note)
 - [`graphql_gf_before_register_types`](#graphql_gf_before_register_types)
 - [`graphql_gf_after_register_form_field`](#graphql_gf_after_register_form_field)
 - [`graphql_gf_after_register_form_field_object`](#graphql_gf_after_register_form_field_object)
@@ -36,6 +37,19 @@ Fires after plugin registers types to the GraphQL schema (on `graphql_init`).
 ```php
 do_action( 'graphql_gf_after_register_types' );
 ```
+
+### `graphql_gf_after_update_entry_note`
+
+Fires after an entry note is updated with the `updateGfEntryNote` mutation. Gravity Forms doesn't have an action for note updates.
+
+```php
+do_action( 'graphql_gf_after_update_entry_note', int $note_id, array $note );
+```
+
+#### Parameters
+
+- **`$note_id`** _(int)_ : The ID of the updated note.
+- **`$note`** _(array<string,mixed>)_ : The note properties that were updated.
 
 ### `graphql_gf_before_register_types`
 
@@ -90,7 +104,9 @@ do_action( 'graphql_gf_after_register_form_field_object_' . $field->graphql_sing
 
 - [`graphql_gf_can_view_draft_entries`](#graphql_gf_can_view_draft_entries)
 - [`graphql_gf_can_view_form_entries`](#graphql_gf_can_view_form_entries)
+- [`graphql_gf_can_view_entry_notes`](#graphql_gf_can_view_entry_notes)
 - [`graphql_gf_entries_connection_query_args`](#graphql_gf_entries_connection_query_args)
+- [`graphql_gf_entry_notes_connection_query_args`](#graphql_gf_entry_notes_connection_query_args)
 - [`graphql_gf_field_value_input_class`](#graphql_gf_field_value_input_class)
 - [`graphql_gf_field_value_input_args`](#graphql_gf_field_value_input_args)
 - [`graphql_gf_field_value_input_name`](#graphql_gf_field_value_input_name)
@@ -162,6 +178,22 @@ add_filter(
 - **`$form_id`** _(int)_ : The form ID.
 - **`$entry`** _(?array)_ : The Gravity Forms entry data array, or `null` when checking the form's entries as a whole.
 
+### `graphql_gf_can_view_entry_notes`
+
+Filter to control whether the user should be allowed to view an entry note.
+
+Like the Gravity Forms REST API, notes are only gated by the `gravityforms_view_entry_notes` capability, not by whether the user can view the entry: `gfEntryNotes` returns the notes of every entry, including entries hidden with [`graphql_gf_can_view_form_entries`](#graphql_gf_can_view_form_entries). Use this filter with the `$entry_id` to restrict notes per form or entry.
+
+```php
+apply_filters( 'graphql_gf_can_view_entry_notes', bool $can_view, int $entry_id, array $note );
+```
+
+#### Parameters
+
+- **`$can_view`** _(bool)_ : Whether the user can view the note. By default, this is any user with the `gravityforms_view_entry_notes` or `gform_full_access` capabilities.
+- **`$entry_id`** _(int)_ : The ID of the entry the note belongs to.
+- **`$note`** _(array<string,mixed>)_ : The Gravity Forms note data.
+
 ### `graphql_gf_entries_connection_query_args`
 
 Filter the Submitted Entry's $query_args to allow folks to customize queries programmatically.
@@ -174,6 +206,19 @@ apply_filters( 'graphql_gf_entries_connection_query_args', array $query_args, \W
 
 - **`$query_args`** _(array<string,mixed>)_ : The query args that will be passed to `GF_Query`.
 - **`$resolver`** _(WPGraphQL\GF\Data\Connection\EntriesConnectionResolver)_ : The resolver object.
+
+### `graphql_gf_entry_notes_connection_query_args`
+
+Filter the query args used to fetch entry notes.
+
+```php
+apply_filters( 'graphql_gf_entry_notes_connection_query_args', array $query_args, \WPGraphQL\GF\Data\Connection\EntryNotesConnectionResolver $resolver );
+```
+
+#### Parameters
+
+- **`$query_args`** _(array<string,mixed>)_ : The `search_criteria` and `sorting` that will be passed to `GFAPI::get_notes()`.
+- **`$resolver`** _(WPGraphQL\GF\Data\Connection\EntryNotesConnectionResolver)_ : The resolver object.
 
 ### `graphql_gf_field_value_input_class`
 
