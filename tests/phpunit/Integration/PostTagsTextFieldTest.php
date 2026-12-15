@@ -7,11 +7,26 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
+use WPGraphQL\GF\Data\FieldValueInput\ValueInput;
+use WPGraphQL\GF\Model\FormField;
+use WPGraphQL\GF\Registry\FormFieldRegistry;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithInputMask;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithPasswordField;
+use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
+use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
 /**
  * Class -PostTagsTextFieldTest
  */
+#[CoversClass( FieldValues::class )]
+#[CoversClass( FieldWithInputMask::class )]
+#[CoversClass( FieldWithPasswordField::class )]
+#[CoversClass( FormField::class )]
+#[CoversClass( FormFieldRegistry::class )]
+#[CoversClass( FormFields::class )]
+#[CoversClass( ValueInput::class )]
 class PostTagsTextFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	public int $tag_id_1;
 	public int $tag_id_2;

@@ -7,11 +7,36 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
+use WPGraphQL\GF\Data\Loader\FormsLoader;
+use WPGraphQL\GF\Model\Form as FormModel;
+use WPGraphQL\GF\Registry\FieldInputRegistry;
+use WPGraphQL\GF\Type\WPInterface\FieldInputSetting\InputWithName;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithFileExtensions;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithFileSize;
+use WPGraphQL\GF\Type\WPInterface\FieldWithPersonalData;
+use WPGraphQL\GF\Type\WPInterface\FormField;
+use WPGraphQL\GF\Type\WPObject\Form\Form;
+use WPGraphQL\GF\Type\WPObject\Form\FormConfirmation;
+use WPGraphQL\GF\Type\WPObject\Form\FormNotification;
+use WPGraphQL\GF\Type\WPObject\Form\FormSaveAndContinue;
 
 /**
  * Class - FormSettingsTest
  */
+#[CoversClass( FieldInputRegistry::class )]
+#[CoversClass( FieldWithFileExtensions::class )]
+#[CoversClass( FieldWithFileSize::class )]
+#[CoversClass( FieldWithPersonalData::class )]
+#[CoversClass( Form::class )]
+#[CoversClass( FormConfirmation::class )]
+#[CoversClass( FormField::class )]
+#[CoversClass( FormModel::class )]
+#[CoversClass( FormNotification::class )]
+#[CoversClass( FormSaveAndContinue::class )]
+#[CoversClass( FormsLoader::class )]
+#[CoversClass( InputWithName::class )]
 class FormSettingsTest extends GFGraphQLTestCase {
 	/**
 	 * The form IDs to delete.

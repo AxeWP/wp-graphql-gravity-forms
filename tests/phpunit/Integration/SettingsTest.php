@@ -7,11 +7,16 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\Helper\GFHelpers\Dummy;
+use WPGraphQL\GF\Type\WPObject\Settings\Settings;
+use WPGraphQL\GF\Type\WPObject\Settings\SettingsLogging;
 
 /**
  * Class - SettingsTest
  */
+#[CoversClass( Settings::class )]
+#[CoversClass( SettingsLogging::class )]
 class SettingsTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 	public $instance;
 

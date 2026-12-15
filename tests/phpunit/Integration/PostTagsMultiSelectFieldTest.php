@@ -7,12 +7,25 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
+use WPGraphQL\GF\Data\FieldValueInput\ValuesInput;
+use WPGraphQL\GF\Model\FormField;
+use WPGraphQL\GF\Registry\FieldChoiceRegistry;
+use WPGraphQL\GF\Registry\FormFieldRegistry;
+use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
+use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
 
 /**
  * Class -PostTagsMultiSelectFieldTest
  */
+#[CoversClass( FieldChoiceRegistry::class )]
+#[CoversClass( FieldValues::class )]
+#[CoversClass( FormField::class )]
+#[CoversClass( FormFieldRegistry::class )]
+#[CoversClass( FormFields::class )]
+#[CoversClass( ValuesInput::class )]
 class PostTagsMultiSelectFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	public int $tag_id_1;
 	public int $tag_id_2;

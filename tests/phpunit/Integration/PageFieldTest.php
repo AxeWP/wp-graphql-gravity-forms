@@ -7,12 +7,19 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
+use WPGraphQL\GF\Model\FormField;
+use WPGraphQL\GF\Registry\FormFieldRegistry;
+use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
 
 /**
  * Class -PageFieldTest
  */
+#[CoversClass( FormField::class )]
+#[CoversClass( FormFieldRegistry::class )]
+#[CoversClass( FormFields::class )]
 class PageFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	/**
 	 * Tests the field properties and values.

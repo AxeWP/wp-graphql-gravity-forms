@@ -8,13 +8,28 @@
 namespace Tests\WPGraphQL\GF\Integration;
 
 use GFAPI;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\Helper\FooFileUpload;
 use Tests\WPGraphQL\GF\Helper\FooFileUploadMultiple;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
+use WPGraphQL\GF\Data\EntryObjectMutation;
+use WPGraphQL\GF\Data\FieldValueInput\CheckboxValuesInput;
+use WPGraphQL\GF\Data\FieldValueInput\EmailValuesInput;
+use WPGraphQL\GF\Data\FieldValueInput\FileUploadValuesInput;
+use WPGraphQL\GF\Data\FieldValueInput\RadioValueInput;
+use WPGraphQL\GF\Data\FieldValueInput\ValueInput;
+use WPGraphQL\GF\Type\WPObject\FieldError;
 
 /**
  * Class - SubmissionValuesTest
  */
+#[CoversClass( CheckboxValuesInput::class )]
+#[CoversClass( EmailValuesInput::class )]
+#[CoversClass( EntryObjectMutation::class )]
+#[CoversClass( FieldError::class )]
+#[CoversClass( FileUploadValuesInput::class )]
+#[CoversClass( RadioValueInput::class )]
+#[CoversClass( ValueInput::class )]
 class SubmissionValuesTest extends GFGraphQLTestCase {
 	private const SUBMIT_MUTATION = 'mutation( $input: SubmitGfFormInput! ) {
 		submitGfForm( input: $input ) {

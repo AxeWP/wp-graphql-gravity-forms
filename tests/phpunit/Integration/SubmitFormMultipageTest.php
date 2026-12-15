@@ -7,13 +7,18 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\Helper\GFHelpers\GFHelpers;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
+use WPGraphQL\GF\Connection\FormFieldsConnection;
+use WPGraphQL\GF\Mutation\SubmitForm;
 use WPGraphQL\GF\Type\Enum\FormFieldTypeEnum;
 
 /**
  * Class - SubmitFormMultipageTest
  */
+#[CoversClass( FormFieldsConnection::class )]
+#[CoversClass( SubmitForm::class )]
 class SubmitFormMultipageTest extends GFGraphQLTestCase {
 	private $form_id;
 	private $fields;

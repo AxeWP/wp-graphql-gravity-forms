@@ -7,12 +7,27 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
+use WPGraphQL\GF\Data\FieldValueInput\ValueInput;
+use WPGraphQL\GF\Model\FormField;
+use WPGraphQL\GF\Registry\FormFieldRegistry;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithPhoneFormat;
+use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
+use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
+use WPGraphQL\GF\Type\WPObject\PhoneFormat;
 
 /**
  * Class -PhoneFieldTest.
  */
+#[CoversClass( FieldValues::class )]
+#[CoversClass( FieldWithPhoneFormat::class )]
+#[CoversClass( FormField::class )]
+#[CoversClass( FormFieldRegistry::class )]
+#[CoversClass( FormFields::class )]
+#[CoversClass( PhoneFormat::class )]
+#[CoversClass( ValueInput::class )]
 class PhoneFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	/**
 	 * Tests the field properties and values.

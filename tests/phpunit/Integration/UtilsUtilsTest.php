@@ -7,11 +7,13 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use WPGraphQL\GF\Utils\Utils;
 
 /**
  * Class - UtilsUtilsTest
  */
+#[CoversClass( Utils::class )]
 class UtilsUtilsTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 	/**
 	 * Tests Utils::to_snake_case() .

@@ -7,11 +7,18 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
+use WPGraphQL\GF\Data\EntryObjectMutation;
+use WPGraphQL\GF\Mutation\SubmitDraftEntry;
+use WPGraphQL\GF\Type\WPObject\SubmissionConfirmation;
 
 /**
  * Class - SubmitDraftEntryMutationTest
  */
+#[CoversClass( EntryObjectMutation::class )]
+#[CoversClass( SubmissionConfirmation::class )]
+#[CoversClass( SubmitDraftEntry::class )]
 class SubmitDraftEntryMutationTest extends GFGraphQLTestCase {
 	private $fields = [];
 	private $form_id;

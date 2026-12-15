@@ -7,12 +7,15 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\TestCase;
+use WPGraphQL\GF\CoreSchemaFilters;
 use WPGraphQL\GF\Utils\Utils;
 
 /**
  * Class - CoreSchemaFiltersTest
  */
+#[CoversClass( CoreSchemaFilters::class )]
 class CoreSchemaFiltersTest extends TestCase {
 	/**
 	 * Tests which content types are allowed for HTTP requests.

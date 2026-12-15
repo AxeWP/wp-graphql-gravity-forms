@@ -7,12 +7,15 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use WPGraphQL\GF\Dependencies;
 use WPGraphQL\GF\Main;
 
 /**
  * Class - MainTest
  */
+#[CoversClass( Dependencies::class )]
+#[CoversClass( Main::class )]
 class MainTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 	/**
 	 * Tests that `graphql_gf_init` only fires when the plugin is initialized.

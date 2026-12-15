@@ -7,12 +7,31 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
+use WPGraphQL\GF\Data\EntryObjectMutation;
+use WPGraphQL\GF\Data\FieldValueInput\AddressValuesInput;
+use WPGraphQL\GF\Model\FormField;
+use WPGraphQL\GF\Registry\FieldInputRegistry;
+use WPGraphQL\GF\Registry\FormFieldRegistry;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithAddress;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCopyValuesOption;
+use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
+use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
 
 /**
  * Class -AddressFieldTest
  */
+#[CoversClass( AddressValuesInput::class )]
+#[CoversClass( EntryObjectMutation::class )]
+#[CoversClass( FieldInputRegistry::class )]
+#[CoversClass( FieldValues::class )]
+#[CoversClass( FieldWithAddress::class )]
+#[CoversClass( FieldWithCopyValuesOption::class )]
+#[CoversClass( FormField::class )]
+#[CoversClass( FormFieldRegistry::class )]
+#[CoversClass( FormFields::class )]
 class AddressFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	/**
 	 * Tests the field properties and values.

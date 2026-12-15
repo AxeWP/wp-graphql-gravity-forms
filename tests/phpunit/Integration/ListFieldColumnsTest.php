@@ -7,12 +7,27 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
+use WPGraphQL\GF\Data\FieldValueInput\ListValuesInput;
+use WPGraphQL\GF\Model\FormField;
+use WPGraphQL\GF\Registry\FieldChoiceRegistry;
+use WPGraphQL\GF\Registry\FormFieldRegistry;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithColumns;
+use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
+use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
 
 /**
  * Class -ListFieldTest.
  */
+#[CoversClass( FieldChoiceRegistry::class )]
+#[CoversClass( FieldValues::class )]
+#[CoversClass( FieldWithColumns::class )]
+#[CoversClass( FormField::class )]
+#[CoversClass( FormFieldRegistry::class )]
+#[CoversClass( FormFields::class )]
+#[CoversClass( ListValuesInput::class )]
 class ListFieldColumnsTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	/**
 	 * Tests the field properties and values.

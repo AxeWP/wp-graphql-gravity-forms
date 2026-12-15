@@ -7,11 +7,14 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithAddress;
 
 /**
  * Class AddressFieldTypesTest
  */
+#[CoversClass( FieldWithAddress::class )]
 class AddressFieldTypesTest extends GFGraphQLTestCase {
 	/**
 	 * The ID of the form created for testing.

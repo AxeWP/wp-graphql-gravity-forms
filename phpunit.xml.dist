@@ -7,6 +7,7 @@
 	cacheDirectory="tests/_output/.phpunit.cache"
 	colors="true"
 	beStrictAboutTestsThatDoNotTestAnything="true"
+	requireCoverageMetadata="true"
 	displayDetailsOnTestsThatTriggerErrors="true"
 	displayDetailsOnTestsThatTriggerWarnings="true"
 	displayDetailsOnTestsThatTriggerNotices="true"

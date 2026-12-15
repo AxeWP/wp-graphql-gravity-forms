@@ -8,16 +8,31 @@
 namespace Tests\WPGraphQL\GF\Integration;
 
 use GraphQLRelay\Relay;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\Helper\GFHelpers\GFHelpers;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 use WPGraphQL\GF\Data\Loader\DraftEntriesLoader;
 use WPGraphQL\GF\Data\Loader\EntriesLoader;
 use WPGraphQL\GF\Data\Loader\FormFieldsLoader;
+use WPGraphQL\GF\Model\DraftEntry as DraftEntryModel;
+use WPGraphQL\GF\Model\SubmittedEntry as SubmittedEntryModel;
 use WPGraphQL\GF\Type\Enum;
+use WPGraphQL\GF\Type\WPInterface\Entry;
+use WPGraphQL\GF\Type\WPInterface\NodeWithForm;
+use WPGraphQL\GF\Type\WPObject\Entry\DraftEntry;
+use WPGraphQL\GF\Type\WPObject\Entry\SubmittedEntry;
 
 /**
  * Class - EntryQueriesTest
  */
+#[CoversClass( DraftEntriesLoader::class )]
+#[CoversClass( DraftEntry::class )]
+#[CoversClass( DraftEntryModel::class )]
+#[CoversClass( EntriesLoader::class )]
+#[CoversClass( Entry::class )]
+#[CoversClass( NodeWithForm::class )]
+#[CoversClass( SubmittedEntry::class )]
+#[CoversClass( SubmittedEntryModel::class )]
 class EntryQueriesTest extends GFGraphQLTestCase {
 	private $fields = [];
 	private $form_id;

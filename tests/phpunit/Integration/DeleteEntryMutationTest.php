@@ -7,14 +7,17 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\Helper\GFHelpers\GFHelpers;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 use WPGraphQL\GF\Data\Loader\EntriesLoader;
+use WPGraphQL\GF\Mutation\DeleteEntry;
 use WPGraphQL\GF\Type\Enum\EntryStatusEnum;
 
 /**
  * Class - DeleteEntryMutationTest
  */
+#[CoversClass( DeleteEntry::class )]
 class DeleteEntryMutationTest extends GFGraphQLTestCase {
 	private $fields = [];
 	private $form_id;

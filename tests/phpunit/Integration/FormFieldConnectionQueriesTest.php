@@ -7,11 +7,22 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
+use WPGraphQL\GF\Connection\FormFieldsConnection;
+use WPGraphQL\GF\Data\Connection\FormFieldsConnectionResolver;
+use WPGraphQL\GF\Registry\FormFieldRegistry;
+use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
+use WPGraphQL\GF\Utils\Utils;
 
 /**
  * Class - FormFieldConnectionQueriesTest
  */
+#[CoversClass( FormFieldRegistry::class )]
+#[CoversClass( FormFields::class )]
+#[CoversClass( FormFieldsConnection::class )]
+#[CoversClass( FormFieldsConnectionResolver::class )]
+#[CoversClass( Utils::class )]
 class FormFieldConnectionQueriesTest extends GFGraphQLTestCase {
 	private $form_id;
 	private $fields;

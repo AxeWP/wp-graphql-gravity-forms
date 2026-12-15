@@ -7,11 +7,16 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithPhoneFormat;
+use WPGraphQL\GF\Type\WPObject\PhoneFormat;
 
 /**
  * Class PhoneFieldFormatTest
  */
+#[CoversClass( FieldWithPhoneFormat::class )]
+#[CoversClass( PhoneFormat::class )]
 class PhoneFieldFormatTest extends GFGraphQLTestCase {
 	/**
 	 * The ID of the form created for testing.

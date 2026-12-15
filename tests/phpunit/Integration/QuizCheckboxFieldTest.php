@@ -7,12 +7,39 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
+use WPGraphQL\GF\Data\FieldValueInput\CheckboxValuesInput;
+use WPGraphQL\GF\Extensions\GFQuiz\GFQuiz;
+use WPGraphQL\GF\Extensions\GFQuiz\Type\WPInterface\FieldChoiceSetting\ChoiceWithQuizChoices;
+use WPGraphQL\GF\Extensions\GFQuiz\Type\WPInterface\FieldSetting\FieldWithQuizChoices;
+use WPGraphQL\GF\Extensions\GFQuiz\Type\WPInterface\FieldSetting\FieldWithQuizRandomizeQuizChoices;
+use WPGraphQL\GF\Extensions\GFQuiz\Type\WPInterface\FieldSetting\FieldWithQuizShowAnswerExplanation;
+use WPGraphQL\GF\Model\FormField;
+use WPGraphQL\GF\Registry\FieldChoiceRegistry;
+use WPGraphQL\GF\Registry\FieldInputRegistry;
+use WPGraphQL\GF\Registry\FormFieldRegistry;
+use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\CheckboxFieldValue;
+use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
+use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
 /**
  * Class -QuizCheckboxFieldTest
  */
 #[\PHPUnit\Framework\Attributes\RequiresMethod( 'GFQuiz', 'get_instance' )]
+#[CoversClass( CheckboxFieldValue::class )]
+#[CoversClass( CheckboxValuesInput::class )]
+#[CoversClass( ChoiceWithQuizChoices::class )]
+#[CoversClass( FieldChoiceRegistry::class )]
+#[CoversClass( FieldInputRegistry::class )]
+#[CoversClass( FieldValues::class )]
+#[CoversClass( FieldWithQuizChoices::class )]
+#[CoversClass( FieldWithQuizRandomizeQuizChoices::class )]
+#[CoversClass( FieldWithQuizShowAnswerExplanation::class )]
+#[CoversClass( FormField::class )]
+#[CoversClass( FormFieldRegistry::class )]
+#[CoversClass( FormFields::class )]
+#[CoversClass( GFQuiz::class )]
 class QuizCheckboxFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	/**
 	 * Tests the field properties and values.

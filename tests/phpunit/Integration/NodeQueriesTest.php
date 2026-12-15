@@ -7,7 +7,9 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
+use WPGraphQL\GF\Data\Factory;
 use WPGraphQL\GF\Data\Loader\DraftEntriesLoader;
 use WPGraphQL\GF\Data\Loader\EntriesLoader;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
@@ -15,6 +17,10 @@ use WPGraphQL\GF\Data\Loader\FormsLoader;
 /**
  * Class - NodeQueriesTest
  */
+#[CoversClass( DraftEntriesLoader::class )]
+#[CoversClass( EntriesLoader::class )]
+#[CoversClass( Factory::class )]
+#[CoversClass( FormsLoader::class )]
 class NodeQueriesTest extends GFGraphQLTestCase {
 	private $form_id;
 

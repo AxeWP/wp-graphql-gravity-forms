@@ -8,12 +8,14 @@
 namespace Tests\WPGraphQL\GF\Integration;
 
 use GraphQL\Error\UserError;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 use WPGraphQL\GF\Utils\GFUtils;
 
 /**
  * Class - GFUtilsTest
  */
+#[CoversClass( GFUtils::class )]
 class GFUtilsTest extends GFGraphQLTestCase {
 	private $fields = [];
 	private $form_id;

@@ -8,14 +8,31 @@
 namespace Tests\WPGraphQL\GF\Integration;
 
 use GFFormsModel;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\Helper\FooFileUpload;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
+use WPGraphQL\GF\Data\EntryObjectMutation;
+use WPGraphQL\GF\Data\FieldValueInput\FileUploadValuesInput;
+use WPGraphQL\GF\Model\FormField;
+use WPGraphQL\GF\Registry\FormFieldRegistry;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithFileSize;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithMultipleFiles;
+use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
+use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
 use WPGraphQL\GF\Utils\GFUtils;
 
 /**
  * Class -FileUploadFieldTest
  */
+#[CoversClass( EntryObjectMutation::class )]
+#[CoversClass( FieldValues::class )]
+#[CoversClass( FieldWithFileSize::class )]
+#[CoversClass( FieldWithMultipleFiles::class )]
+#[CoversClass( FileUploadValuesInput::class )]
+#[CoversClass( FormField::class )]
+#[CoversClass( FormFieldRegistry::class )]
+#[CoversClass( FormFields::class )]
 class FileUploadFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	/**
 	 * Set up.

@@ -7,12 +7,27 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
+use WPGraphQL\GF\Data\FieldValueInput\EmailValuesInput;
+use WPGraphQL\GF\Model\FormField;
+use WPGraphQL\GF\Registry\FieldInputRegistry;
+use WPGraphQL\GF\Registry\FormFieldRegistry;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithEmailConfirmation;
+use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
+use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
 
 /**
  * Class -EmailFieldTest.
  */
+#[CoversClass( EmailValuesInput::class )]
+#[CoversClass( FieldInputRegistry::class )]
+#[CoversClass( FieldValues::class )]
+#[CoversClass( FieldWithEmailConfirmation::class )]
+#[CoversClass( FormField::class )]
+#[CoversClass( FormFieldRegistry::class )]
+#[CoversClass( FormFields::class )]
 class EmailFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	/**
 	 * Tests the field properties and values.

@@ -7,12 +7,29 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
+use WPGraphQL\GF\Data\FieldValueInput\CaptchaValueInput;
+use WPGraphQL\GF\Model\FormField;
+use WPGraphQL\GF\Registry\FormFieldRegistry;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCaptchaBadge;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCaptchaTheme;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCaptchaType;
+use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
+use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
 
 /**
  * Class -CaptchaFieldTest
  */
+#[CoversClass( CaptchaValueInput::class )]
+#[CoversClass( FieldValues::class )]
+#[CoversClass( FieldWithCaptchaBadge::class )]
+#[CoversClass( FieldWithCaptchaTheme::class )]
+#[CoversClass( FieldWithCaptchaType::class )]
+#[CoversClass( FormField::class )]
+#[CoversClass( FormFieldRegistry::class )]
+#[CoversClass( FormFields::class )]
 class CaptchaFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	protected $test_draft = true;
 	protected $captcha_field_helper;

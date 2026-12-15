@@ -8,14 +8,31 @@
 namespace Tests\WPGraphQL\GF\Integration;
 
 use GFFormsModel;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\Helper\FooPostImage;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
+use WPGraphQL\GF\Data\EntryObjectMutation;
+use WPGraphQL\GF\Data\FieldValueInput\ImageValuesInput;
+use WPGraphQL\GF\Model\FormField;
+use WPGraphQL\GF\Registry\FormFieldRegistry;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithPostImage;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithPostImageFeaturedImage;
+use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
+use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
 use WPGraphQL\GF\Utils\GFUtils;
 
 /**
  * Class -PostImageFieldTest
  */
+#[CoversClass( EntryObjectMutation::class )]
+#[CoversClass( FieldValues::class )]
+#[CoversClass( FieldWithPostImage::class )]
+#[CoversClass( FieldWithPostImageFeaturedImage::class )]
+#[CoversClass( FormField::class )]
+#[CoversClass( FormFieldRegistry::class )]
+#[CoversClass( FormFields::class )]
+#[CoversClass( ImageValuesInput::class )]
 class PostImageFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	// Since we cant detect if draft field is queried.
 

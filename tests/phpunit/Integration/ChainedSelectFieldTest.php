@@ -7,13 +7,34 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
+use WPGraphQL\GF\Extensions\GFChainedSelects\Data\FieldValueInput\ChainedSelectValuesInput;
+use WPGraphQL\GF\Extensions\GFChainedSelects\GFChainedSelects;
+use WPGraphQL\GF\Extensions\GFChainedSelects\Type\WPInterface\FieldChoiceSetting\ChoiceWithChainedChoices;
+use WPGraphQL\GF\Extensions\GFChainedSelects\Type\WPInterface\FieldSetting\FieldWithChainedSelectsHideInactive;
+use WPGraphQL\GF\Extensions\GFChainedSelects\Type\WPObject\FormField\FieldValue\ChainedSelectFieldValues;
+use WPGraphQL\GF\Model\FormField;
+use WPGraphQL\GF\Registry\FieldChoiceRegistry;
+use WPGraphQL\GF\Registry\FieldInputRegistry;
+use WPGraphQL\GF\Registry\FormFieldRegistry;
+use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
 
 /**
  * Class -ChainedSelectFieldTest
  */
 #[\PHPUnit\Framework\Attributes\RequiresMethod( 'GFChainedSelects', 'get_instance' )]
+#[CoversClass( ChainedSelectFieldValues::class )]
+#[CoversClass( ChainedSelectValuesInput::class )]
+#[CoversClass( ChoiceWithChainedChoices::class )]
+#[CoversClass( FieldChoiceRegistry::class )]
+#[CoversClass( FieldInputRegistry::class )]
+#[CoversClass( FieldWithChainedSelectsHideInactive::class )]
+#[CoversClass( FormField::class )]
+#[CoversClass( FormFieldRegistry::class )]
+#[CoversClass( FormFields::class )]
+#[CoversClass( GFChainedSelects::class )]
 class ChainedSelectFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	/**
 	 * {@inheritDoc}

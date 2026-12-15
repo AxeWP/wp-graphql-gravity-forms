@@ -7,12 +7,27 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
+use WPGraphQL\GF\Extensions\GFQuiz\GFQuiz;
+use WPGraphQL\GF\Extensions\GFQuiz\Type\WPInterface\FieldChoiceSetting\ChoiceWithQuizChoices;
+use WPGraphQL\GF\Extensions\GFQuiz\Type\WPInterface\FieldSetting\FieldWithQuizShowAnswerExplanation;
+use WPGraphQL\GF\Extensions\GFQuiz\Type\WPObject\Entry\EntryQuizResults;
+use WPGraphQL\GF\Extensions\GFQuiz\Type\WPObject\QuizResults\QuizResults;
+use WPGraphQL\GF\Extensions\GFQuiz\Type\WPObject\QuizResults\QuizResultsFieldCount;
+use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
 
 /**
  * Class - QuizResultsTest
  */
 #[\PHPUnit\Framework\Attributes\RequiresMethod( 'GFQuiz', 'get_instance' )]
+#[CoversClass( ChoiceWithQuizChoices::class )]
+#[CoversClass( EntryQuizResults::class )]
+#[CoversClass( FieldValues::class )]
+#[CoversClass( FieldWithQuizShowAnswerExplanation::class )]
+#[CoversClass( GFQuiz::class )]
+#[CoversClass( QuizResults::class )]
+#[CoversClass( QuizResultsFieldCount::class )]
 class QuizResultsTest extends GFGraphQLTestCase {
 	/**
 	 * The quiz form ID.

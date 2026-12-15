@@ -7,12 +7,27 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
+use WPGraphQL\GF\Data\FieldValueInput\RadioValueInput;
+use WPGraphQL\GF\Model\FormField;
+use WPGraphQL\GF\Registry\FieldChoiceRegistry;
+use WPGraphQL\GF\Registry\FormFieldRegistry;
+use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
+use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
+use WPGraphQL\GF\Type\WPObject\Order\OrderItemOption;
 
 /**
  * Class -OptionRadioFieldTest.
  */
+#[CoversClass( FieldChoiceRegistry::class )]
+#[CoversClass( FieldValues::class )]
+#[CoversClass( FormField::class )]
+#[CoversClass( FormFieldRegistry::class )]
+#[CoversClass( FormFields::class )]
+#[CoversClass( OrderItemOption::class )]
+#[CoversClass( RadioValueInput::class )]
 class OptionRadioFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	protected $product_field_helper;
 

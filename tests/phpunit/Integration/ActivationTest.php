@@ -7,9 +7,13 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversFunction;
+
 /**
  * Class - ActivationTest
  */
+#[CoversFunction( 'WPGraphQL\GF\activation_callback' )]
+#[CoversFunction( 'WPGraphQL\GF\deactivation_callback' )]
 class ActivationTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 	/**
 	 * Tests the activation callback.

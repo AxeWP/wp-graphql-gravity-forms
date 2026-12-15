@@ -8,12 +8,15 @@
 namespace Tests\WPGraphQL\GF\Integration;
 
 use GFAPI;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
+use WPGraphQL\GF\Extensions\WPGraphQLSmartCache\WPGraphQLSmartCache;
 
 /**
  * Class - WPGraphQLSmartCacheTest
  */
+#[CoversClass( WPGraphQLSmartCache::class )]
 class WPGraphQLSmartCacheTest extends GFGraphQLTestCase {
 	/**
 	 * The purged keys.

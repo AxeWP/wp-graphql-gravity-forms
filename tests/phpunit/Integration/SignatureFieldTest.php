@@ -7,14 +7,27 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
+use WPGraphQL\GF\Extensions\GFSignature\Data\FieldValueInput\SignatureValuesInput;
+use WPGraphQL\GF\Extensions\GFSignature\GFSignature;
+use WPGraphQL\GF\Model\FormField;
+use WPGraphQL\GF\Registry\FormFieldRegistry;
+use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
+use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
 use WPGraphQL\GF\Utils\GFUtils;
 
 /**
  * Class -SignatureFieldTest.
  */
 #[\PHPUnit\Framework\Attributes\RequiresMethod( 'GFSignature', 'get_instance' )]
+#[CoversClass( FieldValues::class )]
+#[CoversClass( FormField::class )]
+#[CoversClass( FormFieldRegistry::class )]
+#[CoversClass( FormFields::class )]
+#[CoversClass( GFSignature::class )]
+#[CoversClass( SignatureValuesInput::class )]
 class SignatureFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	/**
 	 * {@inheritDoc}

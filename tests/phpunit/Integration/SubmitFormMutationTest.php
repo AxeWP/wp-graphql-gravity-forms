@@ -7,13 +7,26 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\Helper\FooPostImage;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
+use WPGraphQL\GF\Data\EntryObjectMutation;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
+use WPGraphQL\GF\Mutation\SubmitForm;
+use WPGraphQL\GF\Type\WPObject\FieldError;
+use WPGraphQL\GF\Type\WPObject\Order\OrderItem;
+use WPGraphQL\GF\Type\WPObject\Order\OrderItemOption;
+use WPGraphQL\GF\Type\WPObject\SubmissionConfirmation;
 
 /**
  * Class - SubmitFormMutationTest
  */
+#[CoversClass( EntryObjectMutation::class )]
+#[CoversClass( FieldError::class )]
+#[CoversClass( OrderItem::class )]
+#[CoversClass( OrderItemOption::class )]
+#[CoversClass( SubmissionConfirmation::class )]
+#[CoversClass( SubmitForm::class )]
 class SubmitFormMutationTest extends GFGraphQLTestCase {
 	/**
 	 * Run before each test.

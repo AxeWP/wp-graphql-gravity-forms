@@ -8,15 +8,39 @@
 namespace Tests\WPGraphQL\GF\Integration;
 
 use GraphQLRelay\Relay;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\Helper\GFHelpers\GFHelpers;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
 use WPGraphQL\GF\Extensions\GFQuiz\Type\Enum as QuizEnum;
+use WPGraphQL\GF\Extensions\GFQuiz\Type\WPObject\Form\FormQuiz;
+use WPGraphQL\GF\Model\Form as FormModel;
 use WPGraphQL\GF\Type\Enum;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithSubLabelPlacement;
+use WPGraphQL\GF\Type\WPObject\ConditionalLogic\ConditionalLogicRule;
+use WPGraphQL\GF\Type\WPObject\Form\Form;
+use WPGraphQL\GF\Type\WPObject\Form\FormConfirmation;
+use WPGraphQL\GF\Type\WPObject\Form\FormNotification;
+use WPGraphQL\GF\Type\WPObject\Form\FormNotificationRouting;
+use WPGraphQL\GF\Type\WPObject\Form\FormPagination;
+use WPGraphQL\GF\Type\WPObject\Form\FormPostCreation;
+use WPGraphQL\GF\Type\WPObject\Form\FormSaveAndContinue;
 
 /**
  * Class - FormQueriesTest
  */
+#[CoversClass( ConditionalLogicRule::class )]
+#[CoversClass( FieldWithSubLabelPlacement::class )]
+#[CoversClass( Form::class )]
+#[CoversClass( FormConfirmation::class )]
+#[CoversClass( FormModel::class )]
+#[CoversClass( FormNotification::class )]
+#[CoversClass( FormNotificationRouting::class )]
+#[CoversClass( FormPagination::class )]
+#[CoversClass( FormPostCreation::class )]
+#[CoversClass( FormQuiz::class )]
+#[CoversClass( FormSaveAndContinue::class )]
+#[CoversClass( FormsLoader::class )]
 class FormQueriesTest extends GFGraphQLTestCase {
 	private $fields = [];
 	private $form_id;

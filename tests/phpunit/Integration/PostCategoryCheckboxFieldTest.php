@@ -7,11 +7,28 @@
 
 namespace Tests\WPGraphQL\GF\Integration;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCase;
 use Tests\WPGraphQL\GF\TestCase\FormFieldTestCaseInterface;
+use WPGraphQL\GF\Data\FieldValueInput\CheckboxValuesInput;
+use WPGraphQL\GF\Model\FormField;
+use WPGraphQL\GF\Registry\FieldChoiceRegistry;
+use WPGraphQL\GF\Registry\FieldInputRegistry;
+use WPGraphQL\GF\Registry\FormFieldRegistry;
+use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\CheckboxFieldValue;
+use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
+use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
 /**
  * Class -PostCategoryCheckboxFieldTest
  */
+#[CoversClass( CheckboxFieldValue::class )]
+#[CoversClass( CheckboxValuesInput::class )]
+#[CoversClass( FieldChoiceRegistry::class )]
+#[CoversClass( FieldInputRegistry::class )]
+#[CoversClass( FieldValues::class )]
+#[CoversClass( FormField::class )]
+#[CoversClass( FormFieldRegistry::class )]
+#[CoversClass( FormFields::class )]
 class PostCategoryCheckboxFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	public int $cat_id_1;
 	public int $cat_id_2;
