@@ -99,27 +99,42 @@ class UpdateCheckerTest extends TestCase {
 	}
 
 	/**
-	 * Tests that auto-updates are turned off for this plugin only.
+	 * Tests that auto-updates are only turned off for breaking releases of this plugin.
 	 *
-	 * @param bool|null $update   Whether WordPress would auto-update the plugin.
-	 * @param string    $slug     The plugin slug.
-	 * @param bool|null $expected The filtered value.
+	 * @param bool|null $update      Whether WordPress would auto-update the plugin.
+	 * @param string    $slug        The plugin slug.
+	 * @param string    $new_version The version of the update.
+	 * @param bool|null $expected    The filtered value.
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'autoUpdateProvider' )]
-	public function testAutoUpdatesAreDisabled( ?bool $update, string $slug, ?bool $expected ): void {
-		$this->assertSame( $expected, apply_filters( 'auto_update_plugin', $update, (object) [ 'slug' => $slug ] ) );
+	public function testAutoUpdatesAreDisabledForBreakingReleases( ?bool $update, string $slug, string $new_version, ?bool $expected ): void {
+		$item = (object) [
+			'slug'        => $slug,
+			'new_version' => $new_version,
+		];
+
+		$this->assertSame( $expected, apply_filters( 'auto_update_plugin', $update, $item ) );
 	}
 
 	/**
-	 * Data provider for testAutoUpdatesAreDisabled().
+	 * Data provider for testAutoUpdatesAreDisabledForBreakingReleases().
 	 *
-	 * @return array<string,array{0:?bool,1:string,2:?bool}>
+	 * @return array<string,array{0:?bool,1:string,2:string,3:?bool}>
 	 */
 	public static function autoUpdateProvider(): array {
+		[ $major, $minor ] = array_map( 'intval', explode( '.', WPGRAPHQL_GF_VERSION ) );
+
+		$patch = sprintf( '%d.%d.99', $major, $minor );
+
 		return [
-			'this plugin'           => [ true, 'wp-graphql-gravity-forms', false ],
-			'another plugin'        => [ true, 'akismet', true ],
-			'another plugin, unset' => [ null, 'akismet', null ],
+			'patch'                   => [ true, 'wp-graphql-gravity-forms', $patch, true ],
+			'patch, auto-updates off' => [ false, 'wp-graphql-gravity-forms', $patch, false ],
+			'patch, unset'            => [ null, 'wp-graphql-gravity-forms', $patch, null ],
+			'no update offered'       => [ true, 'wp-graphql-gravity-forms', '', true ],
+			'minor'                   => [ true, 'wp-graphql-gravity-forms', sprintf( '%d.%d.0', $major, $minor + 1 ), false ],
+			'major'                   => [ true, 'wp-graphql-gravity-forms', sprintf( '%d.0.0', $major + 1 ), false ],
+			'another plugin, major'   => [ true, 'akismet', sprintf( '%d.0.0', $major + 1 ), true ],
+			'another plugin, unset'   => [ null, 'akismet', $patch, null ],
 		];
 	}
 
