@@ -84,7 +84,7 @@ class FormFieldRegistryTest extends GFGraphQLTestCase {
 
 		$this->assertSame(
 			[
-				'__typename'           => 'CreditcardField',
+				'__typename'           => 'CreditCardField',
 				'supportedCreditCards' => [ 'AMEX', 'VISA' ],
 				'isSSLForced'          => true,
 			],

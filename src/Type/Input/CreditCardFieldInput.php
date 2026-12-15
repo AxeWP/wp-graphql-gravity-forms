@@ -11,7 +11,6 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\Input;
 
-use WPGraphQL\GF\Type\Enum\FormCreditCardTypeEnum;
 use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\InputType;
 
 /**
@@ -38,7 +37,7 @@ final class CreditCardFieldInput extends InputType {
 	public function get_fields(): array {
 		return [
 			'cardNumber'      => [
-				'type'        => 'Int',
+				'type'        => 'String',
 				'description' => static fn () => __( 'Credit card number.', 'wp-graphql-gravity-forms' ),
 			],
 			'expirationMonth' => [
@@ -47,19 +46,15 @@ final class CreditCardFieldInput extends InputType {
 			],
 			'expirationYear'  => [
 				'type'        => 'Int',
-				'description' => static fn () => __( 'Credit Card expiration year.', 'wp-graphql-gravity-forms' ),
+				'description' => static fn () => __( 'Credit Card expiration year, with four digits.', 'wp-graphql-gravity-forms' ),
 			],
 			'securityCode'    => [
-				'type'        => 'ID',
+				'type'        => 'String',
 				'description' => static fn () => __( 'Credit card security code.', 'wp-graphql-gravity-forms' ),
 			],
 			'cardholderName'  => [
 				'type'        => 'String',
 				'description' => static fn () => __( 'Credit Card cardholder name.', 'wp-graphql-gravity-forms' ),
-			],
-			'cardType'        => [
-				'type'        => FormCreditCardTypeEnum::get_type_name(),
-				'description' => static fn () => __( 'The credit card type.', 'wp-graphql-gravity-forms' ),
 			],
 		];
 	}

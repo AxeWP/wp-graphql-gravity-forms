@@ -48,6 +48,7 @@ final class Utils {
 		// Shim to map fields with existing PascalCase.
 		$fields_to_map = [
 			'chainedselect'     => 'ChainedSelect',
+			'creditcard'        => 'CreditCard',
 			'fileupload'        => 'FileUpload',
 			'multiselect'       => 'MultiSelect',
 			'post_custom_field' => 'PostCustom',
@@ -241,7 +242,7 @@ final class Utils {
 					'checkbox'    => $prefix . 'CheckboxField',
 					'date'        => $prefix . 'DateField',
 					'email'       => $prefix . 'EmailField',
-					'fileupload'  => $prefix . 'FileuploadField',
+					'fileupload'  => $prefix . 'FileUploadField',
 					'hidden'      => $prefix . 'HiddenField',
 					'list'        => $prefix . 'ListField',
 					'multiselect' => $prefix . 'MultiSelectField',

@@ -415,6 +415,9 @@ final class FormFieldRegistry {
 			case 'consent':
 				$fields += FieldValues::consent_value();
 				break;
+			case 'creditcard':
+				$fields += FieldValues::credit_card_values();
+				break;
 			case 'fileupload':
 				$fields += FieldValues::file_upload_values();
 				break;

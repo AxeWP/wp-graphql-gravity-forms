@@ -217,7 +217,7 @@ Currently supported form fields:
 
 ### Experimental fields
 
-These _Gravity Forms core-only_ fields are not yet explicitly supported by the plugin. The only properties they have are those registered by the [supported field settings](#form-field-properties) and the [string-formatted entry `value` ](#form-field-entry-values) and they are untested. Further, they are not supported by [Form submissions](submitting-forms.md).
+These _Gravity Forms core-only_ fields are not yet explicitly supported by the plugin. The only properties they have are those registered by the [supported field settings](#form-field-properties) and the [string-formatted entry `value` ](#form-field-entry-values) and they are untested. Further, they are not supported by [Form submissions](submitting-forms.md), except for `CreditCardField`, which can be submitted and read with `creditCardValues`.
 
 These forms are hidden **by default**:
 
