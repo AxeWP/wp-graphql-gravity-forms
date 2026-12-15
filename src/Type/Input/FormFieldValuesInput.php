@@ -38,39 +38,43 @@ final class FormFieldValuesInput extends InputType {
 	 */
 	public function get_fields(): array {
 		$fields = [
-			'id'             => [
+			'id'               => [
 				'type'        => [ 'non_null' => 'Int' ],
 				'description' => static fn () => __( 'The field id.', 'wp-graphql-gravity-forms' ),
 			],
-			'addressValues'  => [
+			'addressValues'    => [
 				'type'        => AddressFieldInput::get_type_name(),
 				'description' => static fn () => __( 'The form field values for Address fields.', 'wp-graphql-gravity-forms' ),
 			],
-			'checkboxValues' => [
+			'checkboxValues'   => [
 				'type'        => [ 'list_of' => CheckboxFieldInput::get_type_name() ],
 				'description' => static fn () => __( 'The form field values for Checkbox fields.', 'wp-graphql-gravity-forms' ),
 			],
-			'emailValues'    => [
+			'creditCardValues' => [
+				'type'        => CreditCardFieldInput::get_type_name(),
+				'description' => static fn () => __( 'The form field values for Credit Card fields.', 'wp-graphql-gravity-forms' ),
+			],
+			'emailValues'      => [
 				'type'        => EmailFieldInput::get_type_name(),
 				'description' => static fn () => __( 'The form field values for Email fields.', 'wp-graphql-gravity-forms' ),
 			],
-			'listValues'     => [
+			'listValues'       => [
 				'type'        => [ 'list_of' => ListFieldInput::get_type_name() ],
 				'description' => static fn () => __( 'The form field values for List fields.', 'wp-graphql-gravity-forms' ),
 			],
-			'nameValues'     => [
+			'nameValues'       => [
 				'type'        => NameFieldInput::get_type_name(),
 				'description' => static fn () => __( 'The form field values for Name fields.', 'wp-graphql-gravity-forms' ),
 			],
-			'productValues'  => [
+			'productValues'    => [
 				'type'        => ProductFieldInput::get_type_name(),
 				'description' => static fn () => __( 'The form field values for Name fields.', 'wp-graphql-gravity-forms' ),
 			],
-			'values'         => [
+			'values'           => [
 				'type'        => [ 'list_of' => 'String' ],
 				'description' => static fn () => __( 'The form field values for fields that accept multiple string values. Used by MultiSelect, Post Category, Post Custom, and Post Tags fields.', 'wp-graphql-gravity-forms' ),
 			],
-			'value'          => [
+			'value'            => [
 				'type'        => 'String',
 				'description' => static fn () => __( 'The form field values for basic fields.', 'wp-graphql-gravity-forms' ),
 			],

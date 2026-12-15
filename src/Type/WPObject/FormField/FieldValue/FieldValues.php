@@ -158,6 +158,31 @@ class FieldValues {
 	}
 
 	/**
+	 * Get `creditCardValues` property.
+	 *
+	 * @return array{creditCardValues:array<string,mixed>}
+	 */
+	public static function credit_card_values(): array {
+		return [
+			'creditCardValues' => [
+				'type'        => CreditCardFieldValue::get_type_name(),
+				'description' => static fn () => __( 'Credit Card field value.', 'wp-graphql-gravity-forms' ),
+				'resolve'     => static function ( $source ) {
+					$gf_entry = self::get_entry( $source );
+					if ( ! $source instanceof FormField || ! isset( $gf_entry ) ) {
+						return null;
+					}
+
+					return [
+						'cardType'     => self::null_if_blank( $gf_entry->entry[ $source->databaseId . '.4' ] ?? null ),
+						'maskedNumber' => self::null_if_blank( $gf_entry->entry[ $source->databaseId . '.1' ] ?? null ),
+					];
+				},
+			],
+		];
+	}
+
+	/**
 	 * Get `fileUploadValue` property.
 	 *
 	 * @return array{fileUploadValues:array<string,mixed>}

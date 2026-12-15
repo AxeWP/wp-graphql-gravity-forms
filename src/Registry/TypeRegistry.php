@@ -251,6 +251,7 @@ final class TypeRegistry implements Registrable {
 			// Form Field Value properties.
 			WPObject\FormField\FieldValue\AddressFieldValue::class,
 			WPObject\FormField\FieldValue\CheckboxFieldValue::class,
+			WPObject\FormField\FieldValue\CreditCardFieldValue::class,
 			WPObject\FormField\FieldValue\ImageFieldValue::class,
 			WPObject\FormField\FieldValue\FileUploadFieldValue::class,
 			WPObject\FormField\FieldValue\ListFieldValue::class,

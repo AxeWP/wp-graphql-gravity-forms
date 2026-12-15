@@ -200,7 +200,7 @@ class TypeRegistryTest extends GFGraphQLTestCase {
 	 * Registered types that nothing in the schema references, so they aren't in it.
 	 */
 	private const UNREFERENCED_TYPES = [
-		'CreditCardFieldInput',
+		'CreditCardFieldValue',
 		'FormFormCreditCardTypeEnum',
 		'GfFieldWithCreditCardSetting',
 		'GfFieldWithForceSSLFieldSetting',
