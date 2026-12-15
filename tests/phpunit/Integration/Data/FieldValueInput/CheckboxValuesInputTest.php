@@ -135,4 +135,93 @@ class CheckboxValuesInputTest extends GFGraphQLTestCase {
 
 		$this->assertSame( 'Field 1 has no input with an id of 1.9.', $actual['errors'][0]['message'] ?? null );
 	}
+
+	/**
+	 * Tests submitting a Multiple Choice field in checkbox mode.
+	 */
+	public function testSubmitMultipleChoiceCheckbox(): void {
+		$form_id = $this->create_form(
+			[
+				'fields' => [
+					[
+						'id'          => 1,
+						'type'        => 'multi_choice',
+						'inputType'   => 'checkbox',
+						'label'       => 'Choices',
+						'choiceLimit' => 'unlimited',
+						'choices'     => [
+							[
+								'text'  => 'One',
+								'value' => 'one',
+								'key'   => 'k1',
+							],
+							[
+								'text'  => 'Two',
+								'value' => 'two',
+								'key'   => 'k2',
+							],
+						],
+						'inputs'      => [
+							[
+								'id'    => '1.1',
+								'label' => 'One',
+								'key'   => 'k1',
+							],
+							[
+								'id'    => '1.2',
+								'label' => 'Two',
+								'key'   => 'k2',
+							],
+						],
+					],
+				],
+			]
+		);
+
+		$actual = $this->graphql(
+			[
+				'query'     => '
+					mutation( $id: ID!, $values: [CheckboxFieldInput] ) {
+						submitGfForm( input: { id: $id, fieldValues: [ { id: 1, checkboxValues: $values } ] } ) {
+							errors { message }
+							entry {
+								formFields {
+									nodes {
+										... on MultiChoiceCheckboxField {
+											checkboxValues { inputId value }
+										}
+									}
+								}
+							}
+						}
+					}
+				',
+				'variables' => [
+					'id'     => $form_id,
+					'values' => [
+						[
+							'inputId' => 1.2,
+							'value'   => 'two',
+						],
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+		$this->assertEmpty( $actual['data']['submitGfForm']['errors'] );
+
+		$values = [];
+		foreach ( $actual['data']['submitGfForm']['entry']['formFields']['nodes'][0]['checkboxValues'] as $value ) {
+			$values[ (string) $value['inputId'] ] = $value['value'];
+		}
+
+		$this->assertSame(
+			[
+				'1.1' => null,
+				'1.2' => 'two',
+			],
+			$values
+		);
+	}
 }

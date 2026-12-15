@@ -42,7 +42,7 @@ final class FieldChoiceRegistry {
 	 * @param \GF_Field $field The Gravity Forms field object.
 	 */
 	public static function get_type_name( GF_Field $field ): string {
-		$input_type = $field->get_input_type();
+		$input_type = Utils::get_field_input_type( $field );
 
 		switch ( true ) {
 			default:

@@ -147,7 +147,20 @@ final class FormFieldRegistry {
 				continue;
 			}
 
-			$possible_settings[ $gf_type ] = self::get_field_settings( $child_field );
+			$possible_settings[ $gf_type ] = match ( $field->type ) {
+				// Image Choice fields use the parent field's settings.
+				'image_choice' => $settings,
+				// Multiple Choice choice adds Other + Select All.
+				'multi_choice' => array_merge(
+					$settings,
+					[
+						'checkbox' => [ 'select_all_choices_setting' ],
+						'radio'    => [ 'other_choice_setting' ],
+					][ $gf_type ] ?? []
+				),
+				// Other fields have their own specific settings.
+				default        => self::get_field_settings( $child_field ),
+			};
 		}
 
 		// We flip the arrays and compare the keys for performance.
@@ -175,7 +188,7 @@ final class FormFieldRegistry {
 				$config['description'] = self::get_description( $field->type );
 
 				$config['resolveType'] = static function ( $value ) use ( $type_registry, $possible_types ) {
-					$input_type = $value->get_input_type();
+					$input_type = Utils::get_field_input_type( $value );
 
 					if ( isset( $possible_types[ $input_type ] ) ) {
 						$type = $type_registry->get_type( $possible_types[ $input_type ] );
@@ -190,7 +203,7 @@ final class FormFieldRegistry {
 						/* translators: %s: GF field type */
 							esc_html__( 'The "%1$1s" Gravity Forms field does not yet support the %2$2s input type.', 'wp-graphql-gravity-forms' ),
 							esc_html( $value->type ),
-							esc_html( $input_type ?? $value->inputType ),
+							esc_html( $input_type ),
 						)
 					);
 				};
@@ -353,12 +366,6 @@ final class FormFieldRegistry {
 	 * @param string $field_name The name of the field.
 	 */
 	private static function get_description( string $field_name ): string {
-		// @todo Remove once these types are interfaces.
-		if ( in_array( $field_name, [ 'multi_choice', 'image_choice' ], true ) ) {
-			// translators: GF field type.
-			return sprintf( __( 'A Gravity Forms %s field. This type will become an interface in the next breaking release.', 'wp-graphql-gravity-forms' ), $field_name );
-		}
-
 		// translators: GF field type and possibly parent type.
 		return sprintf( __( 'A Gravity Forms %s field.', 'wp-graphql-gravity-forms' ), $field_name );
 	}

@@ -101,6 +101,7 @@ final class TypeRegistry implements Registrable {
 			Enum\FormFieldCalendarIconTypeEnum::class,
 			Enum\FormFieldChoiceAlignmentEnum::class,
 			Enum\FormFieldChoiceColumnsAlignmentEnum::class,
+			Enum\FormFieldChoiceLimitEnum::class,
 			Enum\FormFieldDescriptionPlacementEnum::class,
 			Enum\FormFieldLabelPlacementEnum::class,
 			Enum\FormFieldRequiredIndicatorEnum::class,
@@ -122,6 +123,7 @@ final class TypeRegistry implements Registrable {
 			Enum\FormSubmitButtonWidthEnum::class,
 			Enum\FormsConnectionOrderByEnum::class,
 			Enum\FormValidationPlacementEnum::class,
+			Enum\ImageChoiceLabelVisibilityEnum::class,
 			Enum\NumberFieldFormatEnum::class,
 			Enum\PasswordFieldMinStrengthEnum::class,
 			Enum\PhoneFieldFormatEnum::class,
@@ -307,6 +309,7 @@ final class TypeRegistry implements Registrable {
 			'captcha_theme_setting'              => WPInterface\FieldSetting\FieldWithCaptchaTheme::class,
 			'captcha_type_setting'               => WPInterface\FieldSetting\FieldWithCaptchaType::class,
 			'checkbox_label_setting'             => WPInterface\FieldSetting\FieldWithCheckboxLabel::class,
+			'choice_min_max_setting'             => WPInterface\FieldSetting\FieldWithChoiceMinMax::class,
 			'choices_setting'                    => WPInterface\FieldSetting\FieldWithChoices::class,
 			'columns_setting'                    => WPInterface\FieldSetting\FieldWithColumns::class,
 			'conditional_logic_setting'          => WPInterface\FieldSetting\FieldWithConditionalLogic::class,
@@ -329,6 +332,7 @@ final class TypeRegistry implements Registrable {
 			'file_extensions_setting'            => WPInterface\FieldSetting\FieldWithFileExtensions::class,
 			'file_size_setting'                  => WPInterface\FieldSetting\FieldWithFileSize::class,
 			'force_ssl_field_setting'            => WPInterface\FieldSetting\FieldWithForceSSLField::class,
+			'image_choice_ui_show_label_setting' => WPInterface\FieldSetting\FieldWithImageChoiceUiShowLabel::class,
 			'input_mask_setting'                 => WPInterface\FieldSetting\FieldWithInputMask::class,
 			'label_setting'                      => WPInterface\FieldSetting\FieldWithLabel::class,
 			'label_placement_setting'            => WPInterface\FieldSetting\FieldWithLabelPlacement::class,
@@ -357,6 +361,7 @@ final class TypeRegistry implements Registrable {
 			'rich_text_editor_setting'           => WPInterface\FieldSetting\FieldWithRichTextEditor::class,
 			'rules_setting'                      => WPInterface\FieldSetting\FieldWithRules::class,
 			'select_all_choices_setting'         => WPInterface\FieldSetting\FieldWithSelectAllChoices::class,
+			'select_all_text_setting'            => WPInterface\FieldSetting\FieldWithSelectAllText::class,
 			'single_product_inputs'              => WPInterface\FieldSetting\FieldWithSingleProductInputs::class,
 			'size_setting'                       => WPInterface\FieldSetting\FieldWithSize::class,
 			'sub_label_placement_setting'        => WPInterface\FieldSetting\FieldWithSubLabelPlacement::class,
@@ -410,10 +415,11 @@ final class TypeRegistry implements Registrable {
 	public static function form_field_setting_choices(): array {
 		// Key-value pairs of settings and their corresponding class name.
 		$classes_to_register = [
-			'choices_setting'      => WPInterface\FieldChoiceSetting\ChoiceWithChoices::class,
-			'columns_setting'      => WPInterface\FieldChoiceSetting\ChoiceWithColumns::class,
-			'name_setting'         => WPInterface\FieldChoiceSetting\ChoiceWithName::class,
-			'other_choice_setting' => WPInterface\FieldChoiceSetting\ChoiceWithOtherChoice::class,
+			'choices_setting'                    => WPInterface\FieldChoiceSetting\ChoiceWithChoices::class,
+			'columns_setting'                    => WPInterface\FieldChoiceSetting\ChoiceWithColumns::class,
+			'image_choice_ui_show_label_setting' => WPInterface\FieldChoiceSetting\ChoiceWithImageChoiceUiShowLabel::class,
+			'name_setting'                       => WPInterface\FieldChoiceSetting\ChoiceWithName::class,
+			'other_choice_setting'               => WPInterface\FieldChoiceSetting\ChoiceWithOtherChoice::class,
 		];
 
 		/**
