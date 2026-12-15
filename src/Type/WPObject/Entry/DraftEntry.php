@@ -41,6 +41,19 @@ final class DraftEntry extends ObjectType implements TypeWithInterfaces {
 
 	/**
 	 * {@inheritDoc}
+	 *
+	 * Sets the model, so WPGraphQL's query analyzer (and WPGraphQL Smart Cache) can track the resolved nodes.
+	 */
+	protected function get_type_config(): array {
+		$config = parent::get_type_config();
+
+		$config['model'] = \WPGraphQL\GF\Model\DraftEntry::class;
+
+		return $config;
+	}
+
+	/**
+	 * {@inheritDoc}
 	 */
 	public function register(): void {
 		parent::register();

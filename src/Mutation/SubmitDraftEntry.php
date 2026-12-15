@@ -113,6 +113,15 @@ final class SubmitDraftEntry extends MutationType {
 			self::update_entry_meta( (int) $result['entry_id'], $submission['partial_entry'], $form );
 
 			GFFormsModel::delete_draft_submission( $resume_token );
+
+			/**
+			 * Fires after a draft entry is deleted by the `submitGfDraftEntry` or `deleteGfDraftEntry` mutation.
+			 *
+			 * @since @todo
+			 *
+			 * @param string $resume_token The resume token of the deleted draft entry.
+			 */
+			do_action( 'graphql_gf_after_delete_draft_entry', $resume_token );
 			GFFormsModel::purge_expired_draft_submissions();
 		}
 

@@ -3,6 +3,7 @@
 ## Actions
 
 - [`graphql_gf_init`](#graphql_gf_init)
+- [`graphql_gf_after_delete_draft_entry`](#graphql_gf_after_delete_draft_entry)
 - [`graphql_gf_after_register_types`](#graphql_gf_after_register_types)
 - [`graphql_gf_before_register_types`](#graphql_gf_before_register_types)
 - [`graphql_gf_after_register_form_field`](#graphql_gf_after_register_form_field)
@@ -15,6 +16,18 @@ Fires after the plugin has been initialized.
 ```php
 do_action( 'graphql_gf_init' );
 ```
+
+### `graphql_gf_after_delete_draft_entry`
+
+Fires after a draft entry is deleted by the `submitGfDraftEntry` or `deleteGfDraftEntry` mutation.
+
+```php
+do_action( 'graphql_gf_after_delete_draft_entry', string $resume_token );
+```
+
+#### Parameters
+
+- **`$resume_token`** _(string)_ : The resume token of the deleted draft entry.
 
 ### `graphql_gf_after_register_types`
 
