@@ -35,15 +35,19 @@ final class InputWithPassword extends AbstractFieldInputSetting {
 	 */
 	public function get_fields(): array {
 		return [
-			'customLabel' => [
+			'autocompleteAttribute' => [
+				'type'        => 'String',
+				'description' => static fn () => __( 'The autocomplete attribute for the field.', 'wp-graphql-gravity-forms' ),
+			],
+			'customLabel'           => [
 				'type'        => 'String',
 				'description' => static fn () => __( 'The custom label for the input. When set, this is used in place of the label.', 'wp-graphql-gravity-forms' ),
 			],
-			'isHidden'    => [
+			'isHidden'              => [
 				'type'        => 'Boolean',
 				'description' => static fn () => __( 'Whether or not this field should be hidden.', 'wp-graphql-gravity-forms' ),
 			],
-			'placeholder' => [
+			'placeholder'           => [
 				'type'        => 'String',
 				'description' => static fn () => __( 'Placeholder text to give the user a hint on how to fill out the field. This is not submitted with the form.', 'wp-graphql-gravity-forms' ),
 			],

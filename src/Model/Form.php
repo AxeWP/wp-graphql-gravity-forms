@@ -13,6 +13,7 @@ namespace WPGraphQL\GF\Model;
 use GFCommon;
 use GraphQLRelay\Relay;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
+use WPGraphQL\GF\Utils\GFUtils;
 use WPGraphQL\Model\Model;
 
 /**
@@ -45,6 +46,7 @@ use WPGraphQL\Model\Model;
  * @property ?array<string,mixed> $personalData                 The personal data settings for the form.
  * @property array<string,mixed>  $postCreation                 The post creation settings for the form.
  * @property ?string              $requiredIndicator            The required indicator for the form.
+ * @property array<string,mixed>  $spamDetection                The form spam detection settings.
  * @property ?array<string,mixed> $saveAndContinue              The save and continue settings for the form.
  * @property array<string,mixed>  $scheduling                   The scheduling settings for the form.
  * @property ?string              $subLabelPlacement            The sub label placement for the form.
@@ -250,6 +252,17 @@ class Form extends Model {
 				},
 				'requiredIndicator'            => fn (): ?string => $this->data['requiredIndicator'] ?? null,
 				'saveAndContinue'              => fn (): ?array => ! empty( $this->data['save'] ) ? $this->data['save'] : null,
+				'spamDetection'                => fn (): array => [
+					// Defaults match the Gravity Forms honeypot handler.
+					'hasHoneypot'               => ! empty( $this->data['enableHoneypot'] ),
+					'hasSpamConfirmation'       => ! empty( $this->data['enableSpamConfirmation'] ),
+					'hasSubmitSpeedCheck'       => ! empty( $this->data['enableSubmitSpeedCheck'] ),
+					'honeypotFieldId'           => GFUtils::get_honeypot_handler( $this->data )?->get_honeypot_field_id( $this->data ),
+					'honeypotAction'            => ! empty( $this->data['honeypotAction'] ) ? $this->data['honeypotAction'] : 'spam',
+					'submitSpeedCheckMode'      => ! empty( $this->data['submitSpeedCheckMode'] ) ? $this->data['submitSpeedCheckMode'] : 'normal',
+					'submitSpeedCheckThreshold' => isset( $this->data['submitSpeedCheckThreshold'] ) && is_numeric( $this->data['submitSpeedCheckThreshold'] ) ? absint( $this->data['submitSpeedCheckThreshold'] ) : 2000,
+					'urlDetectionAction'        => ! empty( $this->data['detectURLsAction'] ) ? $this->data['detectURLsAction'] : 'spam',
+				],
 				'scheduling'                   => function (): array {
 					$start_date = $this->get_schedule_date( 'scheduleStart' );
 					$end_date   = $this->get_schedule_date( 'scheduleEnd' );
