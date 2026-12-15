@@ -100,6 +100,9 @@ final class DeleteDraftEntry extends MutationType {
 			throw new UserError( esc_html__( 'An error occurred while trying to delete the draft entry.', 'wp-graphql-gravity-forms' ) );
 		}
 
+		/** This action is documented in src/Mutation/SubmitDraftEntry.php */
+		do_action( 'graphql_gf_after_delete_draft_entry', $resume_token );
+
 		return [
 			'deletedEntry' => new ModelDraftEntry( $entry_before_delete, $resume_token ),
 		];
