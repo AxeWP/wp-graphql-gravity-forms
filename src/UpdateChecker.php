@@ -11,7 +11,7 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF;
 
 use WPGraphQL\GF\Vendor\AxeWP\Common\Contracts\Interfaces\Registrable;
-use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
+use YahnisElsts\PluginUpdateChecker\v6\PucFactory;
 
 /**
  * Class - Update Checker
