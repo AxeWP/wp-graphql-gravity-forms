@@ -1,0 +1,595 @@
+<?php
+/**
+ * Tests the field settings shared by several form field types.
+ *
+ * @package Tests\WPGraphQL\GF\Integration\Type\WPInterface\FieldSetting
+ */
+
+namespace Tests\WPGraphQL\GF\Integration\Type\WPInterface\FieldSetting;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
+use WPGraphQL\GF\Type\Enum\CaptchaFieldBadgePositionEnum;
+use WPGraphQL\GF\Type\Enum\CaptchaFieldThemeEnum;
+use WPGraphQL\GF\Type\Enum\CaptchaFieldTypeEnum;
+use WPGraphQL\GF\Type\Enum\DateFieldFormatEnum;
+use WPGraphQL\GF\Type\Enum\DateFieldTypeEnum;
+use WPGraphQL\GF\Type\Enum\FormFieldCalendarIconTypeEnum;
+use WPGraphQL\GF\Type\Enum\FormFieldDescriptionPlacementEnum;
+use WPGraphQL\GF\Type\Enum\FormFieldLabelPlacementEnum;
+use WPGraphQL\GF\Type\Enum\FormFieldSizeEnum;
+use WPGraphQL\GF\Type\Enum\FormFieldSubLabelPlacementEnum;
+use WPGraphQL\GF\Type\Enum\FormFieldVisibilityEnum;
+use WPGraphQL\GF\Type\Enum\NumberFieldFormatEnum;
+use WPGraphQL\GF\Type\Enum\PasswordFieldMinStrengthEnum;
+use WPGraphQL\GF\Type\Enum\TimeFieldFormatEnum;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithAutocomplete;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithBasePrice;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCalculation;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCaptchaBadge;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCaptchaTheme;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCaptchaType;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithChoices;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCssClass;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithDuplicates;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithEnhancedUI;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithLabelPlacement;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithMaxLength;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithOtherChoice;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithPasswordStrength;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithPasswordVisibility;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithPostCategoryCheckbox;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithPostCategoryInitialItem;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithPostCustomField;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithPrepopulateField;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithProductField;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithRange;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithSelectAllChoices;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithSize;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithSubLabelPlacement;
+use WPGraphQL\GF\Type\WPInterface\FormField;
+
+/**
+ * Class - FieldSettingsTest
+ */
+#[CoversClass( CaptchaFieldBadgePositionEnum::class )]
+#[CoversClass( CaptchaFieldThemeEnum::class )]
+#[CoversClass( CaptchaFieldTypeEnum::class )]
+#[CoversClass( DateFieldFormatEnum::class )]
+#[CoversClass( DateFieldTypeEnum::class )]
+#[CoversClass( FieldWithAutocomplete::class )]
+#[CoversClass( FieldWithBasePrice::class )]
+#[CoversClass( FieldWithCalculation::class )]
+#[CoversClass( FieldWithCaptchaBadge::class )]
+#[CoversClass( FieldWithCaptchaTheme::class )]
+#[CoversClass( FieldWithCaptchaType::class )]
+#[CoversClass( FieldWithChoices::class )]
+#[CoversClass( FieldWithCssClass::class )]
+#[CoversClass( FieldWithDuplicates::class )]
+#[CoversClass( FieldWithEnhancedUI::class )]
+#[CoversClass( FieldWithLabelPlacement::class )]
+#[CoversClass( FieldWithMaxLength::class )]
+#[CoversClass( FieldWithOtherChoice::class )]
+#[CoversClass( FieldWithPasswordStrength::class )]
+#[CoversClass( FieldWithPasswordVisibility::class )]
+#[CoversClass( FieldWithPostCategoryCheckbox::class )]
+#[CoversClass( FieldWithPostCategoryInitialItem::class )]
+#[CoversClass( FieldWithPostCustomField::class )]
+#[CoversClass( FieldWithPrepopulateField::class )]
+#[CoversClass( FieldWithProductField::class )]
+#[CoversClass( FieldWithRange::class )]
+#[CoversClass( FieldWithSelectAllChoices::class )]
+#[CoversClass( FieldWithSize::class )]
+#[CoversClass( FieldWithSubLabelPlacement::class )]
+#[CoversClass( FormField::class )]
+#[CoversClass( FormFieldCalendarIconTypeEnum::class )]
+#[CoversClass( FormFieldDescriptionPlacementEnum::class )]
+#[CoversClass( FormFieldLabelPlacementEnum::class )]
+#[CoversClass( FormFieldSizeEnum::class )]
+#[CoversClass( FormFieldSubLabelPlacementEnum::class )]
+#[CoversClass( FormFieldVisibilityEnum::class )]
+#[CoversClass( NumberFieldFormatEnum::class )]
+#[CoversClass( PasswordFieldMinStrengthEnum::class )]
+#[CoversClass( TimeFieldFormatEnum::class )]
+class FieldSettingsTest extends GFGraphQLTestCase {
+	/**
+	 * {@inheritDoc}
+	 */
+	public function setUp(): void {
+		parent::setUp();
+
+		wp_set_current_user( $this->admin->ID );
+	}
+
+	/**
+	 * Tests the value a setting resolves for the first field of the form.
+	 *
+	 * @param array<int,array<string,mixed>> $fields   The form fields. The first one is queried.
+	 * @param string                         $fragment The fields to query on the form field.
+	 * @param array<string,mixed>            $expected The expected form field data.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'settingProvider' )]
+	public function testSettingResolvesFieldProperty( array $fields, string $fragment, array $expected ): void {
+		$form_id = $this->create_form( [ 'fields' => $fields ] );
+
+		$data = $this->query_form( $form_id, 'formFields( first: 1 ) { nodes { ' . $fragment . ' } }' );
+
+		$this->assertSame( $expected, $data['formFields']['nodes'][0] );
+	}
+
+	/**
+	 * Data provider for testSettingResolvesFieldProperty().
+	 *
+	 * @return array<string,array{0:array<int,array<string,mixed>>,1:string,2:array<string,mixed>}>
+	 */
+	public static function settingProvider(): array {
+		$text = [
+			'id'    => 1,
+			'type'  => 'text',
+			'label' => 'Text',
+		];
+
+		$field = static fn ( string $type, array $args = [] ): array => array_merge( $text, [ 'type' => $type ], $args );
+
+		return [
+			'label placement'                    => [
+				[
+					$field(
+						'text',
+						[
+							'labelPlacement'       => 'left_label',
+							'descriptionPlacement' => 'above',
+						]
+					),
+				],
+				'... on GfFieldWithLabelPlacementSetting { labelPlacement descriptionPlacement }',
+				[
+					'labelPlacement'       => 'LEFT',
+					'descriptionPlacement' => 'ABOVE',
+				],
+			],
+			'label placement, from the form'     => [
+				[ $text ],
+				'... on GfFieldWithLabelPlacementSetting { labelPlacement descriptionPlacement }',
+				[
+					'labelPlacement'       => 'INHERIT',
+					'descriptionPlacement' => 'INHERIT',
+				],
+			],
+			'sub-label placement'                => [
+				[ $field( 'name', [ 'subLabelPlacement' => 'below' ] ) ],
+				'... on GfFieldWithSubLabelPlacementSetting { subLabelPlacement }',
+				[ 'subLabelPlacement' => 'BELOW' ],
+			],
+			'sub-label placement, from the form' => [
+				[ $field( 'name' ) ],
+				'... on GfFieldWithSubLabelPlacementSetting { subLabelPlacement }',
+				[ 'subLabelPlacement' => 'INHERIT' ],
+			],
+			'visibility'                         => [
+				[ $field( 'text', [ 'visibility' => 'hidden' ] ) ],
+				'visibility',
+				[ 'visibility' => 'HIDDEN' ],
+			],
+			'visibility, from admin only'        => [
+				[ $field( 'text', [ 'adminOnly' => true ] ) ],
+				'visibility',
+				[ 'visibility' => 'ADMINISTRATIVE' ],
+			],
+			'visibility, default'                => [
+				[ $text ],
+				'visibility',
+				[ 'visibility' => 'VISIBLE' ],
+			],
+			'size'                               => [
+				[ $field( 'text', [ 'size' => 'large' ] ) ],
+				'... on GfFieldWithSizeSetting { size }',
+				[ 'size' => 'LARGE' ],
+			],
+			'size, unset'                        => [
+				[ $text ],
+				'... on GfFieldWithSizeSetting { size }',
+				[ 'size' => null ],
+			],
+			'CSS class'                          => [
+				[ $field( 'text', [ 'cssClass' => 'first second' ] ) ],
+				'... on GfFieldWithCssClassSetting { cssClass }',
+				[ 'cssClass' => 'first second' ],
+			],
+			'max length'                         => [
+				[ $field( 'text', [ 'maxLength' => '20' ] ) ],
+				'... on GfFieldWithMaxLengthSetting { maxLength }',
+				[ 'maxLength' => 20 ],
+			],
+			'max length, unset'                  => [
+				[ $text ],
+				'... on GfFieldWithMaxLengthSetting { maxLength }',
+				[ 'maxLength' => null ],
+			],
+			'no duplicates'                      => [
+				[ $field( 'text', [ 'noDuplicates' => true ] ) ],
+				'... on GfFieldWithDuplicatesSetting { shouldAllowDuplicates }',
+				[ 'shouldAllowDuplicates' => false ],
+			],
+			'duplicates'                         => [
+				[ $text ],
+				'... on GfFieldWithDuplicatesSetting { shouldAllowDuplicates }',
+				[ 'shouldAllowDuplicates' => true ],
+			],
+			'autocomplete'                       => [
+				[
+					$field(
+						'text',
+						[
+							'enableAutocomplete'    => true,
+							'autocompleteAttribute' => 'email',
+						]
+					),
+				],
+				'... on GfFieldWithAutocompleteSetting { hasAutocomplete } ... on TextField { autocompleteAttribute }',
+				[
+					'hasAutocomplete'       => true,
+					'autocompleteAttribute' => 'email',
+				],
+			],
+			'autocomplete, disabled'             => [
+				[ $text ],
+				'... on GfFieldWithAutocompleteSetting { hasAutocomplete }',
+				[ 'hasAutocomplete' => false ],
+			],
+			'prepopulate'                        => [
+				[
+					$field(
+						'text',
+						[
+							'allowsPrepopulate' => true,
+							'inputName'         => 'param',
+						]
+					),
+				],
+				'... on GfFieldWithPrepopulateFieldSetting { canPrepopulate } ... on TextField { inputName }',
+				[
+					'canPrepopulate' => true,
+					'inputName'      => 'param',
+				],
+			],
+			'prepopulate, checkbox'              => [
+				[
+					$field(
+						'checkbox',
+						[
+							'allowsPrepopulate' => true,
+							'inputName'         => 'param',
+							'choices'           => [
+								[
+									'text'  => 'A',
+									'value' => 'a',
+								],
+							],
+							'inputs'            => [
+								[
+									'id'    => '1.1',
+									'label' => 'A',
+								],
+							],
+						]
+					),
+				],
+				'... on GfFieldWithPrepopulateFieldSetting { canPrepopulate } ... on CheckboxField { inputName }',
+				[
+					'canPrepopulate' => true,
+					'inputName'      => 'param',
+				],
+			],
+			'calculation'                        => [
+				[
+					$field(
+						'number',
+						[
+							'enableCalculation'   => true,
+							'calculationFormula'  => '{Number:2} * 2',
+							'calculationRounding' => '2',
+						]
+					),
+				],
+				'... on GfFieldWithCalculationSetting { isCalculation calculationFormula calculationRounding }',
+				[
+					'isCalculation'       => true,
+					'calculationFormula'  => '{Number:2} * 2',
+					'calculationRounding' => 2,
+				],
+			],
+			'calculation, currency'              => [
+				[
+					$field(
+						'number',
+						[
+							'enableCalculation'   => true,
+							'numberFormat'        => 'currency',
+							'calculationRounding' => '2',
+						]
+					),
+				],
+				'... on GfFieldWithCalculationSetting { isCalculation calculationRounding }',
+				[
+					'isCalculation'       => true,
+					'calculationRounding' => null,
+				],
+			],
+			'calculation, no rounding'           => [
+				[
+					$field(
+						'number',
+						[
+							'enableCalculation'   => true,
+							'calculationRounding' => 'norounding',
+						]
+					),
+				],
+				'... on GfFieldWithCalculationSetting { isCalculation calculationRounding }',
+				[
+					'isCalculation'       => true,
+					'calculationRounding' => null,
+				],
+			],
+			'calculation, disabled'              => [
+				[ $field( 'number', [ 'calculationRounding' => '2' ] ) ],
+				'... on GfFieldWithCalculationSetting { isCalculation calculationRounding }',
+				[
+					'isCalculation'       => false,
+					'calculationRounding' => null,
+				],
+			],
+			'base price'                         => [
+				[ $field( 'singleproduct', [ 'basePrice' => '$1,000.50' ] ) ],
+				'... on GfFieldWithBasePriceSetting { price formattedPrice }',
+				[
+					'price'          => 1000.5,
+					'formattedPrice' => '$1,000.50',
+				],
+			],
+			'base price, unset'                  => [
+				[ $field( 'singleproduct' ) ],
+				'... on GfFieldWithBasePriceSetting { price formattedPrice }',
+				[
+					'price'          => null,
+					'formattedPrice' => null,
+				],
+			],
+			'choice values'                      => [
+				[ $field( 'select', [ 'enableChoiceValue' => true ] ) ],
+				'... on GfFieldWithChoicesSetting { hasChoiceValue }',
+				[ 'hasChoiceValue' => true ],
+			],
+			'select all'                         => [
+				[ $field( 'checkbox', [ 'enableSelectAll' => true ] ) ],
+				'... on GfFieldWithSelectAllChoicesSetting { hasSelectAll }',
+				[ 'hasSelectAll' => true ],
+			],
+			'other choice'                       => [
+				[ $field( 'radio', [ 'enableOtherChoice' => true ] ) ],
+				'... on GfFieldWithOtherChoiceSetting { hasOtherChoice }',
+				[ 'hasOtherChoice' => true ],
+			],
+			'enhanced UI'                        => [
+				[ $field( 'select', [ 'enableEnhancedUI' => true ] ) ],
+				'... on GfFieldWithEnhancedUISetting { hasEnhancedUI }',
+				[ 'hasEnhancedUI' => true ],
+			],
+			'date input type and format'         => [
+				[
+					$field(
+						'date',
+						[
+							'dateType'         => 'datedropdown',
+							'calendarIconType' => 'calendar',
+							'dateFormat'       => 'dmy_dot',
+						]
+					),
+				],
+				'... on GfFieldWithDateInputTypeSetting { dateType calendarIconType } ... on GfFieldWithDateFormatSetting { dateFormat }',
+				[
+					'dateType'         => 'DROPDOWN',
+					'calendarIconType' => 'CALENDAR',
+					'dateFormat'       => 'DMY_DOT',
+				],
+			],
+			'range'                              => [
+				[
+					$field(
+						'number',
+						[
+							'rangeMin' => '1.5',
+							'rangeMax' => '10.5',
+						]
+					),
+				],
+				'... on GfFieldWithRangeSetting { rangeMin rangeMax }',
+				[
+					'rangeMin' => 1.5,
+					'rangeMax' => 10.5,
+				],
+			],
+			'range, decimal comma'               => [
+				[
+					$field(
+						'number',
+						[
+							'numberFormat' => 'decimal_comma',
+							'rangeMin'     => '1,5',
+							'rangeMax'     => '10,5',
+						]
+					),
+				],
+				'... on GfFieldWithRangeSetting { rangeMin rangeMax }',
+				[
+					'rangeMin' => 1.5,
+					'rangeMax' => 10.5,
+				],
+			],
+			'range, not numeric'                 => [
+				[
+					$field(
+						'number',
+						[
+							'rangeMin' => 'low',
+							'rangeMax' => 'high',
+						]
+					),
+				],
+				'... on GfFieldWithRangeSetting { rangeMin rangeMax }',
+				[
+					'rangeMin' => null,
+					'rangeMax' => null,
+				],
+			],
+			'number format'                      => [
+				[ $field( 'number', [ 'numberFormat' => 'currency' ] ) ],
+				'... on GfFieldWithNumberFormatSetting { numberFormat }',
+				[ 'numberFormat' => 'CURRENCY' ],
+			],
+			'time format'                        => [
+				[ $field( 'time', [ 'timeFormat' => '24' ] ) ],
+				'... on GfFieldWithTimeFormatSetting { timeFormat }',
+				[ 'timeFormat' => 'H24' ],
+			],
+			'captcha settings'                   => [
+				[
+					$field(
+						'captcha',
+						[
+							'captchaType'  => 'math',
+							'captchaTheme' => 'dark',
+							'captchaBadge' => 'inline',
+						]
+					),
+				],
+				'... on GfFieldWithCaptchaTypeSetting { captchaType } ... on GfFieldWithCaptchaThemeSetting { captchaTheme } ... on GfFieldWithCaptchaBadgeSetting { captchaBadgePosition }',
+				[
+					'captchaType'          => 'MATH',
+					'captchaTheme'         => 'DARK',
+					'captchaBadgePosition' => 'INLINE',
+				],
+			],
+			'post categories'                    => [
+				[
+					$field(
+						'post_category',
+						[
+							'inputType'            => 'select',
+							'displayAllCategories' => true,
+							'categoryInitialItem'  => 'Pick one',
+						]
+					),
+				],
+				'... on GfFieldWithPostCategoryCheckboxSetting { hasAllCategories } ... on GfFieldWithPostCategoryInitialItemSetting { dropdownPlaceholder }',
+				[
+					'hasAllCategories'    => true,
+					'dropdownPlaceholder' => 'Pick one',
+				],
+			],
+			'post categories, unset'             => [
+				[ $field( 'post_category', [ 'inputType' => 'select' ] ) ],
+				'... on GfFieldWithPostCategoryCheckboxSetting { hasAllCategories } ... on GfFieldWithPostCategoryInitialItemSetting { dropdownPlaceholder }',
+				[
+					'hasAllCategories'    => false,
+					'dropdownPlaceholder' => null,
+				],
+			],
+			'post custom field'                  => [
+				[
+					$field(
+						'post_custom_field',
+						[
+							'inputType'           => 'text',
+							'postCustomFieldName' => 'meta_key',
+						]
+					),
+				],
+				'... on GfFieldWithPostCustomFieldSetting { postMetaFieldName }',
+				[ 'postMetaFieldName' => 'meta_key' ],
+			],
+			'post custom field, unset'           => [
+				[ $field( 'post_custom_field', [ 'inputType' => 'text' ] ) ],
+				'... on GfFieldWithPostCustomFieldSetting { postMetaFieldName }',
+				[ 'postMetaFieldName' => null ],
+			],
+			'connected product field, unset'     => [
+				[ $field( 'option', [ 'inputType' => 'select' ] ) ],
+				'... on GfFieldWithProductFieldSetting { connectedProductField { databaseId } }',
+				[ 'connectedProductField' => null ],
+			],
+			'password'                           => [
+				[
+					$field(
+						'password',
+						[
+							'passwordStrengthEnabled'   => true,
+							'minPasswordStrength'       => 'good',
+							'passwordVisibilityEnabled' => true,
+						]
+					),
+				],
+				'... on GfFieldWithPasswordStrengthSetting { hasPasswordStrengthIndicator minPasswordStrength } ... on GfFieldWithPasswordVisibilitySetting { hasPasswordVisibilityToggle }',
+				[
+					'hasPasswordStrengthIndicator' => true,
+					'minPasswordStrength'          => 'GOOD',
+					'hasPasswordVisibilityToggle'  => true,
+				],
+			],
+			'password, defaults'                 => [
+				[ $field( 'password' ) ],
+				'... on GfFieldWithPasswordStrengthSetting { hasPasswordStrengthIndicator minPasswordStrength } ... on GfFieldWithPasswordVisibilitySetting { hasPasswordVisibilityToggle }',
+				[
+					'hasPasswordStrengthIndicator' => false,
+					'minPasswordStrength'          => null,
+					'hasPasswordVisibilityToggle'  => false,
+				],
+			],
+		];
+	}
+
+	/**
+	 * Tests that address, email and name fields, which set autocomplete per input, don't get `autocompleteAttribute`.
+	 *
+	 * @param string $type_name The GraphQL form field type.
+	 * @param bool   $expected  Whether the type should have the field.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'autocompleteAttributeProvider' )]
+	public function testAutocompleteAttributeIsOnlyOnFieldsWithoutInputs( string $type_name, bool $expected ): void {
+		$query = '
+			query( $name: String! ) {
+				__type( name: $name ) {
+					fields {
+						name
+					}
+				}
+			}
+		';
+
+		$actual = $this->graphql(
+			[
+				'query'     => $query,
+				'variables' => [ 'name' => $type_name ],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( $expected, in_array( 'autocompleteAttribute', array_column( $actual['data']['__type']['fields'], 'name' ), true ) );
+	}
+
+	/**
+	 * Data provider for testAutocompleteAttributeIsOnlyOnFieldsWithoutInputs().
+	 *
+	 * @return array<string,array{0:string,1:bool}>
+	 */
+	public static function autocompleteAttributeProvider(): array {
+		return [
+			'text'    => [ 'TextField', true ],
+			'phone'   => [ 'PhoneField', true ],
+			'address' => [ 'AddressField', false ],
+			'email'   => [ 'EmailField', false ],
+			'name'    => [ 'NameField', false ],
+		];
+	}
+}

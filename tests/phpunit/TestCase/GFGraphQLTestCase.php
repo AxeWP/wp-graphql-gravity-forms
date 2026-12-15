@@ -62,7 +62,7 @@ class GFGraphQLTestCase extends TestCase {
 	}
 
 	/**
-	 * Creates users.
+	 * {@inheritDoc}
 	 */
 	public function setUp(): void {
 		parent::setUp();
@@ -78,10 +78,9 @@ class GFGraphQLTestCase extends TestCase {
 	}
 
 	/**
-	 * Post test tear down.
+	 * {@inheritDoc}
 	 */
 	public function tearDown(): void {
-		// Your tear down methods here.
 		wp_delete_user( $this->admin->ID );
 		global $_gf_uploaded_files;
 		$_gf_uploaded_files = [];
@@ -95,7 +94,6 @@ class GFGraphQLTestCase extends TestCase {
 		// Reset the parsed form state, so state validation isn't skipped or reused by later tests.
 		\WPGraphQL\GF\Utils\GFUtils::flush_form_state();
 
-		// Then...
 		parent::tearDown();
 	}
 
@@ -135,19 +133,6 @@ class GFGraphQLTestCase extends TestCase {
 		}
 	}
 
-	/**
-	 * Programmatically generate an expectedField array for assertions.
-	 *
-	 * @param array $value_array .
-	 */
-	protected function get_expected_fields( $value_array ): array {
-		$expected = [];
-		foreach ( $value_array as $key => $value ) {
-			$expected[] = $this->expectedField( $key, $value );
-		}
-		return $expected;
-	}
-
 	public function get_expected_conditional_logic_fields( $conditional_logic ) {
 		if ( empty( $conditional_logic ) ) {
 			return $this->expectedField( 'conditionalLogic', self::IS_NULL );
@@ -170,6 +155,145 @@ class GFGraphQLTestCase extends TestCase {
 					],
 					0
 				),
+			]
+		);
+	}
+
+	/**
+	 * Creates a form with the Gravity Forms API. It has a single text field unless `$args` sets the fields.
+	 *
+	 * @param array<string,mixed> $args The form args.
+	 */
+	protected function create_form( array $args = [] ): int {
+		return (int) \GFAPI::add_form(
+			array_merge(
+				[
+					'title'  => 'Test form',
+					'fields' => [
+						[
+							'id'    => 1,
+							'type'  => 'text',
+							'label' => 'Text',
+						],
+					],
+				],
+				$args
+			)
+		);
+	}
+
+	/**
+	 * Queries fields of a form with `gfForm`, and asserts the query has no errors.
+	 *
+	 * @param int    $form_id The form ID.
+	 * @param string $fields  The `GfForm` fields to query.
+	 *
+	 * @return array<string,mixed>
+	 */
+	protected function query_form( int $form_id, string $fields ): array {
+		$actual = $this->graphql(
+			[
+				'query'     => 'query( $id: ID! ) { gfForm( id: $id, idType: DATABASE_ID ) { ' . $fields . ' } }',
+				'variables' => [ 'id' => $form_id ],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+
+		return $actual['data']['gfForm'];
+	}
+
+	/**
+	 * Creates a form from property helpers. Fields get IDs in order, starting at 1.
+	 *
+	 * @param array{0:string,1:array<string,mixed>} ...$fields The property helper name and the field properties to override.
+	 */
+	protected function create_form_with_fields( array ...$fields ): int {
+		$form_fields = [];
+
+		foreach ( $fields as $index => [ $helper, $args ] ) {
+			$form_fields[] = $this->factory->field->create( array_merge( $this->tester->getPropertyHelper( $helper )->values, [ 'id' => $index + 1 ], $args ) );
+		}
+
+		return $this->factory->form->create( array_merge( [ 'fields' => $form_fields ], $this->tester->getFormDefaultArgs() ) );
+	}
+
+	/**
+	 * Creates a form with a weighted radio quiz field, and an entry that chose its first (correct) choice.
+	 *
+	 * @return array{0:int,1:int} The form ID and the entry ID.
+	 */
+	protected function create_quiz_form_with_entry(): array {
+		$field = $this->factory->field->create(
+			array_merge(
+				$this->tester->getPropertyHelper( 'QuizField' )->values,
+				[
+					'id'                        => 1,
+					'inputType'                 => 'radio',
+					'gquizFieldType'            => 'radio',
+					'gquizWeightedScoreEnabled' => true,
+				]
+			)
+		);
+
+		$form_id = $this->factory->form->create(
+			array_merge(
+				[ 'fields' => [ $field ] ],
+				$this->tester->getFormDefaultArgs()
+			)
+		);
+
+		$entry_id = $this->factory->entry->create(
+			[
+				'form_id'    => $form_id,
+				'created_by' => $this->admin->ID,
+				'1'          => $field['choices'][0]['value'],
+			]
+		);
+
+		return [ $form_id, $entry_id ];
+	}
+
+	/**
+	 * Runs a mutation, asserts it has no GraphQL errors, and returns its payload.
+	 *
+	 * @param string              $query The mutation.
+	 * @param array<string,mixed> $input The mutation input.
+	 *
+	 * @return array<string,mixed>
+	 */
+	protected function mutate( string $query, array $input ): array {
+		$actual = $this->graphql(
+			[
+				'query'     => $query,
+				'variables' => [ 'input' => $input ],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+
+		return reset( $actual['data'] );
+	}
+
+	/**
+	 * Submits a form with `submitGfForm`, and returns the entry ID and the field errors.
+	 *
+	 * @param int                   $form_id      The form ID.
+	 * @param array<string,mixed>[] $field_values The field values.
+	 *
+	 * @return array{entry:?array{databaseId:int},errors:?array<array{id:float,message:string}>}
+	 */
+	protected function submit_form( int $form_id, array $field_values ): array {
+		return $this->mutate(
+			'mutation( $input: SubmitGfFormInput! ) {
+				submitGfForm( input: $input ) {
+					entry { ... on GfSubmittedEntry { databaseId } }
+					errors { id message }
+				}
+			}',
+			[
+				'id'          => $form_id,
+				'fieldValues' => $field_values,
 			]
 		);
 	}

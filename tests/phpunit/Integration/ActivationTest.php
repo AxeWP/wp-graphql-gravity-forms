@@ -2,7 +2,7 @@
 /**
  * Tests the plugin activation and deactivation callbacks.
  *
- * @package Tests\WPGraphQL\GF
+ * @package Tests\WPGraphQL\GF\Integration
  */
 
 namespace Tests\WPGraphQL\GF\Integration;

@@ -48,16 +48,6 @@ class Dummy {
 		return( $dump );
 	}
 
-	public function dump( $qty = 5 ) {
-		$a = [];
-
-		for ( $b = 0;$b < $qty;$b++ ) {
-			$a[] = $this->all();
-		}
-
-		return( $a );
-	}
-
 	public function yesno( $w = 5 ) {
 		if ( rand( 0, 10 ) > $w ) {
 			return true;
@@ -67,10 +57,6 @@ class Dummy {
 
 	public function mdy() {
 		return( rand( 1, 12 ) . '/' . rand( 1, 28 ) . '/' . rand( 1943, 2010 ) );
-	}
-
-	public function dmy() {
-		return( rand( 1, 28 ) . '/' . rand( 1, 12 ) . '/' . rand( 1943, 2025 ) );
 	}
 
 	public function ymd() {

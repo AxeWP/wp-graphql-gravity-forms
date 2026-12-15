@@ -2,7 +2,7 @@
 /**
  * Tests the filters that modify core schema.
  *
- * @package Tests\WPGraphQL\GF
+ * @package Tests\WPGraphQL\GF\Integration
  */
 
 namespace Tests\WPGraphQL\GF\Integration;
@@ -10,7 +10,6 @@ namespace Tests\WPGraphQL\GF\Integration;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\TestCase;
 use WPGraphQL\GF\CoreSchemaFilters;
-use WPGraphQL\GF\Utils\Utils;
 
 /**
  * Class - CoreSchemaFiltersTest
@@ -26,10 +25,6 @@ class CoreSchemaFiltersTest extends TestCase {
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'contentTypeProvider' )]
 	public function testHttpContentType( bool $is_valid, string $content_type, bool $expected ): void {
-		if ( ! Utils::is_graphql_upload_enabled() ) {
-			$this->markTestSkipped( 'WPGraphQL Upload is not active.' );
-		}
-
 		$this->assertSame( $expected, apply_filters( 'graphql_is_valid_http_content_type', $is_valid, $content_type ) );
 	}
 
