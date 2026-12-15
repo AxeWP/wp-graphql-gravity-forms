@@ -19,7 +19,14 @@ class DependenciesTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 	 * Tests that the plugin requires Gravity Forms 3.0.3, and tells admins why it isn't loaded.
 	 */
 	public function testRequiresGravityForms303(): void {
-		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+		$user_id = self::factory()->user->create( [ 'role' => 'administrator' ] );
+
+		// On multisite, `activate_plugins` also requires `manage_network_plugins`.
+		if ( is_multisite() ) {
+			grant_super_admin( $user_id );
+		}
+
+		wp_set_current_user( $user_id );
 
 		$this->assertTrue( Dependencies::check() );
 		$this->assertStringNotContainsString( 'must be active', get_echo( 'do_action', [ 'admin_notices' ] ) );
