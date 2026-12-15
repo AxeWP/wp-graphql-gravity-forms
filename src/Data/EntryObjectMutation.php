@@ -79,6 +79,10 @@ final class EntryObjectMutation {
 			case 'radio':
 				$field_value_input = FieldValueInput\RadioValueInput::class;
 				break;
+			case 'password':
+				// Password fields with the Confirm Password input hidden can still be submitted with `value`.
+				$field_value_input = isset( $args['passwordValues'] ) ? FieldValueInput\PasswordValuesInput::class : FieldValueInput\ValueInput::class;
+				break;
 			case 'date':
 			case 'hidden':
 			case 'number':

@@ -194,6 +194,7 @@ Currently supported form fields:
 - `NumberField`
 - `OptionField`
 - `PageField`
+- `PasswordField`
 - `PhoneField`
 - `PostCategoryField`
 - `PostContentField`

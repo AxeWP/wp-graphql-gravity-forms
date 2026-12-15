@@ -156,6 +156,7 @@ final class TypeRegistry implements Registrable {
 			Input\FormsConnectionOrderbyInput::class,
 			Input\ListFieldInput::class,
 			Input\NameFieldInput::class,
+			Input\PasswordFieldInput::class,
 			Input\ProductFieldInput::class,
 			Input\SubmitFormMetaInput::class,
 			Input\UpdateDraftEntryMetaInput::class,
