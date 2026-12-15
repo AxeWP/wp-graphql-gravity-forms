@@ -15,6 +15,8 @@ use WPGraphQL\GF\Type\Enum\CaptchaFieldTypeEnum;
 use WPGraphQL\GF\Type\Enum\DateFieldFormatEnum;
 use WPGraphQL\GF\Type\Enum\DateFieldTypeEnum;
 use WPGraphQL\GF\Type\Enum\FormFieldCalendarIconTypeEnum;
+use WPGraphQL\GF\Type\Enum\FormFieldChoiceAlignmentEnum;
+use WPGraphQL\GF\Type\Enum\FormFieldChoiceColumnsAlignmentEnum;
 use WPGraphQL\GF\Type\Enum\FormFieldDescriptionPlacementEnum;
 use WPGraphQL\GF\Type\Enum\FormFieldLabelPlacementEnum;
 use WPGraphQL\GF\Type\Enum\FormFieldSizeEnum;
@@ -31,6 +33,7 @@ use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCaptchaTheme;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCaptchaType;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithChoices;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCssClass;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithDisplayChoicesColumns;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithDuplicates;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithEnhancedUI;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithLabelPlacement;
@@ -65,6 +68,7 @@ use WPGraphQL\GF\Type\WPInterface\FormField;
 #[CoversClass( FieldWithCaptchaType::class )]
 #[CoversClass( FieldWithChoices::class )]
 #[CoversClass( FieldWithCssClass::class )]
+#[CoversClass( FieldWithDisplayChoicesColumns::class )]
 #[CoversClass( FieldWithDuplicates::class )]
 #[CoversClass( FieldWithEnhancedUI::class )]
 #[CoversClass( FieldWithLabelPlacement::class )]
@@ -83,6 +87,8 @@ use WPGraphQL\GF\Type\WPInterface\FormField;
 #[CoversClass( FieldWithSubLabelPlacement::class )]
 #[CoversClass( FormField::class )]
 #[CoversClass( FormFieldCalendarIconTypeEnum::class )]
+#[CoversClass( FormFieldChoiceAlignmentEnum::class )]
+#[CoversClass( FormFieldChoiceColumnsAlignmentEnum::class )]
 #[CoversClass( FormFieldDescriptionPlacementEnum::class )]
 #[CoversClass( FormFieldLabelPlacementEnum::class )]
 #[CoversClass( FormFieldSizeEnum::class )]
@@ -130,6 +136,17 @@ class FieldSettingsTest extends GFGraphQLTestCase {
 		];
 
 		$field = static fn ( string $type, array $args = [] ): array => array_merge( $text, [ 'type' => $type ], $args );
+
+		$choices = [
+			[
+				'text'  => 'One',
+				'value' => 'one',
+			],
+			[
+				'text'  => 'Two',
+				'value' => 'two',
+			],
+		];
 
 		return [
 			'label placement'                    => [
@@ -545,6 +562,73 @@ class FieldSettingsTest extends GFGraphQLTestCase {
 					'minPasswordStrength'          => null,
 					'hasPasswordVisibilityToggle'  => false,
 				],
+			],
+			'choice layout, columns'             => [
+				[
+					$field(
+						'radio',
+						[
+							'choices'          => $choices,
+							'choiceAlignment'  => 'columns',
+							'displayColumns'   => '3',
+							'displayAlignment' => 'vertical',
+						]
+					),
+				],
+				'... on GfFieldWithDisplayChoicesColumnsSetting { choiceAlignment displayAlignment displayColumns }',
+				[
+					'choiceAlignment'  => 'COLUMNS',
+					'displayAlignment' => 'VERTICAL',
+					'displayColumns'   => 3,
+				],
+			],
+			'choice layout, 2.9 columns'         => [
+				[
+					$field(
+						'radio',
+						[
+							'choices'                => $choices,
+							'enableDisplayInColumns' => true,
+							'displayColumns'         => '2',
+						]
+					),
+				],
+				'... on GfFieldWithDisplayChoicesColumnsSetting { choiceAlignment displayColumns }',
+				[
+					'choiceAlignment' => 'COLUMNS',
+					'displayColumns'  => 2,
+				],
+			],
+			'choice layout, horizontal'          => [
+				[
+					$field(
+						'checkbox',
+						[
+							'choices'         => $choices,
+							'inputs'          => [
+								[
+									'id'    => '1.1',
+									'label' => 'One',
+								],
+								[
+									'id'    => '1.2',
+									'label' => 'Two',
+								],
+							],
+							'choiceAlignment' => 'horizontal',
+						]
+					),
+				],
+				'... on GfFieldWithDisplayChoicesColumnsSetting { choiceAlignment displayColumns }',
+				[
+					'choiceAlignment' => 'HORIZONTAL',
+					'displayColumns'  => null,
+				],
+			],
+			'choice layout, default'             => [
+				[ $field( 'radio', [ 'choices' => $choices ] ) ],
+				'... on GfFieldWithDisplayChoicesColumnsSetting { choiceAlignment }',
+				[ 'choiceAlignment' => 'VERTICAL' ],
 			],
 		];
 	}
