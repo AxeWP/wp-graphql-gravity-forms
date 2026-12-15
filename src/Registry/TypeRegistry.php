@@ -122,6 +122,7 @@ final class TypeRegistry implements Registrable {
 			Enum\FormSubmitButtonLocationEnum::class,
 			Enum\FormSubmitButtonWidthEnum::class,
 			Enum\FormsConnectionOrderByEnum::class,
+			Enum\FormThemeEnum::class,
 			Enum\FormValidationPlacementEnum::class,
 			Enum\ImageChoiceLabelVisibilityEnum::class,
 			Enum\NumberFieldFormatEnum::class,

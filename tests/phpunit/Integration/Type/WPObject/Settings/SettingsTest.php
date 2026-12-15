@@ -10,6 +10,7 @@ namespace Tests\WPGraphQL\GF\Integration\Type\WPObject\Settings;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\Helper\GFHelpers\Dummy;
 use WPGraphQL\GF\Type\Enum\CurrencyEnum;
+use WPGraphQL\GF\Type\Enum\FormThemeEnum;
 use WPGraphQL\GF\Type\WPObject\Settings\Logger;
 use WPGraphQL\GF\Type\WPObject\Settings\Settings;
 use WPGraphQL\GF\Type\WPObject\Settings\SettingsLogging;
@@ -18,6 +19,7 @@ use WPGraphQL\GF\Type\WPObject\Settings\SettingsLogging;
  * Class - SettingsTest
  */
 #[CoversClass( CurrencyEnum::class )]
+#[CoversClass( FormThemeEnum::class )]
 #[CoversClass( Logger::class )]
 #[CoversClass( Settings::class )]
 #[CoversClass( SettingsLogging::class )]
@@ -54,16 +56,19 @@ class SettingsTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 	}
 
 	/**
-	 * Tests the background notification and Akismet settings.
+	 * Tests the theme, background notification and Akismet settings.
 	 */
 	public function testGlobalSettings(): void {
+		update_option( 'rg_gforms_default_theme', 'orbital' );
 		update_option( 'gform_enable_async_notifications', '1' );
 
-		$actual = $this->graphql( [ 'query' => '{ gfSettings { hasBackgroundNotifications isAkismetEnabled } }' ] );
+		$actual = $this->graphql( [ 'query' => '{ gfSettings { defaultTheme hasBackgroundNotifications isAkismetEnabled } }' ] );
 
+		delete_option( 'rg_gforms_default_theme' );
 		delete_option( 'gform_enable_async_notifications' );
 
 		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( 'ORBITAL', $actual['data']['gfSettings']['defaultTheme'] );
 		$this->assertTrue( $actual['data']['gfSettings']['hasBackgroundNotifications'] );
 		// Akismet isn't installed in the test environment.
 		$this->assertFalse( $actual['data']['gfSettings']['isAkismetEnabled'] );
