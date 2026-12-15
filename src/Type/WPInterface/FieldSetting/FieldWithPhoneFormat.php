@@ -10,7 +10,6 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\WPInterface\FieldSetting;
 
-use GF_Field;
 use WPGraphQL\GF\Model\FormField;
 use WPGraphQL\GF\Type\Enum\PhoneFieldFormatEnum;
 use WPGraphQL\GF\Type\WPObject\PhoneFormat;
@@ -38,49 +37,50 @@ final class FieldWithPhoneFormat extends AbstractFieldSetting {
 	 */
 	public function get_fields(): array {
 		return [
-			'phoneFormatType'          => [
+			'phoneFormatType' => [
 				'type'        => PhoneFieldFormatEnum::get_type_name(),
 				'description' => static fn () => __( 'Determines the allowed format for phones. If the phone value does not conform with the specified format, the field will fail validation.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn ( FormField $field ) => PhoneFieldFormatEnum::normalize( $field->gfField->phoneFormat ),
 			],
-			'phoneFormat'              => [
-				'type'              => PhoneFieldFormatEnum::get_type_name(),
-				'deprecationReason' => static fn () => __( 'Use `phoneFormatType` instead. This field will return a `GfPhoneFormat` object in the next breaking release.', 'wp-graphql-gravity-forms' ),
-				'description'       => static fn () => __( 'Determines the allowed format for phones. If the phone value does not conform with the specified format, the field will fail validation.', 'wp-graphql-gravity-forms' ),
-				'resolve'           => static fn ( FormField $field ) => PhoneFieldFormatEnum::normalize( $field->gfField->phoneFormat ),
+			'phoneFormat'     => [
+				'type'        => PhoneFormat::get_type_name(),
+				'description' => static fn () => __( 'The phone format properties, including the mask, validation regex and instruction. Supports custom formats registered with the `gform_phone_formats` filter.', 'wp-graphql-gravity-forms' ),
+				'resolve'     => static fn ( FormField $field ) => self::resolve_phone_format( $field ),
 			],
-			'_phoneFormatExperimental' => [
-				'type'              => PhoneFormat::get_type_name(),
-				'description'       => static fn () => __( 'The phone format properties. Experimental', 'wp-graphql-gravity-forms' ),
-				'deprecationReason' => static fn () => __( 'The `phoneFormat` field will return these properties in the next breaking release.', 'wp-graphql-gravity-forms' ),
-				'resolve'           => static function ( $field ) {
-					if ( empty( $field->phoneFormat ) ) {
-						return null;
-					}
+		];
+	}
 
-					$gf_field = $field->gfField ?? null;
+	/**
+	 * Resolves the phone format properties for the field.
+	 *
+	 * @param \WPGraphQL\GF\Model\FormField $field The field model.
+	 *
+	 * @return ?array{label:?string,mask:?string,regex:?string,instruction:?string,type:string}
+	 */
+	private static function resolve_phone_format( FormField $field ): ?array {
+		$gf_field = $field->gfField;
 
-					// Ensure the field has the get_phone_format() method.
-					if ( ! $gf_field instanceof GF_Field || ! method_exists( $gf_field, 'get_phone_format' ) ) {
-						return null;
-					}
+		if ( empty( $gf_field->phoneFormat ) ) {
+			return null;
+		}
 
-					$format = $gf_field->get_phone_format();
+		if ( ! method_exists( $gf_field, 'get_phone_format' ) ) {
+			return null;
+		}
 
-					if ( ! is_array( $format ) ) {
-						return null;
-					}
+		$format = $gf_field->get_phone_format();
 
-					// Normalize values: convert false to null for nullable GraphQL fields.
-					return [
-						'label'       => isset( $format['label'] ) && false !== $format['label'] ? (string) $format['label'] : null,
-						'mask'        => isset( $format['mask'] ) && false !== $format['mask'] ? (string) $format['mask'] : null,
-						'regex'       => isset( $format['regex'] ) && false !== $format['regex'] ? (string) $format['regex'] : null,
-						'instruction' => isset( $format['instruction'] ) && false !== $format['instruction'] ? (string) $format['instruction'] : null,
-						'type'        => $field->phoneFormat,
-					];
-				},
-			],
+		if ( ! is_array( $format ) ) {
+			return null;
+		}
+
+		// Normalize values: convert false to null for nullable GraphQL fields.
+		return [
+			'label'       => isset( $format['label'] ) && false !== $format['label'] ? (string) $format['label'] : null,
+			'mask'        => isset( $format['mask'] ) && false !== $format['mask'] ? (string) $format['mask'] : null,
+			'regex'       => isset( $format['regex'] ) && false !== $format['regex'] ? (string) $format['regex'] : null,
+			'instruction' => isset( $format['instruction'] ) && false !== $format['instruction'] ? (string) $format['instruction'] : null,
+			'type'        => (string) $gf_field->phoneFormat,
 		];
 	}
 }
