@@ -41,7 +41,7 @@ final class FieldInputRegistry {
 	 * @param \GF_Field $field The Gravity Forms field object.
 	 */
 	public static function get_type_name( GF_Field $field ): string {
-		$input_type = $field->get_input_type();
+		$input_type = Utils::get_field_input_type( $field );
 
 		$input_name = ( $field->type !== $input_type ? $field->type . '_' . $input_type : $field->type ) . 'InputProperty';
 

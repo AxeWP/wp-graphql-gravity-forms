@@ -112,8 +112,10 @@ final class FormField extends InterfaceType implements TypeWithInterfaces {
 		$possible_types    = Utils::get_registered_form_field_types();
 		$possible_subtypes = Utils::get_possible_form_field_child_types( $value->type );
 
-		if ( isset( $possible_subtypes[ $value->inputType ] ) ) {
-			return $possible_subtypes[ $value->inputType ];
+		$input_type = Utils::get_field_input_type( $value );
+
+		if ( isset( $possible_subtypes[ $input_type ] ) ) {
+			return $possible_subtypes[ $input_type ];
 		}
 
 		if ( isset( $possible_types[ $value->type ] ) ) {

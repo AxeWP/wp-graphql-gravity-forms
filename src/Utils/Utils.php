@@ -160,7 +160,7 @@ final class Utils {
 				if ( isset( $supported_types[ $type ] ) ) {
 					// Fields with child types only resolve if the schema has a type for their input type.
 					$child_types = self::get_possible_form_field_child_types( $type );
-					$input_type  = (string) $field->get_input_type();
+					$input_type  = self::get_field_input_type( $field );
 
 					if ( empty( $child_types ) || isset( $child_types[ $input_type ] ) ) {
 						return true;
@@ -216,6 +216,33 @@ final class Utils {
 		 * @param array<string,string> $entry_types An array of Data Loader names => GraphQL Types.
 		 */
 		return apply_filters( 'graphql_gf_registered_entry_types', $types );
+	}
+
+	/**
+	 * Gets the input type used to resolve the GraphQL type of a field.
+	 *
+	 * @param \GF_Field|\WPGraphQL\GF\Model\FormField $field The field.
+	 */
+	public static function get_field_input_type( $field ): string {
+		if ( $field instanceof \WPGraphQL\GF\Model\FormField ) {
+			$field = $field->gfField;
+		}
+
+		$input_type = (string) $field->get_input_type();
+		if (
+			// A prototype.
+			empty( $field->id )
+			// Not a choice field.
+			|| ! in_array( $field->type, [ 'image_choice', 'multi_choice' ], true )
+			// Already has a choice input type.
+			|| in_array( $input_type, [ 'checkbox', 'radio' ], true ) ) {
+			return $input_type;
+		}
+
+		// GF treats a missing choice limit as a single choice.
+		$choice_limit = empty( $field->choiceLimit ) ? 'single' : $field->choiceLimit;
+
+		return 'single' === $choice_limit ? 'radio' : 'checkbox';
 	}
 
 	/**
@@ -296,6 +323,13 @@ final class Utils {
 					'select'   => $prefix . 'SelectField',
 				];
 				break;
+			case 'image_choice':
+			case 'multi_choice':
+				$child_types = [
+					'checkbox' => $prefix . 'CheckboxField',
+					'radio'    => $prefix . 'RadioField',
+				];
+				break;
 			case 'quantity':
 				$child_types = [
 					'number' => $prefix . 'NumberField',
@@ -354,6 +388,7 @@ final class Utils {
 	public static function get_ignored_gf_settings(): array {
 		return [
 			'default_input_values_setting',
+			'enable_multiple_selections_setting',
 			'input_placeholders_setting',
 			'name_prefix_choices_setting',
 			'post_author_setting',

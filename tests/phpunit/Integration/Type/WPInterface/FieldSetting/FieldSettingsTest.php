@@ -9,6 +9,7 @@ namespace Tests\WPGraphQL\GF\Integration\Type\WPInterface\FieldSetting;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
+use WPGraphQL\GF\Registry\FormFieldRegistry;
 use WPGraphQL\GF\Type\Enum\CaptchaFieldBadgePositionEnum;
 use WPGraphQL\GF\Type\Enum\CaptchaFieldThemeEnum;
 use WPGraphQL\GF\Type\Enum\CaptchaFieldTypeEnum;
@@ -17,25 +18,31 @@ use WPGraphQL\GF\Type\Enum\DateFieldTypeEnum;
 use WPGraphQL\GF\Type\Enum\FormFieldCalendarIconTypeEnum;
 use WPGraphQL\GF\Type\Enum\FormFieldChoiceAlignmentEnum;
 use WPGraphQL\GF\Type\Enum\FormFieldChoiceColumnsAlignmentEnum;
+use WPGraphQL\GF\Type\Enum\FormFieldChoiceLimitEnum;
 use WPGraphQL\GF\Type\Enum\FormFieldDescriptionPlacementEnum;
 use WPGraphQL\GF\Type\Enum\FormFieldLabelPlacementEnum;
 use WPGraphQL\GF\Type\Enum\FormFieldSizeEnum;
 use WPGraphQL\GF\Type\Enum\FormFieldSubLabelPlacementEnum;
 use WPGraphQL\GF\Type\Enum\FormFieldVisibilityEnum;
+use WPGraphQL\GF\Type\Enum\ImageChoiceLabelVisibilityEnum;
 use WPGraphQL\GF\Type\Enum\NumberFieldFormatEnum;
 use WPGraphQL\GF\Type\Enum\PasswordFieldMinStrengthEnum;
 use WPGraphQL\GF\Type\Enum\TimeFieldFormatEnum;
+use WPGraphQL\GF\Type\WPInterface\FieldChoiceSetting\ChoiceWithChoices;
+use WPGraphQL\GF\Type\WPInterface\FieldChoiceSetting\ChoiceWithImageChoiceUiShowLabel;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithAutocomplete;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithBasePrice;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCalculation;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCaptchaBadge;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCaptchaTheme;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCaptchaType;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithChoiceMinMax;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithChoices;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCssClass;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithDisplayChoicesColumns;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithDuplicates;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithEnhancedUI;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithImageChoiceUiShowLabel;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithLabelPlacement;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithMaxLength;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithOtherChoice;
@@ -48,9 +55,11 @@ use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithPrepopulateField;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithProductField;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithRange;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithSelectAllChoices;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithSelectAllText;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithSize;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithSubLabelPlacement;
 use WPGraphQL\GF\Type\WPInterface\FormField;
+use WPGraphQL\GF\Utils\Utils;
 
 /**
  * Class - FieldSettingsTest
@@ -58,6 +67,8 @@ use WPGraphQL\GF\Type\WPInterface\FormField;
 #[CoversClass( CaptchaFieldBadgePositionEnum::class )]
 #[CoversClass( CaptchaFieldThemeEnum::class )]
 #[CoversClass( CaptchaFieldTypeEnum::class )]
+#[CoversClass( ChoiceWithChoices::class )]
+#[CoversClass( ChoiceWithImageChoiceUiShowLabel::class )]
 #[CoversClass( DateFieldFormatEnum::class )]
 #[CoversClass( DateFieldTypeEnum::class )]
 #[CoversClass( FieldWithAutocomplete::class )]
@@ -66,11 +77,13 @@ use WPGraphQL\GF\Type\WPInterface\FormField;
 #[CoversClass( FieldWithCaptchaBadge::class )]
 #[CoversClass( FieldWithCaptchaTheme::class )]
 #[CoversClass( FieldWithCaptchaType::class )]
+#[CoversClass( FieldWithChoiceMinMax::class )]
 #[CoversClass( FieldWithChoices::class )]
 #[CoversClass( FieldWithCssClass::class )]
 #[CoversClass( FieldWithDisplayChoicesColumns::class )]
 #[CoversClass( FieldWithDuplicates::class )]
 #[CoversClass( FieldWithEnhancedUI::class )]
+#[CoversClass( FieldWithImageChoiceUiShowLabel::class )]
 #[CoversClass( FieldWithLabelPlacement::class )]
 #[CoversClass( FieldWithMaxLength::class )]
 #[CoversClass( FieldWithOtherChoice::class )]
@@ -83,20 +96,25 @@ use WPGraphQL\GF\Type\WPInterface\FormField;
 #[CoversClass( FieldWithProductField::class )]
 #[CoversClass( FieldWithRange::class )]
 #[CoversClass( FieldWithSelectAllChoices::class )]
+#[CoversClass( FieldWithSelectAllText::class )]
 #[CoversClass( FieldWithSize::class )]
 #[CoversClass( FieldWithSubLabelPlacement::class )]
 #[CoversClass( FormField::class )]
 #[CoversClass( FormFieldCalendarIconTypeEnum::class )]
 #[CoversClass( FormFieldChoiceAlignmentEnum::class )]
 #[CoversClass( FormFieldChoiceColumnsAlignmentEnum::class )]
+#[CoversClass( FormFieldChoiceLimitEnum::class )]
 #[CoversClass( FormFieldDescriptionPlacementEnum::class )]
 #[CoversClass( FormFieldLabelPlacementEnum::class )]
+#[CoversClass( FormFieldRegistry::class )]
 #[CoversClass( FormFieldSizeEnum::class )]
 #[CoversClass( FormFieldSubLabelPlacementEnum::class )]
 #[CoversClass( FormFieldVisibilityEnum::class )]
+#[CoversClass( ImageChoiceLabelVisibilityEnum::class )]
 #[CoversClass( NumberFieldFormatEnum::class )]
 #[CoversClass( PasswordFieldMinStrengthEnum::class )]
 #[CoversClass( TimeFieldFormatEnum::class )]
+#[CoversClass( Utils::class )]
 class FieldSettingsTest extends GFGraphQLTestCase {
 	/**
 	 * {@inheritDoc}
@@ -631,6 +649,136 @@ class FieldSettingsTest extends GFGraphQLTestCase {
 				[ 'choiceAlignment' => 'VERTICAL' ],
 			],
 		];
+	}
+
+	/**
+	 * Tests the Multiple Choice and Image Choice fields.
+	 */
+	public function testMultipleAndImageChoiceFields(): void {
+		$attachment_id = self::factory()->attachment->create_object(
+			[
+				'file'           => 'choice.jpg',
+				'post_mime_type' => 'image/jpeg',
+			]
+		);
+
+		$choices = [
+			[
+				'text'  => 'One',
+				'value' => 'one',
+				'key'   => 'k1',
+			],
+			[
+				'text'  => 'Two',
+				'value' => 'two',
+				'key'   => 'k2',
+			],
+		];
+
+		$form_id = $this->create_form(
+			[
+				'fields' => [
+					[
+						'id'                => 1,
+						'type'              => 'multi_choice',
+						'label'             => 'No input type or choice limit',
+						'choices'           => [
+							$choices[0],
+							array_merge( $choices[1], [ 'isOtherChoice' => true ] ),
+						],
+						'enableOtherChoice' => true,
+					],
+					[
+						'id'              => 2,
+						'type'            => 'multi_choice',
+						'inputType'       => 'checkbox',
+						'label'           => 'Range',
+						'choices'         => $choices,
+						'inputs'          => [
+							[
+								'id'    => '2.1',
+								'label' => 'One',
+								'key'   => 'k1',
+							],
+							[
+								'id'    => '2.2',
+								'label' => 'Two',
+								'key'   => 'k2',
+							],
+						],
+						'choiceLimit'     => 'range',
+						'choiceLimitMin'  => '1',
+						'choiceLimitMax'  => '2',
+						'enableSelectAll' => true,
+						'selectAllText'   => 'Everything',
+					],
+					[
+						'id'                         => 3,
+						'type'                       => 'image_choice',
+						'inputType'                  => 'radio',
+						'label'                      => 'Images',
+						'choices'                    => [
+							[
+								'text'          => 'Image',
+								'value'         => 'image',
+								'attachment_id' => $attachment_id,
+								'file_url'      => 'https://example.com/choice.jpg',
+							],
+						],
+						'imageChoiceLabelVisibility' => 'hide',
+					],
+				],
+			]
+		);
+
+		$data = $this->query_form(
+			$form_id,
+			'formFields {
+				nodes {
+					databaseId
+					__typename
+					inputType
+					... on GfFieldWithChoiceMinMaxSetting { choiceLimit choiceLimitMin choiceLimitMax choiceLimitNumber }
+					... on GfFieldWithSelectAllTextSetting { selectAllText }
+					... on GfFieldWithSelectAllChoicesSetting { hasSelectAll }
+					... on GfFieldWithOtherChoiceSetting { hasOtherChoice }
+					... on GfFieldWithImageChoiceUiShowLabelSetting { choiceLabelVisibility }
+					... on GfFieldWithChoices {
+						choices {
+							... on GfFieldChoiceWithChoicesSetting { key }
+							... on GfFieldChoiceWithOtherChoiceSetting { isOtherChoice }
+							... on GfFieldChoiceWithImageChoiceSetting { imageDatabaseId imageUrl image { databaseId } }
+						}
+					}
+				}
+			}'
+		);
+
+		$nodes = array_column( $data['formFields']['nodes'], null, 'databaseId' );
+
+		$this->assertSame( 'MultiChoiceRadioField', $nodes[1]['__typename'] );
+		$this->assertSame( 'RADIO', $nodes[1]['inputType'] );
+		$this->assertSame( 'SINGLE', $nodes[1]['choiceLimit'] );
+		$this->assertSame( 'k1', $nodes[1]['choices'][0]['key'] );
+		$this->assertTrue( $nodes[1]['hasOtherChoice'] );
+		$this->assertTrue( $nodes[1]['choices'][1]['isOtherChoice'] );
+		$this->assertArrayNotHasKey( 'hasSelectAll', $nodes[1] );
+
+		$this->assertSame( 'MultiChoiceCheckboxField', $nodes[2]['__typename'] );
+		$this->assertSame( 'CHECKBOX', $nodes[2]['inputType'] );
+		$this->assertSame( 'RANGE', $nodes[2]['choiceLimit'] );
+		$this->assertSame( 1, $nodes[2]['choiceLimitMin'] );
+		$this->assertSame( 2, $nodes[2]['choiceLimitMax'] );
+		$this->assertNull( $nodes[2]['choiceLimitNumber'] );
+		$this->assertSame( 'Everything', $nodes[2]['selectAllText'] );
+		$this->assertTrue( $nodes[2]['hasSelectAll'] );
+		$this->assertArrayNotHasKey( 'hasOtherChoice', $nodes[2] );
+
+		$this->assertSame( 'ImageChoiceRadioField', $nodes[3]['__typename'] );
+		$this->assertSame( 'HIDE', $nodes[3]['choiceLabelVisibility'] );
+		$this->assertSame( $attachment_id, $nodes[3]['choices'][0]['imageDatabaseId'] );
+		$this->assertSame( 'https://example.com/choice.jpg', $nodes[3]['choices'][0]['imageUrl'] );
+		$this->assertSame( $attachment_id, $nodes[3]['choices'][0]['image']['databaseId'] );
 	}
 
 	/**

@@ -46,6 +46,11 @@ final class ChoiceWithChoices extends AbstractFieldChoiceSetting {
 	 */
 	public function get_fields(): array {
 		return [
+			'key'        => [
+				'type'        => 'String',
+				'description' => static fn () => __( 'The unique key of the choice. Links checkbox choices to their inputs.', 'wp-graphql-gravity-forms' ),
+				'resolve'     => static fn ( $source ): ?string => ! empty( $source['key'] ) ? (string) $source['key'] : null,
+			],
 			'isSelected' => [
 				'type'        => 'Boolean',
 				'description' => static fn () => __( 'Determines if this choice should be selected by default when displayed. The value true will select the choice, whereas false will display it unselected.', 'wp-graphql-gravity-forms' ),

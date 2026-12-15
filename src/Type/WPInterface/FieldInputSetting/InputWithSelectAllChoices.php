@@ -35,6 +35,11 @@ final class InputWithSelectAllChoices extends AbstractFieldInputSetting {
 	 */
 	public function get_fields(): array {
 		return [
+			'key'  => [
+				'type'        => 'String',
+				'description' => static fn () => __( 'The key of the choice the input belongs to.', 'wp-graphql-gravity-forms' ),
+				'resolve'     => static fn ( $source ): ?string => ! empty( $source['key'] ) ? (string) $source['key'] : null,
+			],
 			'name' => [
 				'type'        => 'String',
 				'description' => static fn () => __( 'Assigns a name to this field so that it can be populated dynamically via this input name. Only applicable when canPrepopulate is `true`.', 'wp-graphql-gravity-forms' ),

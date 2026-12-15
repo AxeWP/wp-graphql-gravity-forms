@@ -16,6 +16,7 @@ use WPGraphQL\GF\Data\Loader\FormFieldsLoader;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
 use WPGraphQL\GF\Registry\FieldChoiceRegistry;
 use WPGraphQL\GF\Registry\FieldInputRegistry;
+use WPGraphQL\GF\Utils\Utils;
 use WPGraphQL\Model\Model;
 
 /**
@@ -311,7 +312,7 @@ class FormField extends Model {
 
 				return $inputs;
 			},
-			'inputType'           => static fn (): string => $data->get_input_type(),
+			'inputType'           => static fn (): string => Utils::get_field_input_type( $data ),
 			'layoutGridColumSpan' => static fn (): ?int => ! empty( $data->layoutGridColumnSpan ) ? (int) $data->layoutGridColumnSpan : null,
 		];
 	}
