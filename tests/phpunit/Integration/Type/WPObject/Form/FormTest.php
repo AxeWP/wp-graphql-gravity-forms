@@ -25,6 +25,7 @@ use WPGraphQL\GF\Type\Enum\FormColumnLayoutEnum;
 use WPGraphQL\GF\Type\Enum\FormConfirmationTypeEnum;
 use WPGraphQL\GF\Type\Enum\FormDescriptionPlacementEnum;
 use WPGraphQL\GF\Type\Enum\FormFieldRequiredIndicatorEnum;
+use WPGraphQL\GF\Type\Enum\FormHoneypotActionEnum;
 use WPGraphQL\GF\Type\Enum\FormIdTypeEnum;
 use WPGraphQL\GF\Type\Enum\FormLabelPlacementEnum;
 use WPGraphQL\GF\Type\Enum\FormLimitEntriesPeriodEnum;
@@ -36,6 +37,8 @@ use WPGraphQL\GF\Type\Enum\FormRuleOperatorEnum;
 use WPGraphQL\GF\Type\Enum\FormSubLabelPlacementEnum;
 use WPGraphQL\GF\Type\Enum\FormSubmitButtonLocationEnum;
 use WPGraphQL\GF\Type\Enum\FormSubmitButtonWidthEnum;
+use WPGraphQL\GF\Type\Enum\FormSubmitSpeedCheckModeEnum;
+use WPGraphQL\GF\Type\Enum\FormUrlDetectionActionEnum;
 use WPGraphQL\GF\Type\Enum\FormValidationPlacementEnum;
 use WPGraphQL\GF\Type\Enum\PostFormatTypeEnum;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithSubLabelPlacement;
@@ -49,6 +52,7 @@ use WPGraphQL\GF\Type\WPObject\Form\FormNotificationRouting;
 use WPGraphQL\GF\Type\WPObject\Form\FormPagination;
 use WPGraphQL\GF\Type\WPObject\Form\FormPostCreation;
 use WPGraphQL\GF\Type\WPObject\Form\FormSaveAndContinue;
+use WPGraphQL\GF\Type\WPObject\Form\FormSpamDetection;
 
 /**
  * Class - FormTest
@@ -68,6 +72,7 @@ use WPGraphQL\GF\Type\WPObject\Form\FormSaveAndContinue;
 #[CoversClass( FormDescriptionPlacementEnum::class )]
 #[CoversClass( FormField::class )]
 #[CoversClass( FormFieldRequiredIndicatorEnum::class )]
+#[CoversClass( FormHoneypotActionEnum::class )]
 #[CoversClass( FormIdTypeEnum::class )]
 #[CoversClass( FormLabelPlacementEnum::class )]
 #[CoversClass( FormLimitEntriesPeriodEnum::class )]
@@ -84,9 +89,12 @@ use WPGraphQL\GF\Type\WPObject\Form\FormSaveAndContinue;
 #[CoversClass( FormRuleOperatorEnum::class )]
 #[CoversClass( FormSaveAndContinue::class )]
 #[CoversClass( FormsLoader::class )]
+#[CoversClass( FormSpamDetection::class )]
 #[CoversClass( FormSubLabelPlacementEnum::class )]
 #[CoversClass( FormSubmitButtonLocationEnum::class )]
 #[CoversClass( FormSubmitButtonWidthEnum::class )]
+#[CoversClass( FormSubmitSpeedCheckModeEnum::class )]
+#[CoversClass( FormUrlDetectionActionEnum::class )]
 #[CoversClass( FormValidationPlacementEnum::class )]
 #[CoversClass( PostFormatTypeEnum::class )]
 #[CoversClass( QuizFieldGradingTypeEnum::class )]
@@ -1192,6 +1200,71 @@ class FormTest extends GFGraphQLTestCase {
 				]
 			),
 		];
+	}
+
+	/**
+	 * Tests the spam detection settings.
+	 */
+	public function testSpamDetection(): void {
+		$query = '
+			spamDetection {
+				hasHoneypot
+				hasSpamConfirmation
+				hasSubmitSpeedCheck
+				honeypotFieldId
+				honeypotAction
+				submitSpeedCheckMode
+				submitSpeedCheckThreshold
+				urlDetectionAction
+			}
+		';
+
+		// Gravity Forms defaults.
+		$actual = $this->query_form( $this->create_form(), $query );
+
+		$this->assertSame(
+			[
+				'hasHoneypot'               => false,
+				'hasSpamConfirmation'       => false,
+				'hasSubmitSpeedCheck'       => false,
+				'honeypotFieldId'           => null,
+				'honeypotAction'            => 'SPAM',
+				'submitSpeedCheckMode'      => 'NORMAL',
+				'submitSpeedCheckThreshold' => 2000,
+				'urlDetectionAction'        => 'SPAM',
+			],
+			$actual['spamDetection']
+		);
+
+		$actual = $this->query_form(
+			$this->create_form(
+				[
+					'enableHoneypot'            => true,
+					'enableSpamConfirmation'    => true,
+					'enableSubmitSpeedCheck'    => true,
+					'honeypotAction'            => 'abort',
+					'submitSpeedCheckMode'      => 'strict',
+					'submitSpeedCheckThreshold' => 3500,
+					'detectURLsAction'          => 'fail_validation',
+				]
+			),
+			$query
+		);
+
+		$this->assertSame(
+			[
+				'hasHoneypot'               => true,
+				'hasSpamConfirmation'       => true,
+				'hasSubmitSpeedCheck'       => true,
+				// The highest field ID + 1.
+				'honeypotFieldId'           => 2,
+				'honeypotAction'            => 'ABORT',
+				'submitSpeedCheckMode'      => 'STRICT',
+				'submitSpeedCheckThreshold' => 3500,
+				'urlDetectionAction'        => 'FAIL_VALIDATION',
+			],
+			$actual['spamDetection']
+		);
 	}
 
 	/**

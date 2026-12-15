@@ -30,6 +30,7 @@ use WPGraphQL\GF\Type\Enum\PasswordFieldMinStrengthEnum;
 use WPGraphQL\GF\Type\Enum\TimeFieldFormatEnum;
 use WPGraphQL\GF\Type\WPInterface\FieldChoiceSetting\ChoiceWithChoices;
 use WPGraphQL\GF\Type\WPInterface\FieldChoiceSetting\ChoiceWithImageChoiceUiShowLabel;
+use WPGraphQL\GF\Type\WPInterface\FieldInputSetting\InputWithPassword;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithAutocomplete;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithBasePrice;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithCalculation;
@@ -45,6 +46,7 @@ use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithEnhancedUI;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithImageChoiceUiShowLabel;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithLabelPlacement;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithMaxLength;
+use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithNoUrls;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithOtherChoice;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithPasswordStrength;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithPasswordVisibility;
@@ -86,6 +88,7 @@ use WPGraphQL\GF\Utils\Utils;
 #[CoversClass( FieldWithImageChoiceUiShowLabel::class )]
 #[CoversClass( FieldWithLabelPlacement::class )]
 #[CoversClass( FieldWithMaxLength::class )]
+#[CoversClass( FieldWithNoUrls::class )]
 #[CoversClass( FieldWithOtherChoice::class )]
 #[CoversClass( FieldWithPasswordStrength::class )]
 #[CoversClass( FieldWithPasswordVisibility::class )]
@@ -111,6 +114,7 @@ use WPGraphQL\GF\Utils\Utils;
 #[CoversClass( FormFieldSubLabelPlacementEnum::class )]
 #[CoversClass( FormFieldVisibilityEnum::class )]
 #[CoversClass( ImageChoiceLabelVisibilityEnum::class )]
+#[CoversClass( InputWithPassword::class )]
 #[CoversClass( NumberFieldFormatEnum::class )]
 #[CoversClass( PasswordFieldMinStrengthEnum::class )]
 #[CoversClass( TimeFieldFormatEnum::class )]
@@ -128,12 +132,17 @@ class FieldSettingsTest extends GFGraphQLTestCase {
 	/**
 	 * Tests the value a setting resolves for the first field of the form.
 	 *
-	 * @param array<int,array<string,mixed>> $fields   The form fields. The first one is queried.
-	 * @param string                         $fragment The fields to query on the form field.
-	 * @param array<string,mixed>            $expected The expected form field data.
+	 * @param array<int,array<string,mixed>> $fields         The form fields. The first one is queried.
+	 * @param string                         $fragment       The fields to query on the form field.
+	 * @param array<string,mixed>            $expected       The expected form field data.
+	 * @param ?string                        $min_gf_version The Gravity Forms version that added the setting, if newer than the minimum supported.
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'settingProvider' )]
-	public function testSettingResolvesFieldProperty( array $fields, string $fragment, array $expected ): void {
+	public function testSettingResolvesFieldProperty( array $fields, string $fragment, array $expected, ?string $min_gf_version = null ): void {
+		if ( null !== $min_gf_version && version_compare( \GFForms::$version, $min_gf_version, '<' ) ) {
+			$this->markTestSkipped( sprintf( 'This setting requires Gravity Forms %s or later.', $min_gf_version ) );
+		}
+
 		$form_id = $this->create_form( [ 'fields' => $fields ] );
 
 		$data = $this->query_form( $form_id, 'formFields( first: 1 ) { nodes { ' . $fragment . ' } }' );
@@ -144,7 +153,7 @@ class FieldSettingsTest extends GFGraphQLTestCase {
 	/**
 	 * Data provider for testSettingResolvesFieldProperty().
 	 *
-	 * @return array<string,array{0:array<int,array<string,mixed>>,1:string,2:array<string,mixed>}>
+	 * @return array<string,array{0:array<int,array<string,mixed>>,1:string,2:array<string,mixed>,3?:string}>
 	 */
 	public static function settingProvider(): array {
 		$text = [
@@ -240,6 +249,12 @@ class FieldSettingsTest extends GFGraphQLTestCase {
 				[ $text ],
 				'... on GfFieldWithMaxLengthSetting { maxLength }',
 				[ 'maxLength' => null ],
+			],
+			'no URLs'                            => [
+				[ $field( 'text', [ 'noURLs' => true ] ) ],
+				'... on GfFieldWithNoUrlsSetting { shouldAllowUrls }',
+				[ 'shouldAllowUrls' => false ],
+				'3.1.0',
 			],
 			'no duplicates'                      => [
 				[ $field( 'text', [ 'noDuplicates' => true ] ) ],
@@ -580,6 +595,36 @@ class FieldSettingsTest extends GFGraphQLTestCase {
 					'minPasswordStrength'          => null,
 					'hasPasswordVisibilityToggle'  => false,
 				],
+			],
+			'password autocomplete'              => [
+				[
+					$field(
+						'password',
+						[
+							'enableAutocomplete' => true,
+							'inputs'             => [
+								[
+									'id'    => '1',
+									'label' => 'Enter Password',
+									'autocompleteAttribute' => 'new-password',
+								],
+								[
+									'id'    => '1.2',
+									'label' => 'Confirm Password',
+								],
+							],
+						]
+					),
+				],
+				'... on PasswordField { hasAutocomplete inputs { ... on PasswordInputProperty { autocompleteAttribute } } }',
+				[
+					'hasAutocomplete' => true,
+					'inputs'          => [
+						[ 'autocompleteAttribute' => 'new-password' ],
+						[ 'autocompleteAttribute' => null ],
+					],
+				],
+				'3.1.3',
 			],
 			'choice layout, columns'             => [
 				[

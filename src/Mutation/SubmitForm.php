@@ -238,7 +238,7 @@ final class SubmitForm extends MutationType {
 	 */
 	private static function prepare_field_values( array $field_values, array $form, bool $save_as_draft ): array {
 		$formatted_values = [];
-		$honeypot_handler = self::get_honeypot_handler( $form );
+		$honeypot_handler = GFUtils::get_honeypot_handler( $form );
 		$honeypot_id      = null !== $honeypot_handler ? (int) $honeypot_handler->get_honeypot_field_id( $form ) : null;
 		$honeypot_value   = null;
 
@@ -272,21 +272,6 @@ final class SubmitForm extends MutationType {
 		}
 
 		return $formatted_values;
-	}
-
-	/**
-	 * Gets the Gravity Forms honeypot handler, if the honeypot is enabled for the form.
-	 *
-	 * @param array<string,mixed> $form The form object.
-	 */
-	private static function get_honeypot_handler( array $form ): ?\Gravity_Forms\Gravity_Forms\Honeypot\GF_Honeypot_Handler {
-		if ( empty( $form['enableHoneypot'] ) || ! class_exists( '\Gravity_Forms\Gravity_Forms\Honeypot\GF_Honeypot_Service_Provider' ) ) {
-			return null;
-		}
-
-		$handler = \GFForms::get_service_container()->get( \Gravity_Forms\Gravity_Forms\Honeypot\GF_Honeypot_Service_Provider::GF_HONEYPOT_HANDLER );
-
-		return $handler instanceof \Gravity_Forms\Gravity_Forms\Honeypot\GF_Honeypot_Handler ? $handler : null;
 	}
 
 	/**

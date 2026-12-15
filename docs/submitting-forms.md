@@ -210,9 +210,18 @@ mutation submit($token: String) {
 
 ## Honeypot Validation
 
-If a form has the Gravity Forms honeypot enabled (`GfForm.hasHoneypot`), you can render your own hidden honeypot input and submit its value with the other `fieldValues`. Gravity Forms then validates it as it would on a regular form.
+If a form has the Gravity Forms honeypot enabled (`GfForm.spamDetection.hasHoneypot`), you can render your own hidden honeypot input and submit its value with the other `fieldValues`, using `GfForm.spamDetection.honeypotFieldId` as its `id`. Gravity Forms then validates it as it would on a regular form.
 
-The field's `id` is calculated as **the highest field ID on the form + 1**, including any fields nested inside a Repeater. For example, if the highest field ID is `12`, the honeypot's `id` is `13`.
+```graphql
+query getHoneypot {
+  gfForm(id: 50, idType: DATABASE_ID) {
+    spamDetection {
+      hasHoneypot
+      honeypotFieldId # E.g. 13
+    }
+  }
+}
+```
 
 ```graphql
 mutation submit($honeypot: String) {
@@ -249,10 +258,6 @@ If the honeypot has a value, the result depends on the form's honeypot setting i
 
 - **Create an entry and mark it as spam**: the entry is created with the `SPAM` status.
 - **Do not create an entry**: the mutation returns a `confirmation`, but `entry` is `null`.
-
-> [!NOTE]
->
-> Adding a field to the form changes the honeypot's `id`, so calculate it from the form's current fields instead of hardcoding it.
 
 ## Submitting File Uploads
 

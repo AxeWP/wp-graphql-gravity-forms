@@ -238,6 +238,10 @@ final class Form extends ObjectType implements TypeWithConnections, TypeWithInte
 				'type'        => FormSaveAndContinue::get_type_name(),
 				'description' => static fn () => __( '\"Save and Continue\" data.', 'wp-graphql-gravity-forms' ),
 			],
+			'spamDetection'                => [
+				'type'        => FormSpamDetection::get_type_name(),
+				'description' => static fn () => __( 'The spam detection settings.', 'wp-graphql-gravity-forms' ),
+			],
 			'scheduling'                   => [
 				'type'        => FormSchedule::get_type_name(),
 				'description' => static fn () => __( 'Form scheduling data.', 'wp-graphql-gravity-forms' ),

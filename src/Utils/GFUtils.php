@@ -489,4 +489,19 @@ final class GFUtils {
 			'baseurl' => untrailingslashit( GFFormsModel::get_upload_url_root() ),
 		];
 	}
+
+	/**
+	 * Gets the Gravity Forms honeypot handler, if the honeypot is enabled for the form.
+	 *
+	 * @param array<string,mixed> $form The form object.
+	 */
+	public static function get_honeypot_handler( array $form ): ?\Gravity_Forms\Gravity_Forms\Honeypot\GF_Honeypot_Handler {
+		if ( empty( $form['enableHoneypot'] ) ) {
+			return null;
+		}
+
+		$handler = \GFForms::get_service_container()->get( \Gravity_Forms\Gravity_Forms\Honeypot\GF_Honeypot_Service_Provider::GF_HONEYPOT_HANDLER );
+
+		return $handler instanceof \Gravity_Forms\Gravity_Forms\Honeypot\GF_Honeypot_Handler ? $handler : null;
+	}
 }
