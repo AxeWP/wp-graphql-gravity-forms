@@ -12,6 +12,7 @@ namespace WPGraphQL\GF\Type\WPObject\Settings;
 
 use GFCommon;
 use WPGraphQL\GF\Type\Enum\CurrencyEnum;
+use WPGraphQL\GF\Type\Enum\FormThemeEnum;
 use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 
 /**
@@ -57,6 +58,22 @@ final class Settings extends ObjectType {
 				'type'        => CurrencyEnum::get_type_name(),
 				'description' => static fn () => __( 'The default currency for your forms. Used for product, credit card, and other fields.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn (): string => GFCommon::get_currency(),
+			],
+			'defaultTheme'               => [
+				'type'        => FormThemeEnum::get_type_name(),
+				'description' => static fn () => __( 'The default theme for forms embedded with the block or shortcode.', 'wp-graphql-gravity-forms' ),
+				'resolve'     => static function (): ?string {
+					$theme = \GFForms::get_default_theme();
+
+					return in_array(
+						$theme,
+						[
+							FormThemeEnum::GRAVITY_THEME,
+							FormThemeEnum::ORBITAL,
+						],
+						true
+					) ? $theme : null;
+				},
 			],
 			'hasBackgroundNotifications' => [
 				'type'        => 'Boolean',
