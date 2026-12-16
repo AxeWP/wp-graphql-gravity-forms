@@ -86,5 +86,14 @@ abstract class TestCase extends WPGraphQLUnitTestCase {
 		return $annotations;
 	}
 
+	/**
+	 * Don't inherit the parent class's checkRequirements() method, as it is deprecated and causes issues with PHPUnit 11.5.
+	 *
+	 * @deprecated
+	 */
+	protected function checkRequirements(): void { // phpcs:ignore Generic.CodeAnalysis.UselessOverridingMethod.Found
+		parent::checkRequirements();
+	}
+
 	// Add any common setup or utility methods for tests here.
 }

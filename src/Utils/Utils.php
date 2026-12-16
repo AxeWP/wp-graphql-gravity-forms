@@ -18,6 +18,7 @@ use GraphQL\Type\Definition\EnumType;
 use GraphQLRelay\Relay;
 use WPGraphQL\GF\Data\Loader\DraftEntriesLoader;
 use WPGraphQL\GF\Data\Loader\EntriesLoader;
+use WPGraphQL\GF\Data\Loader\EntryNotesLoader;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
 use WPGraphQL\GF\Type\WPObject\Entry\DraftEntry;
 use WPGraphQL\GF\Type\WPObject\Entry\SubmittedEntry;
@@ -416,6 +417,18 @@ final class Utils {
 	 */
 	public static function get_entry_id_from_id( $id ): int {
 		return self::get_database_id_from_id( $id, EntriesLoader::$name );
+	}
+
+	/**
+	 * Gets the entry note databaseId from an indeterminate GraphQL ID.
+	 *
+	 * @param int|string $id The global or database ID.
+	 * @throws \GraphQL\Error\UserError If the ID is not a valid entry note ID.
+	 *
+	 * @since @todo
+	 */
+	public static function get_entry_note_id_from_id( $id ): int {
+		return self::get_database_id_from_id( $id, EntryNotesLoader::$name );
 	}
 
 	/**

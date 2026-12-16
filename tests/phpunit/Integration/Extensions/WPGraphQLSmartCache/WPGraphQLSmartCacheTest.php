@@ -12,10 +12,12 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 use WPGraphQL\GF\Data\Loader\DraftEntriesLoader;
 use WPGraphQL\GF\Data\Loader\EntriesLoader;
+use WPGraphQL\GF\Data\Loader\EntryNotesLoader;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
 use WPGraphQL\GF\Extensions\WPGraphQLSmartCache\WPGraphQLSmartCache;
 use WPGraphQL\GF\Mutation\DeleteDraftEntry;
 use WPGraphQL\GF\Mutation\SubmitDraftEntry;
+use WPGraphQL\GF\Mutation\UpdateEntryNote;
 use WPGraphQL\GF\Type\WPObject\Entry\DraftEntry;
 use WPGraphQL\GF\Type\WPObject\Entry\SubmittedEntry;
 
@@ -26,6 +28,7 @@ use WPGraphQL\GF\Type\WPObject\Entry\SubmittedEntry;
 #[CoversClass( DraftEntry::class )]
 #[CoversClass( SubmitDraftEntry::class )]
 #[CoversClass( SubmittedEntry::class )]
+#[CoversClass( UpdateEntryNote::class )]
 #[CoversClass( WPGraphQLSmartCache::class )]
 class WPGraphQLSmartCacheTest extends GFGraphQLTestCase {
 	/**
@@ -216,5 +219,59 @@ class WPGraphQLSmartCacheTest extends GFGraphQLTestCase {
 
 		$this->assertArrayNotHasKey( 'errors', $actual );
 		$this->assertSame( [], array_diff( [ $this->toRelayId( DraftEntriesLoader::$name, $token ), 'list:gfdraftentry' ], $this->purged ) );
+	}
+
+	/**
+	 * Tests that entry notes are purged when they change.
+	 */
+	public function testEntryNoteKeys(): void {
+		wp_set_current_user( $this->admin->ID );
+
+		$form_id  = (int) GFAPI::add_form(
+			[
+				'title'  => 'Cached notes',
+				'fields' => [],
+			]
+		);
+		$entry_id = (int) GFAPI::add_entry( [ 'form_id' => $form_id ] );
+
+		do_action( 'graphql_cache_invalidation_init', $this );
+
+		$note_id = (int) GFAPI::add_note( $entry_id, 0, 'Test', 'A note' );
+		$keys    = [ $this->toRelayId( EntryNotesLoader::$name, (string) $note_id ), 'list:gfentrynote' ];
+
+		// Queries of the entry don't track new notes, so adding one purges the entry too.
+		$this->assertSame( array_merge( $keys, [ $this->toRelayId( EntriesLoader::$name, (string) $entry_id ) ] ), $this->purged );
+
+		// Queries of the entry's notes track the existing notes.
+		$this->clearSchema();
+		$analyzer = $this->analyze( 'query( $id: ID! ) { gfEntry( id: $id, idType: DATABASE_ID ) { ... on GfSubmittedEntry { notes { nodes { id } } } } }', [ 'id' => $entry_id ] );
+		$this->assertContains( $keys[0], $analyzer->get_runtime_nodes() );
+
+		$this->purged = [];
+		$this->graphql(
+			[
+				'query'     => 'mutation( $input: UpdateGfEntryNoteInput! ) { updateGfEntryNote( input: $input ) { note { id } } }',
+				'variables' => [
+					'input' => [
+						'id'    => $note_id,
+						'value' => 'Updated',
+					],
+				],
+			]
+		);
+		$this->assertSame( $keys, $this->purged );
+
+		$this->purged = [];
+		GFAPI::delete_note( $note_id );
+		$this->assertSame( $keys, $this->purged );
+
+		// Deleting the entry removes its notes without firing the note hooks.
+		$note_id = (int) GFAPI::add_note( $entry_id, 0, 'Test', 'Another note' );
+
+		$this->purged = [];
+		GFAPI::delete_entry( $entry_id );
+		$this->assertContains( $this->toRelayId( EntryNotesLoader::$name, (string) $note_id ), $this->purged );
+		$this->assertContains( 'list:gfentrynote', $this->purged );
 	}
 }
