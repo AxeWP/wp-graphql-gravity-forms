@@ -171,6 +171,32 @@ If the field is NOT updated successfully, such as when a field validation error 
 ]
 ```
 
+## Validating Without Submitting
+
+The `validateGfForm` mutation allows you to validate a form without creating an entry. The mutation takes the same `id`, `fieldValues`, `sourcePage` and `targetPage` inputs as `submitGfForm`.
+
+The mutation can be used to validate a single page of a multi-page form before moving to the next one, or to check values as the user fills in the form. When `targetPage` is `0` (the default), the values are validated as a final submission, and `isSpam` shows whether Gravity Forms would mark the entry as spam.
+
+```graphql
+mutation {
+  validateGfForm(
+    input: {
+      id: 50
+      sourcePage: 1
+      targetPage: 2
+      fieldValues: [{ id: 1, value: "My first value" }]
+    }
+  ) {
+    isValid
+    errors {
+      id
+      message
+    }
+    targetPageNumber # The page to show next.
+  }
+}
+```
+
 ## Captcha Validation
 
 As of v0.11.0, WPGraphQL for Gravity Forms supports server-side captcha validation. This is particularly useful with Google reCAPTCHA, as it keeps your API secret key hidden.
@@ -258,6 +284,8 @@ If the honeypot has a value, the result depends on the form's honeypot setting i
 
 - **Create an entry and mark it as spam**: the entry is created with the `SPAM` status.
 - **Do not create an entry**: the mutation returns a `confirmation`, but `entry` is `null`.
+
+In both cases, the payload's `isSpam` is `true`. It is also `true` when other Gravity Forms spam checks (e.g. Akismet or URL detection) flag the submission.
 
 ## Submitting File Uploads
 

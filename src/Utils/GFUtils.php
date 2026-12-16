@@ -206,6 +206,15 @@ final class GFUtils {
 	}
 
 	/**
+	 * Clears everything Gravity Forms keeps in memory about a submission or validation once it's done.
+	 */
+	private static function reset_submission_state(): void {
+		self::flush_submission_state();
+		GFFormDisplay::$submission = [];
+		self::flush_form_state();
+	}
+
+	/**
 	 * Clears the parsed form state used by Gravity Forms state validation, so it isn't reused by later submissions in the same request.
 	 */
 	public static function flush_form_state(): void {
@@ -390,6 +399,39 @@ final class GFUtils {
 	}
 
 	/**
+	 * Validates the form values without creating an entry.
+	 *
+	 * @param int                 $form_id      The form ID.
+	 * @param array<string,mixed> $input_values The input values, keyed by input name.
+	 * @param array<string,mixed> $field_values The dynamic population parameters.
+	 * @param int                 $target_page  The page to load next if the current page passes validation.
+	 * @param int                 $source_page  The page the values were submitted from.
+	 *
+	 * @return array<string,mixed> The result, with `is_valid`, `validation_messages`, `page_number`, `source_page_number` and (for valid final submissions) `is_spam`.
+	 *
+	 * @throws \GraphQL\Error\UserError If Gravity Forms returned an error.
+	 *
+	 * @since @todo
+	 */
+	public static function validate_form( int $form_id, array $input_values, array $field_values = [], int $target_page = 0, int $source_page = 1 ): array {
+		$result = GFAPI::validate_form(
+			$form_id,
+			$input_values,
+			$field_values,
+			$target_page,
+			$source_page,
+		);
+
+		self::reset_submission_state();
+
+		if ( $result instanceof \WP_Error ) {
+			throw new UserError( esc_html( $result->get_error_message() ) );
+		}
+
+		return $result;
+	}
+
+	/**
 	 * Submits a Gravity Forms form.
 	 * Uses GFAPI::submit_form().
 	 *
@@ -414,10 +456,7 @@ final class GFUtils {
 			$source_page,
 		);
 
-		// Cleanup GF state.
-		self::flush_submission_state();
-		\GFFormDisplay::$submission = [];
-		self::flush_form_state();
+		self::reset_submission_state();
 
 		if ( $submission instanceof \WP_Error ) {
 			throw new UserError( esc_html( $submission->get_error_message() ) );

@@ -497,6 +497,7 @@ final class TypeRegistry implements Registrable {
 			Mutation\UpdateDraftEntry::class,
 			Mutation\UpdateEntry::class,
 			Mutation\UpdateEntryNote::class,
+			Mutation\ValidateForm::class,
 		];
 
 		/**
