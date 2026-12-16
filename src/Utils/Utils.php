@@ -230,20 +230,40 @@ final class Utils {
 		}
 
 		$input_type = (string) $field->get_input_type();
-		if (
-			// A prototype.
-			empty( $field->id )
-			// Not a choice field.
-			|| ! in_array( $field->type, [ 'image_choice', 'multi_choice' ], true )
-			// Already has a choice input type.
-			|| in_array( $input_type, [ 'checkbox', 'radio' ], true ) ) {
+
+		// A prototype.
+		if ( empty( $field->id ) ) {
 			return $input_type;
 		}
 
-		// GF treats a missing choice limit as a single choice.
-		$choice_limit = empty( $field->choiceLimit ) ? 'single' : $field->choiceLimit;
+		if ( in_array( $field->type, [ 'image_choice', 'multi_choice' ], true ) ) {
+			// Already has a choice input type.
+			if ( in_array( $input_type, [ 'checkbox', 'radio' ], true ) ) {
+				return $input_type;
+			}
 
-		return 'single' === $choice_limit ? 'radio' : 'checkbox';
+			// GF treats a missing choice limit as a single choice.
+			$choice_limit = empty( $field->choiceLimit ) ? 'single' : $field->choiceLimit;
+
+			return 'single' === $choice_limit ? 'radio' : 'checkbox';
+		}
+
+		// Other saved fields without an input type (e.g. Post Tags fields added in the form editor) resolve to the input type Gravity Forms renders or defaults them to.
+		if ( empty( $field->inputType ) ) {
+			$default_input_types = [
+				'option'            => 'select',
+				'post_category'     => 'select',
+				'post_custom_field' => 'text',
+				'post_tags'         => 'text',
+				'product'           => 'singleproduct',
+				'quantity'          => 'number',
+				'shipping'          => 'singleshipping',
+			];
+
+			return $default_input_types[ $field->type ] ?? $input_type;
+		}
+
+		return $input_type;
 	}
 
 	/**

@@ -15,6 +15,7 @@ use GraphQL\Error\UserError;
 use WPGraphQL\GF\Data\FieldValueInput;
 use WPGraphQL\GF\Data\FieldValueInput\AbstractFieldValueInput;
 use WPGraphQL\GF\Utils\GFUtils;
+use WPGraphQL\GF\Utils\Utils;
 
 /**
  * Class - EntryObjectMutation
@@ -35,7 +36,7 @@ final class EntryObjectMutation {
 	public static function get_field_value_input( array $args, array $form, bool $is_draft, ?array $entry = null ): FieldValueInput\AbstractFieldValueInput {
 		$field = GFUtils::get_field_by_id( $form, $args['id'] );
 
-		$input_type = $field->get_input_type();
+		$input_type = Utils::get_field_input_type( $field );
 
 		switch ( $input_type ) {
 			case 'address':
