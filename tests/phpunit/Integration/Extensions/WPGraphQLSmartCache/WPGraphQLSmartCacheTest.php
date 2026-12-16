@@ -191,18 +191,11 @@ class WPGraphQLSmartCacheTest extends GFGraphQLTestCase {
 		$this->assertSame( $draft_keys, array_values( array_unique( $this->purged ) ) );
 
 		// Submitting a draft deletes it.
-		$token        = \GFFormsModel::save_draft_submission(
-			GFAPI::get_form( $form_id ),
+		$token        = $this->factory->draft_entry->create(
 			[
-				'form_id' => $form_id,
-				'1'       => 'value',
-			],
-			[ 'input_1' => 'value' ],
-			1,
-			[],
-			'',
-			'127.0.0.1',
-			''
+				'form_id'      => $form_id,
+				'input_values' => [ 'input_1' => 'value' ],
+			]
 		);
 		$this->purged = [];
 		$actual       = $this->graphql(

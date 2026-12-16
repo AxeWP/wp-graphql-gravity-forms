@@ -9,6 +9,7 @@ namespace Tests\WPGraphQL\GF\Factory;
 
 use GFAPI;
 use GFFormsModel;
+use WPGraphQL\GF\Utils\GFUtils;
 
 /**
  * Class - Entry
@@ -46,11 +47,20 @@ class DraftEntry extends \WP_UnitTest_Factory_For_Thing {
 	}
 
 	/**
-	 * Creates an entry object.
+	 * Creates a draft entry.
+	 *
+	 * With `input_values` (keyed by input name), Gravity Forms saves the draft from a "Save and Continue" submission. Otherwise, the draft is saved with the `entry` as its partial entry, and no submitted values.
 	 *
 	 * @param array $args entry arguments.
 	 */
 	public function create_object( $args ): string {
+		// If input values are provided, submit the form as a "Save and Continue" draft.
+		if ( isset( $args['input_values'] ) ) {
+			$result = GFUtils::submit_form( $args['form_id'], [ 'gform_save' => true ] + $args['input_values'] );
+
+			return $result['resume_token'];
+		}
+
 		$form = GFAPI::get_form( $args['form_id'] );
 
 		$entry = array_replace(
@@ -74,10 +84,10 @@ class DraftEntry extends \WP_UnitTest_Factory_For_Thing {
 			$resume_token = GFFormsModel::save_draft_submission(
 				$form,
 				$entry,
-				$args['field_values'] ?? null,
+				null,
 				$args['page_number'],
 				[],
-				GFFormsModel::$unique_ids[ $args['form_id'] ],
+				GFFormsModel::get_form_unique_id( $args['form_id'] ),
 				$args['source_url'],
 				$args['resume_token'],
 			);

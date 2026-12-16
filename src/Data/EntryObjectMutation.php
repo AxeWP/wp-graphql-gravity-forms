@@ -216,6 +216,75 @@ final class EntryObjectMutation {
 	}
 
 	/**
+	 * Gets the input values of a draft entry, keyed by input name.
+	 *
+	 * @param array<int|string,mixed> $submission The draft submission.
+	 * @param array<string,mixed>     $form       The form object.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function get_draft_input_values( array $submission, array $form ): array {
+		$values = [];
+
+		foreach ( $form['fields'] as $field ) {
+			$value = $submission['submitted_values'][ $field->id ] ?? null;
+
+			if ( null === $value || '' === $value ) {
+				continue;
+			}
+
+			$input_name = 'input_' . $field->id;
+			$input_type = $field->get_input_type();
+
+			// Multi-input fields are keyed by input ID.
+			if ( is_array( $value ) && ! array_is_list( $value ) ) {
+				foreach ( $value as $input_id => $input_value ) {
+					$values[ 'input_' . str_replace( '.', '_', (string) $input_id ) ] = $input_value;
+				}
+
+				continue;
+			}
+
+			// Email fields save the confirmation as the second value.
+			if ( is_array( $value ) && 'email' === $input_type ) {
+				$values[ $input_name ]        = $value[0] ?? null;
+				$values[ $input_name . '_2' ] = $value[1] ?? null;
+
+				continue;
+			}
+
+			// List fields with columns save each row keyed by column.
+			if ( is_array( $value ) && 'list' === $input_type && $field->enableColumns ) {
+				$values[ $input_name ] = array_merge( ...array_map( 'array_values', $value ) );
+
+				continue;
+			}
+
+			// Gravity Forms selects the "Other" choice when it resumes a draft whose value matches no choice.
+			if ( 'radio' === $input_type && $field->enableOtherChoice && ! \GFFormsModel::choices_value_match( $field, $field->choices, $value ) ) {
+				$values[ $input_name ]            = 'gf_other_choice';
+				$values[ $input_name . '_other' ] = $value;
+
+				continue;
+			}
+
+			// Gravity Forms doesn't save the password confirmation, which the user enters again when the draft is resumed. Drafts are submitted without input, so the stored password is its own confirmation.
+			if ( 'password' === $input_type ) {
+				$values[ $input_name . '_2' ] = $value;
+			}
+
+			// Number fields save the cleaned number, which Gravity Forms formats again when it displays the draft.
+			if ( 'number' === $input_type ) {
+				$value = \GFCommon::format_number( $value, $field->numberFormat, $submission['partial_entry']['currency'] ?? '' );
+			}
+
+			$values[ $input_name ] = $value;
+		}
+
+		return $values;
+	}
+
+	/**
 	 * Initializes the globals needed for file uploads to work.
 	 * This prevents any notices about missing array keys.
 	 *

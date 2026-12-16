@@ -569,6 +569,39 @@ class SubmitFormTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests that a draft saved with entry meta keeps its values, and saves them the way Gravity Forms does.
+	 */
+	public function testSubmitDraftWithEntryMeta(): void {
+		$form_id = $this->create_form();
+
+		$actual = $this->graphql(
+			[
+				'query'     => 'mutation( $input: SubmitGfFormInput! ) { submitGfForm( input: $input ) { entry { ... on GfDraftEntry { resumeToken } } errors { message } } }',
+				'variables' => [
+					'input' => [
+						'id'          => $form_id,
+						'saveAsDraft' => true,
+						'entryMeta'   => [ 'userAgent' => 'Agent' ],
+						'fieldValues' => [
+							[
+								'id'    => 1,
+								'value' => 'Draft value',
+							],
+						],
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+
+		$submission = GFUtils::get_draft_submission( $actual['data']['submitGfForm']['entry']['resumeToken'] );
+		$this->assertSame( 'Agent', $submission['partial_entry']['user_agent'] );
+		$this->assertSame( 'Draft value', $submission['submitted_values'][1] );
+		$this->assertSame( [], $submission['field_values'] );
+	}
+
+	/**
 	 * Tests that the IP address isn't saved if the form prevents it.
 	 */
 	public function testSubmitWithPreventedIp(): void {

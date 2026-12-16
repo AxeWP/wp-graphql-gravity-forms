@@ -39,10 +39,7 @@ class UpdateDraftEntryTest extends GFGraphQLTestCase {
 		$this->draft_token        = $this->factory->draft_entry->create(
 			[
 				'form_id'      => $this->form_id,
-				'entry'        => [
-					$this->fields[0]['id'] => 'value1',
-				],
-				'field_values' => [
+				'input_values' => [
 					'input_' . $this->fields[0]['id'] => 'value1',
 				],
 			]
@@ -161,6 +158,83 @@ class UpdateDraftEntryTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests that updating a draft saved by Gravity Forms saves the submitted values the way Gravity Forms does, keeps the values of the other fields, and can be submitted.
+	 */
+	public function testUpdateGravityFormsDraft(): void {
+		$form_id = $this->create_form(
+			[
+				'fields' => [
+					[
+						'id'   => 1,
+						'type' => 'text',
+					],
+					[
+						'id'                => 2,
+						'type'              => 'radio',
+						'enableOtherChoice' => true,
+						'validateState'     => true,
+						'choices'           => [
+							[
+								'text'  => 'First',
+								'value' => 'first',
+							],
+						],
+					],
+				],
+			]
+		);
+		$token   = $this->factory->draft_entry->create(
+			[
+				'form_id'      => $form_id,
+				'input_values' => [ 'input_1' => 'Saved' ],
+			]
+		);
+
+		wp_set_current_user( $this->admin->ID );
+		$actual = $this->graphql(
+			[
+				'query'     => 'mutation( $input: UpdateGfDraftEntryInput! ) { updateGfDraftEntry( input: $input ) { errors { message } } }',
+				'variables' => [
+					'input' => [
+						'id'          => $token,
+						'idType'      => 'RESUME_TOKEN',
+						'fieldValues' => [
+							[
+								'id'    => 2,
+								'value' => 'Other text',
+							],
+						],
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+
+		$submission = GFUtils::get_draft_submission( $token );
+		$this->assertSame( 'Saved', $submission['submitted_values'][1] );
+		$this->assertSame( 'Other text', $submission['submitted_values'][2] );
+		$this->assertSame( [], $submission['field_values'] );
+
+		$actual = $this->graphql(
+			[
+				'query'     => 'mutation( $input: SubmitGfDraftEntryInput! ) { submitGfDraftEntry( input: $input ) { entry { databaseId } errors { message } } }',
+				'variables' => [
+					'input' => [
+						'id'     => $token,
+						'idType' => 'RESUME_TOKEN',
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+
+		$entry = \GFAPI::get_entry( $actual['data']['submitGfDraftEntry']['entry']['databaseId'] );
+		$this->assertSame( [ 'Saved', 'Other text' ], [ $entry[1], $entry[2] ] );
+	}
+
+	/**
 	 * Tests that the entry meta saved to a draft is returned, and kept when the draft is submitted.
 	 */
 	public function testDraftEntryMeta(): void {
@@ -237,15 +311,12 @@ class UpdateDraftEntryTest extends GFGraphQLTestCase {
 		$token = $this->factory->draft_entry->create(
 			[
 				'form_id'      => $this->form_id,
-				'entry'        => [
-					'ip'                   => '192.0.2.1',
-					$this->fields[0]['id'] => 'value1',
-				],
-				'field_values' => [
+				'input_values' => [
 					'input_' . $this->fields[0]['id'] => 'value1',
 				],
 			]
 		);
+		$this->assertNotEmpty( GFUtils::get_draft_submission( $token )['partial_entry']['ip'] );
 
 		$this->factory->form->update_object( $this->form_id, [ 'personalData' => [ 'preventIP' => true ] ] );
 

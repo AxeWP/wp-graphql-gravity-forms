@@ -13,6 +13,7 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Mutation;
 
 use GFAPI;
+use GFFormsModel;
 use GF_Field;
 use GraphQL\Error\UserError;
 use GraphQL\Type\Definition\ResolveInfo;
@@ -170,7 +171,7 @@ class SubmitForm extends MutationType {
 			$submission = GFUtils::submit_form(
 				$form_id,
 				$input_values,
-				$field_values,
+				[],
 				$target_page,
 				$source_page,
 			);
@@ -282,20 +283,19 @@ class SubmitForm extends MutationType {
 	 */
 	private static function update_entry_properties( array $form, array $submission, array $entry_meta ): void {
 		if ( ! empty( $submission['resume_token'] ) ) {
-			$decoded_submission = GFUtils::get_draft_submission( $submission['resume_token'] );
+			$draft_entry        = GFUtils::get_draft_entry( $submission['resume_token'] );
+			$decoded_submission = json_decode( $draft_entry['submission'], true );
 
 			$decoded_submission['partial_entry'] = array_replace( $decoded_submission['partial_entry'], $entry_meta );
 
-			GFUtils::save_draft_submission(
+			// Saving the draft again with GFFormsModel::save_draft_submission() would read the submitted values from the (now empty) $_POST.
+			GFFormsModel::update_draft_submission(
+				$submission['resume_token'],
 				$form,
-				$decoded_submission['partial_entry'],
-				$decoded_submission['field_values'],
-				$decoded_submission['page_number'] ?? 1,
-				$decoded_submission['files'] ?? [],
-				$decoded_submission['gform_unique_id'] ?? null,
+				$draft_entry['date_created'],
 				$decoded_submission['partial_entry']['ip'] ?? '',
 				$decoded_submission['partial_entry']['source_url'] ?? '',
-				$submission['resume_token'],
+				(string) wp_json_encode( $decoded_submission ),
 			);
 
 			return;
