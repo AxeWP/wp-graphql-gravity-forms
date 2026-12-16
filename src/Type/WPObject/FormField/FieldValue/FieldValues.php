@@ -12,13 +12,10 @@ namespace WPGraphQL\GF\Type\WPObject\FormField\FieldValue;
 
 use GFAPI;
 use GFCommon;
-use GF_Field;
 use GF_Field_FileUpload;
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
 use WPGraphQL\GF\Model\FormField;
-use WPGraphQL\GF\Registry\FieldChoiceRegistry;
-use WPGraphQL\GF\Registry\FieldInputRegistry;
 use WPGraphQL\GF\Utils\Utils;
 
 /**
@@ -105,26 +102,21 @@ class FieldValues {
 						return null;
 					}
 
-					// Category choices aren't saved to the field by default.
-					if ( 'post_category' === $source->gfField->type ) {
-						GFCommon::add_categories_as_choices( $source->gfField, '' );
-					}
+					$checkboxValues = [];
 
-					$field_input_ids = wp_list_pluck( $source->inputs, 'id' );
-					$checkboxValues  = [];
-
-					foreach ( $field_input_ids as $input_id ) {
-						$input_key = (int) array_search( $input_id, array_column( $source->inputs, 'id' ), true );
+					foreach ( $source->inputs ?? [] as $input_key => $input ) {
+						$input_id = $input['id'];
+						$choice   = $source->choices[ $input_key ] ?? [];
 
 						$value = self::null_if_blank( $gf_entry->entry[ $input_id ] ?? null );
-						$text  = $source->choices[ $input_key ]['text'] ?: $value;
+						$text  = ( $choice['text'] ?? null ) ?: $value;
 
 						$checkboxValues[] = [
 							'inputId'         => $input_id,
 							'value'           => $value,
 							'text'            => $text,
-							'connectedInput'  => self::prepare_connected_input( $source->gfField, $input_key ),
-							'connectedChoice' => self::prepare_connected_choice( $source->gfField, $input_key ),
+							'connectedInput'  => $input,
+							'connectedChoice' => $choice,
 						];
 					}
 
@@ -561,41 +553,6 @@ class FieldValues {
 		}
 
 		return $info;
-	}
-
-	/**
-	 * Prepares the selected choice for concumption for the FieldChoice interface by adding the GraphQL object type to the return array.
-	 *
-	 * @param \GF_Field $field The gravity forms field object.
-	 * @param int       $input_key The input key that represents field's selected choice.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private static function prepare_connected_choice( GF_Field $field, int $input_key ): array {
-		$type = FieldChoiceRegistry::get_type_name( $field );
-
-		$choice                 = $field->choices[ $input_key ] ?? [];
-		$choice['graphql_type'] = $type;
-		$choice['gf_field']     = $field;
-
-		return $choice;
-	}
-
-	/**
-	 * Prepares the selected input for consumption for the FieldInput interface by adding the GraphQL object type to the return array.
-	 *
-	 * @param \GF_Field $field The gravity forms field object.
-	 * @param int       $input_key The input key that represents field's selected input.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private static function prepare_connected_input( GF_Field $field, int $input_key ): array {
-		$type = FieldInputRegistry::get_type_name( $field );
-
-		$input                 = $field->inputs[ $input_key ] ?? [];
-		$input['graphql_type'] = $type;
-
-		return $input;
 	}
 
 	/**

@@ -75,6 +75,109 @@ class PostCategorySelectFieldTest extends FormFieldTestCase implements FormField
 	}
 
 	/**
+	 * Tests that the choices of an "all categories" field are built from the categories, like Gravity Forms renders them.
+	 */
+	public function testAllCategoriesChoices(): void {
+		// The form editor saves new Category fields with all categories and no choices.
+		$actual = $this->query_category_choices(
+			[
+				'displayAllCategories'       => true,
+				'categoryInitialItemEnabled' => true,
+				'categoryInitialItem'        => 'Pick one',
+				'choices'                    => [],
+			]
+		);
+
+		$categories = get_terms(
+			[
+				'taxonomy'   => 'category',
+				'hide_empty' => false,
+				'orderby'    => 'name',
+			]
+		);
+
+		$expected = [
+			[
+				'text'  => 'Pick one',
+				'value' => '',
+			],
+		];
+		foreach ( $categories as $category ) {
+			$expected[] = [
+				'text'  => $category->name,
+				'value' => (string) $category->term_id,
+			];
+		}
+
+		$this->assertSame( $expected, $actual );
+	}
+
+	/**
+	 * Tests that the choices of a field with selected categories use the categories' current names.
+	 */
+	public function testSelectedCategoriesChoicesUseCurrentNames(): void {
+		$actual = $this->query_category_choices(
+			[
+				'displayAllCategories' => false,
+				'choices'              => [
+					[
+						'text'  => 'Old name',
+						'value' => (string) $this->cat_id_2,
+					],
+				],
+			]
+		);
+
+		$this->assertSame(
+			[
+				[
+					'text'  => get_term( $this->cat_id_2 )->name,
+					'value' => (string) $this->cat_id_2,
+				],
+			],
+			$actual
+		);
+	}
+
+	/**
+	 * Creates a form with a Post Category select field and queries its choices.
+	 *
+	 * @param array<string,mixed> $args The field properties.
+	 *
+	 * @return array<int,array<string,string>>
+	 */
+	private function query_category_choices( array $args ): array {
+		$form_id = $this->create_form(
+			[
+				'fields' => [
+					array_merge(
+						[
+							'id'        => 1,
+							'type'      => 'post_category',
+							'label'     => 'Category',
+							'inputType' => 'select',
+						],
+						$args
+					),
+				],
+			]
+		);
+
+		$actual = $this->query_form(
+			$form_id,
+			'formFields {
+				nodes {
+					... on PostCategorySelectField {
+						choices { text value }
+					}
+				}
+			}'
+		);
+
+		return $actual['formFields']['nodes'][0]['choices'];
+	}
+
+	/**
 	 * Sets the correct Field Helper.
 	 */
 	public function field_helper() {

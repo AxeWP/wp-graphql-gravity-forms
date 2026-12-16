@@ -10,6 +10,7 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Model;
 
+use GFCommon;
 use GF_Field;
 use GraphQLRelay\Relay;
 use WPGraphQL\GF\Data\Loader\FormFieldsLoader;
@@ -228,13 +229,23 @@ class FormField extends Model {
 	 * @return array<string,callable> The model fields.
 	 */
 	protected function prepare_model_fields( \GF_Field $data ): array {
+		// Gravity Forms builds the Post Category choices (and checkbox inputs) from the categories when it renders the field.
+		$category_field    = null;
+		$get_choices_field = static function () use ( $data, &$category_field ): GF_Field {
+			if ( 'post_category' !== $data->type ) {
+				return $data;
+			}
+
+			return $category_field ??= GFCommon::add_categories_as_choices( clone $data, '' );
+		};
+
 		return [
-			'choices'             => static function () use ( $data ): ?array {
-				if ( empty( $data->choices ) || ! is_array( $data->choices ) ) {
+			'choices'             => static function () use ( $data, $get_choices_field ): ?array {
+				$choices = $get_choices_field()->choices;
+
+				if ( empty( $choices ) || ! is_array( $choices ) ) {
 					return null;
 				}
-
-				$choices = $data->choices;
 
 				// Set choices for single-column list fields, so we can use the same mutation for both.
 				if ( 'list' === $data->type && isset( $data->columns ) && 1 === $data->columns ) {
@@ -255,13 +266,13 @@ class FormField extends Model {
 			'databaseId'          => static fn (): int => (int) $data->id,
 			'gfField'             => static fn (): GF_Field => $data,
 			'id'                  => static fn (): string => Relay::toGlobalId( FormFieldsLoader::$name, $data->formId . ':' . $data->id ),
-			'inputs'              => static function () use ( $data ): ?array {
+			'inputs'              => static function () use ( $data, $get_choices_field ): ?array {
+				$inputs = $get_choices_field()->inputs;
+
 				// Emails fields are handled later.
-				if ( ( empty( $data->inputs ) || ! is_array( $data->inputs ) ) && 'email' !== $data->type ) {
+				if ( ( empty( $inputs ) || ! is_array( $inputs ) ) && 'email' !== $data->type ) {
 					return null;
 				}
-
-				$inputs = $data->inputs;
 
 				// Prime inputs for address and name fields.
 				if ( in_array( $data->type, [ 'address', 'name' ], true ) ) {
