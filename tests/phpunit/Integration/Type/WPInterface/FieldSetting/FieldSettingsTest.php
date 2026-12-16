@@ -514,9 +514,11 @@ class FieldSettingsTest extends GFGraphQLTestCase {
 						]
 					),
 				],
-				'... on GfFieldWithCaptchaTypeSetting { captchaType } ... on GfFieldWithCaptchaThemeSetting { captchaTheme } ... on GfFieldWithCaptchaBadgeSetting { captchaBadgePosition }',
+				'... on GfFieldWithCaptchaTypeSetting { captchaType isInvisible siteKey } ... on GfFieldWithCaptchaThemeSetting { captchaTheme } ... on GfFieldWithCaptchaBadgeSetting { captchaBadgePosition }',
 				[
 					'captchaType'          => 'MATH',
+					'isInvisible'          => null,
+					'siteKey'              => null,
 					'captchaTheme'         => 'DARK',
 					'captchaBadgePosition' => 'INLINE',
 				],
@@ -824,6 +826,40 @@ class FieldSettingsTest extends GFGraphQLTestCase {
 		$this->assertSame( $attachment_id, $nodes[3]['choices'][0]['imageDatabaseId'] );
 		$this->assertSame( 'https://example.com/choice.jpg', $nodes[3]['choices'][0]['imageUrl'] );
 		$this->assertSame( $attachment_id, $nodes[3]['choices'][0]['image']['databaseId'] );
+	}
+
+	/**
+	 * Tests that reCAPTCHA fields resolve the site key and type from the Gravity Forms settings.
+	 */
+	public function testRecaptchaSettings(): void {
+		update_option( 'rg_gforms_captcha_public_key', 'site-key' );
+		update_option( 'rg_gforms_captcha_type', 'invisible' );
+
+		// The form editor saves reCAPTCHA fields without a `captchaType`.
+		$form_id = $this->create_form(
+			[
+				'fields' => [
+					[
+						'id'    => 1,
+						'type'  => 'captcha',
+						'label' => 'CAPTCHA',
+					],
+				],
+			]
+		);
+
+		$data = $this->query_form( $form_id, 'formFields { nodes { ... on GfFieldWithCaptchaTypeSetting { isInvisible siteKey } } }' );
+
+		delete_option( 'rg_gforms_captcha_public_key' );
+		delete_option( 'rg_gforms_captcha_type' );
+
+		$this->assertSame(
+			[
+				'isInvisible' => true,
+				'siteKey'     => 'site-key',
+			],
+			$data['formFields']['nodes'][0]
+		);
 	}
 
 	/**

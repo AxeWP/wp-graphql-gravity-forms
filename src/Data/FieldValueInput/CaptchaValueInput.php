@@ -11,6 +11,7 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Data\FieldValueInput;
 
 use GF_Field;
+use GraphQL\Error\UserError;
 
 /**
  * Class - CaptchaValueInput
@@ -20,22 +21,24 @@ use GF_Field;
 final class CaptchaValueInput extends AbstractFieldValueInput {
 	/**
 	 * {@inheritDoc}
+	 *
+	 * @throws \GraphQL\Error\UserError If the field uses a math or Really Simple CAPTCHA.
 	 */
 	public function __construct( array $input_args, array $form, bool $is_draft, ?GF_Field $field = null, ?array $entry = null ) {
 		parent::__construct( $input_args, $form, $is_draft, $field, $entry );
 
-		// Set the $_POST object, since we use that instead of field vales.
-		$captcha_type = $this->field->captchaType ?? null;
-		if ( null === $captcha_type ) {
-			return;
+		// Gravity Forms checks these answers against the image prefixes it renders, which the schema doesn't expose.
+		if ( in_array( $this->field->captchaType, [ 'simple_captcha', 'math' ], true ) ) {
+			throw new UserError(
+				sprintf(
+					// translators: field ID.
+					esc_html__( 'Mutation not processed. Field %s uses a math or Really Simple CAPTCHA, which is not supported. Use reCAPTCHA instead.', 'wp-graphql-gravity-forms' ),
+					esc_html( (string) $this->field->id )
+				)
+			);
 		}
 
-		// SimpleCaptcha and Math use input_captcha_prefix.
-		if ( 'simple_captcha' === $captcha_type || 'math' === $captcha_type ) {
-			$_POST[ sprintf( 'input_captcha_prefix_%s', esc_attr( $this->field->id ) ) ] = $this->value;
-		}
-
-		// Recaptcha uses g-recaptcha-response.
+		// reCAPTCHA uses the posted response token.
 		$_POST['g-recaptcha-response'] = $this->value;
 	}
 
