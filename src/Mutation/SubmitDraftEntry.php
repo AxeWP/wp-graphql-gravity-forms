@@ -101,12 +101,22 @@ final class SubmitDraftEntry extends MutationType {
 
 		$submission['page_number'] = GFUtils::get_last_form_page( $form );
 
-		$field_values = EntryObjectMutation::add_missing_address_countries( $submission['field_values'], $form );
+		$input_values = EntryObjectMutation::get_draft_input_values( $submission, $form );
+		$input_values = EntryObjectMutation::add_missing_address_countries( $input_values, $form );
+
+		// Gravity Forms restores the draft's uploaded files and unique ID when it resumes the draft.
+		if ( ! empty( $submission['files'] ) ) {
+			$input_values['gform_uploaded_files'] = wp_json_encode( $submission['files'], JSON_UNESCAPED_UNICODE );
+		}
+		if ( ! empty( $submission['gform_unique_id'] ) ) {
+			$input_values['gform_unique_id'] = $submission['gform_unique_id'];
+		}
 
 		$result = GFUtils::submit_form(
-			$submission['partial_entry']['form_id'],
-			$field_values, // $input_values,
-			$field_values,
+			(int) $form['id'],
+			$input_values,
+			// Drafts saved by the browser store the dynamic population parameters as a string.
+			is_array( $submission['field_values'] ?? null ) ? $submission['field_values'] : [],
 		);
 
 		if ( ! empty( $result['entry_id'] ) ) {

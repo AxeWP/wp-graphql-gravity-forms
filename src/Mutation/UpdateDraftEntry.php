@@ -12,6 +12,7 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Mutation;
 
+use GFFormsModel;
 use GraphQL\Error\UserError;
 use GraphQL\Type\Definition\ResolveInfo;
 use WPGraphQL\AppContext;
@@ -177,15 +178,33 @@ final class UpdateDraftEntry extends MutationType {
 	private static function prepare_draft_entry_data( array $input, array $submission, array $form ): array {
 		$should_validate = isset( $input['shouldValidate'] ) ? (bool) $input['shouldValidate'] : true;
 
+		$values       = [];
+		$input_values = [];
+
 		// Update field values.
 		if ( ! empty( $input['fieldValues'] ) ) {
-			$values = self::prepare_field_values( $input['fieldValues'], $form, $submission['partial_entry'], $submission, $should_validate );
+			$values = self::prepare_field_values( $input['fieldValues'], $form, $submission['partial_entry'], $should_validate );
 			if ( ! empty( self::$errors ) ) {
 				return [ 'errors' => self::$errors ];
 			}
 
-			$submission['partial_entry'] = array_replace( $submission['partial_entry'], self::parse_number_values( $values, $form ) );
-			$submission['field_values']  = array_replace( $submission['field_values'] ?? [], EntryObjectMutation::rename_field_names_for_submission( $values ) );
+			$input_values = EntryObjectMutation::rename_field_names_for_submission( $values );
+		}
+
+		// Gravity Forms saves the submitted values of the draft from $_POST.
+		$_POST = array_replace( EntryObjectMutation::get_draft_input_values( $submission, $form ), $_POST, $input_values, [ 'is_submit_' . $form['id'] => '1' ] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- We're setting these ourselves, not the request.
+
+		// Prepare the inputs, sorting calculation and total fields last.
+		$fields = [];
+		foreach ( array_filter( array_keys( $values ), 'is_numeric' ) as $input_id ) {
+			$fields[ $input_id ] = GFUtils::get_field_by_id( $form, (int) $input_id );
+		}
+		uasort( $fields, static fn ( \GF_Field $a, \GF_Field $b ): int => [ 'total' === $a->type, $a->has_calculation() ] <=> [ 'total' === $b->type, $b->has_calculation() ] );
+
+		foreach ( $fields as $input_id => $field ) {
+			$submission['partial_entry'][ $input_id ] = $field instanceof \GF_Field_FileUpload
+				? $values[ $input_id ]
+				: GFFormsModel::get_prepared_input_value( $form, $field, $submission['partial_entry'], (string) $input_id );
 		}
 
 		$submission['partial_entry'] = array_replace( $submission['partial_entry'], EntryObjectMutation::prepare_entry_meta( $input['entryMeta'] ?? [], $form ) );
@@ -193,7 +212,7 @@ final class UpdateDraftEntry extends MutationType {
 		return [
 			'form'            => $form,
 			'partial_entry'   => $submission['partial_entry'],
-			'field_values'    => $submission['field_values'],
+			'field_values'    => is_array( $submission['field_values'] ?? null ) ? $submission['field_values'] : [],
 			'page_number'     => $submission['page_number'] ?? 1, // @todo: Maybe get from request.
 			'files'           => $submission['files'] ?? [],
 			'gform_unique_id' => $submission['gform_unique_id'] ?? null,
@@ -208,12 +227,11 @@ final class UpdateDraftEntry extends MutationType {
 	 * @param array<string,mixed>[]   $field_values .
 	 * @param array<string,mixed>     $form The form object.
 	 * @param array<int|string,mixed> $entry The entry object.
-	 * @param array<int|string,mixed> $submission .
 	 * @param bool                    $should_validate .
 	 *
 	 * @return array<int|string,mixed>
 	 */
-	private static function prepare_field_values( array $field_values, array $form, array $entry, array &$submission, bool $should_validate ): array {
+	private static function prepare_field_values( array $field_values, array $form, array $entry, bool $should_validate ): array {
 		$formatted_values = [];
 
 		foreach ( $field_values as $values ) {
@@ -225,31 +243,10 @@ final class UpdateDraftEntry extends MutationType {
 				$field_value_input->validate_value( self::$errors );
 			}
 
-			// Add field values to submitted values.
-			$submission['submitted_values'][ $values['id'] ] = $field_value_input->value;
-
 			$field_value_input->add_value_to_submission( $formatted_values );
 		}
 
 		return $formatted_values;
-	}
-
-	/**
-	 * Parses the formatted numbers, the same way Gravity Forms does when it saves the draft.
-	 *
-	 * @param array<int|string,mixed> $values The field values.
-	 * @param array<string,mixed>     $form   The form object.
-	 *
-	 * @return array<int|string,mixed>
-	 */
-	private static function parse_number_values( array $values, array $form ): array {
-		foreach ( $form['fields'] as $field ) {
-			if ( $field instanceof \GF_Field_Number && isset( $values[ $field->id ] ) ) {
-				$values[ $field->id ] = (string) $field->clean_value( trim( $values[ $field->id ] ) );
-			}
-		}
-
-		return $values;
 	}
 
 	/**
