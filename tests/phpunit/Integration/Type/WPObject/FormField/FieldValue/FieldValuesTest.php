@@ -68,4 +68,49 @@ class FieldValuesTest extends GFGraphQLTestCase {
 			'timeValues'       => [ [ 'type' => 'time' ], '... on TimeField { timeValues { hours } }' ],
 		];
 	}
+
+	/**
+	 * Tests the values of a Multi Select field saved by the form editor, without an `inputType`, that stores its values comma-separated.
+	 */
+	public function testMultiSelectValuesWithoutInputType(): void {
+		wp_set_current_user( $this->admin->ID );
+
+		$form_id  = $this->create_form(
+			[
+				'fields' => [
+					[
+						'id'      => 1,
+						'type'    => 'multiselect',
+						'label'   => 'Multi Select',
+						'choices' => [
+							[
+								'text'  => 'First',
+								'value' => 'first',
+							],
+							[
+								'text'  => 'Zero',
+								'value' => '0',
+							],
+						],
+					],
+				],
+			]
+		);
+		$entry_id = \GFAPI::add_entry(
+			[
+				'form_id' => $form_id,
+				'1'       => 'first,0',
+			]
+		);
+
+		$actual = $this->graphql(
+			[
+				'query'     => 'query( $id: ID! ) { gfEntry( id: $id, idType: DATABASE_ID ) { formFields { nodes { ... on MultiSelectField { values } } } } }',
+				'variables' => [ 'id' => $entry_id ],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+		$this->assertSame( [ 'first', '0' ], $actual['data']['gfEntry']['formFields']['nodes'][0]['values'] );
+	}
 }
