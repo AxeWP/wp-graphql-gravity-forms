@@ -289,26 +289,6 @@ class PostCategoryCheckboxFieldTest extends FormFieldTestCase implements FormFie
 		];
 	}
 
-	public function updated_draft_field_value() {
-		return [
-			[
-				'inputId' => (float) $this->fields[0]['inputs'][0]['id'],
-				'text'    => $this->fields[0]['choices'][0]['text'],
-				'value'   => null,
-			],
-			[
-				'inputId' => (float) $this->fields[0]['inputs'][1]['id'],
-				'text'    => $this->fields[0]['choices'][1]['text'],
-				'value'   => (string) $this->fields[0]['choices'][1]['value'],
-			],
-			[
-				'inputId' => (float) $this->fields[0]['inputs'][2]['id'],
-				'text'    => $this->fields[0]['choices'][2]['text'],
-				'value'   => (string) $this->fields[0]['choices'][2]['value'],
-			],
-		];
-	}
-
 	/**
 	 * The value as expected in GraphQL when updating from field_value().
 	 */

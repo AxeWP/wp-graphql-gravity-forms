@@ -235,6 +235,127 @@ class UpdateDraftEntryTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests that updated draft values are stored the way Gravity Forms saves them.
+	 */
+	public function testUpdateDraftStoresPreparedValues(): void {
+		$form_id = $this->create_form(
+			[
+				'fields' => [
+					[
+						'id'                   => 1,
+						'type'                 => 'post_category',
+						'inputType'            => 'select',
+						'label'                => 'Category',
+						'displayAllCategories' => true,
+					],
+					[
+						'id'            => 2,
+						'type'          => 'consent',
+						'label'         => 'Consent',
+						'checkboxLabel' => 'I agree',
+						'inputs'        => [
+							[
+								'id'    => '2.1',
+								'label' => 'Consent',
+							],
+							[
+								'id'    => '2.2',
+								'label' => 'Text',
+							],
+							[
+								'id'    => '2.3',
+								'label' => 'Description',
+							],
+						],
+					],
+					[
+						'id'    => 3,
+						'type'  => 'total',
+						'label' => 'Total',
+					],
+					[
+						'id'        => 4,
+						'type'      => 'product',
+						'inputType' => 'singleproduct',
+						'label'     => 'Product',
+						'basePrice' => '$10.00',
+						'inputs'    => [
+							[
+								'id'    => '4.1',
+								'label' => 'Name',
+							],
+							[
+								'id'    => '4.2',
+								'label' => 'Price',
+							],
+							[
+								'id'    => '4.3',
+								'label' => 'Quantity',
+							],
+						],
+					],
+					[
+						'id'    => 5,
+						'type'  => 'password',
+						'label' => 'Password',
+					],
+				],
+			]
+		);
+		$token   = $this->factory->draft_entry->create( [ 'form_id' => $form_id ] );
+
+		wp_set_current_user( $this->admin->ID );
+		$actual = $this->graphql(
+			[
+				'query'     => 'mutation( $input: UpdateGfDraftEntryInput! ) { updateGfDraftEntry( input: $input ) { errors { message } } }',
+				'variables' => [
+					'input' => [
+						'id'          => $token,
+						'idType'      => 'RESUME_TOKEN',
+						'fieldValues' => [
+							[
+								'id'    => 1,
+								'value' => '1',
+							],
+							[
+								'id'    => 2,
+								'value' => 'true',
+							],
+							// The total is sent first, but prepared after the product it adds up.
+							[
+								'id'    => 3,
+								'value' => '0',
+							],
+							[
+								'id'            => 4,
+								'productValues' => [ 'quantity' => 2 ],
+							],
+							[
+								'id'             => 5,
+								'passwordValues' => [
+									'value'             => 'Secret1!',
+									'confirmationValue' => 'Secret1!',
+								],
+							],
+						],
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+		$this->assertNull( $actual['data']['updateGfDraftEntry']['errors'] );
+
+		$entry = GFUtils::get_draft_submission( $token )['partial_entry'];
+		$this->assertSame( get_cat_name( 1 ) . ':1', $entry[1] );
+		$this->assertSame( '1', $entry['2.1'] );
+		$this->assertSame( 'I agree', $entry['2.2'] );
+		$this->assertEquals( 20, $entry[3] );
+		// Gravity Forms doesn't store the password in the entry.
+		$this->assertSame( '', $entry[5] );
+	}
+
+	/**
 	 * Tests that the entry meta saved to a draft is returned, and kept when the draft is submitted.
 	 */
 	public function testDraftEntryMeta(): void {
