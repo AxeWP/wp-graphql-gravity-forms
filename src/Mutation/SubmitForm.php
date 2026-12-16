@@ -161,7 +161,7 @@ class SubmitForm extends MutationType {
 
 		try {
 			// Prepare the entry data first, so nothing is submitted if it's invalid.
-			$entry_data   = self::prepare_entry_data( $input, $form );
+			$entry_data   = EntryObjectMutation::prepare_entry_meta( $input['entryMeta'] ?? [], $form );
 			$field_values = self::prepare_field_values( $input['fieldValues'], $form, $save_as_draft );
 
 			$files        = EntryObjectMutation::initialize_files( $form['fields'], $input['fieldValues'], $save_as_draft, false );
@@ -193,44 +193,6 @@ class SubmitForm extends MutationType {
 			'submission'       => $submission,
 			'targetPageNumber' => self::get_target_page_number( $target_page, $submission ),
 		];
-	}
-
-	/**
-	 * Prepares draft entry object for update.
-	 *
-	 * @param array<string|int,mixed> $input The input values.
-	 * @param array<string,mixed>     $form  The form object.
-	 *
-	 * @return array{created_by?:int,date_created?:string,ip?:string,source_url?:string,user_agent?:string}
-	 */
-	private static function prepare_entry_data( array $input, array $form ): array {
-		$data = [];
-
-		// Update Created by id.
-		if ( isset( $input['entryMeta']['createdById'] ) ) {
-			$data['created_by'] = EntryObjectMutation::get_created_by_id( $input['entryMeta']['createdById'] );
-		}
-
-		// Update Date created.
-		if ( isset( $input['entryMeta']['dateCreatedGmt'] ) ) {
-			$data['date_created'] = sanitize_text_field( $input['entryMeta']['dateCreatedGmt'] );
-		}
-		// Update IP created.
-		if ( isset( $input['entryMeta']['ip'] ) && empty( $form['personalData']['preventIP'] ) ) {
-			$data['ip'] = GFUtils::get_ip( $input['entryMeta']['ip'] );
-		}
-
-		// Update source url.
-		if ( isset( $input['entryMeta']['sourceUrl'] ) ) {
-			$data['source_url'] = $input['entryMeta']['sourceUrl'];
-		}
-
-		// Update user agent.
-		if ( isset( $input['entryMeta']['userAgent'] ) ) {
-			$data['user_agent'] = $input['entryMeta']['userAgent'];
-		}
-
-		return $data;
 	}
 
 	/**

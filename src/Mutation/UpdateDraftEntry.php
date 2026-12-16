@@ -188,31 +188,7 @@ final class UpdateDraftEntry extends MutationType {
 			$submission['field_values']  = array_replace( $submission['field_values'] ?? [], EntryObjectMutation::rename_field_names_for_submission( $values ) );
 		}
 
-		// Update CreatedBy ID.
-		if ( isset( $input['entryMeta']['createdById'] ) ) {
-			$submission['partial_entry']['created_by'] = EntryObjectMutation::get_created_by_id( $input['entryMeta']['createdById'] );
-		}
-
-		// Update Date created.
-		if ( isset( $input['entryMeta']['dateCreatedGmt'] ) ) {
-			$submission['partial_entry']['date_created'] = sanitize_text_field( $input['entryMeta']['dateCreatedGmt'] );
-		}
-
-		// Update IP Address.
-		if ( isset( $input['entryMeta']['ip'] ) ) {
-			$ip                                = empty( $form['personalData']['preventIP'] ) ? GFUtils::get_ip( $input['entryMeta']['ip'] ?? '' ) : '';
-			$submission['partial_entry']['ip'] = ! empty( $ip ) ? sanitize_text_field( $ip ) : $submission['partial_entry']['ip'];
-		}
-
-		// Update Source Url.
-		if ( isset( $input['entryMeta']['sourceUrl'] ) ) {
-			$submission['partial_entry']['source_url'] = sanitize_text_field( $input['entryMeta']['sourceUrl'] );
-		}
-
-		// Update user agent.
-		if ( isset( $input['entryMeta']['userAgent'] ) ) {
-			$submission['partial_entry']['user_agent'] = sanitize_text_field( $input['entryMeta']['userAgent'] );
-		}
+		$submission['partial_entry'] = array_replace( $submission['partial_entry'], EntryObjectMutation::prepare_entry_meta( $input['entryMeta'] ?? [], $form ) );
 
 		return [
 			'form'            => $form,

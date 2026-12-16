@@ -238,24 +238,7 @@ final class UpdateEntry extends MutationType {
 			return [ 'errors' => self::$errors ];
 		}
 
-		// Update Created by id.
-		if ( isset( $input['entryMeta']['createdById'] ) ) {
-			if ( ! GFCommon::current_user_can_any( 'gravityforms_edit_entries' ) ) {
-				throw new UserError( esc_html__( 'Sorry, you do not have permission to change the Entry user.', 'wp-graphql-gravity-forms' ) );
-			}
-			$entry['created_by'] = absint( $input['entryMeta']['createdById'] );
-		}
-
-		// Update Date created.
-		if ( isset( $input['entryMeta']['dateCreatedGmt'] ) ) {
-			$entry['date_created'] = sanitize_text_field( $input['entryMeta']['dateCreatedGmt'] );
-		}
-
-		// Update IP.
-		if ( isset( $input['entryMeta']['ip'] ) ) {
-			$ip          = empty( $form['personalData']['preventIP'] ) ? GFUtils::get_ip( $input['entryMeta']['ip'] ?? '' ) : '';
-			$entry['ip'] = ! empty( $ip ) ? sanitize_text_field( $ip ) : $entry['ip'];
-		}
+		$entry = array_replace( $entry, EntryObjectMutation::prepare_entry_meta( $input['entryMeta'] ?? [], $form ) );
 
 		// Update isRead.
 		if ( isset( $input['entryMeta']['isRead'] ) ) {
@@ -265,16 +248,6 @@ final class UpdateEntry extends MutationType {
 		// Update isStarred.
 		if ( isset( $input['entryMeta']['isStarred'] ) ) {
 			$entry['is_starred'] = ! empty( $input['entryMeta']['isStarred'] );
-		}
-
-		// Update source url.
-		if ( isset( $input['entryMeta']['sourceUrl'] ) ) {
-			$entry['source_url'] = sanitize_text_field( $input['entryMeta']['sourceUrl'] );
-		}
-
-		// Update user agent.
-		if ( isset( $input['entryMeta']['userAgent'] ) ) {
-			$entry['user_agent'] = sanitize_text_field( $input['entryMeta']['userAgent'] );
 		}
 
 		return array_replace(

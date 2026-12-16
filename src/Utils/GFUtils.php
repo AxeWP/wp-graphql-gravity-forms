@@ -24,13 +24,16 @@ use GraphQL\Error\UserError;
  */
 final class GFUtils {
 	/**
-	 * Returns IP address.
-	 * Uses GFFormsModel::get_ip()
+	 * Returns the IP address, or GFFormsModel::get_ip() if it's empty.
+	 *
+	 * A comma-separated list uses its first address, as GFFormsModel::get_ip() does.
 	 *
 	 * @param string $ip .
+	 *
+	 * @return string The IP address, or an empty string if it isn't valid.
 	 */
 	public static function get_ip( string $ip ): string {
-		return empty( $ip ) ? GFFormsModel::get_ip() : sanitize_text_field( $ip );
+		return empty( $ip ) ? GFFormsModel::get_ip() : (string) rest_is_ip_address( trim( explode( ',', $ip )[0] ) );
 	}
 
 	/**

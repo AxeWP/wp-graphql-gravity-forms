@@ -63,7 +63,7 @@ class UpdateEntryTest extends GFGraphQLTestCase {
 				'ip'             => '192.168.0.2',
 				'isRead'         => true,
 				'isStarred'      => true,
-				'sourceUrl'      => 'someSource',
+				'sourceUrl'      => 'https://example.com/form',
 				'status'         => 'TRASH',
 				'userAgent'      => 'Mozilla/5.0 (Linux; Android 7.0; SM-G892A Build/NRD90M; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/60.0.3112.107 Mobile Safari/537.36',
 			],
@@ -153,6 +153,32 @@ class UpdateEntryTest extends GFGraphQLTestCase {
 		$this->assertArrayNotHasKey( 'errors', $actual );
 		$this->assertTrue( $actual['data']['updateGfEntry']['entry']['isStarred'] );
 		$this->assertSame( 'This is a default Text entry.', $actual['data']['updateGfEntry']['entry']['formFields']['nodes'][0]['value'] );
+	}
+
+	/**
+	 * Tests that the entry meta is sanitized, and invalid IP addresses are ignored.
+	 */
+	public function testUpdateEntrySanitizesMeta(): void {
+		$ip = \GFAPI::get_entry( $this->entry_id )['ip'];
+
+		$actual = $this->graphql(
+			[
+				'query'     => $this->update_mutation(),
+				'variables' => [
+					'id'        => $this->entry_id,
+					'entryMeta' => [
+						'ip'        => 'not-an-ip',
+						'sourceUrl' => 'javascript:alert(1)',
+						'userAgent' => '<script>alert(1)</script>Agent',
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+
+		$entry = \GFAPI::get_entry( $this->entry_id );
+		$this->assertSame( [ $ip, '', 'Agent' ], [ $entry['ip'], $entry['source_url'], $entry['user_agent'] ] );
 	}
 
 	/**

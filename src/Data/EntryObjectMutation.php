@@ -320,6 +320,44 @@ final class EntryObjectMutation {
 	}
 
 	/**
+	 * Prepares the `entryMeta` input of the entry mutations, keyed by the entry property.
+	 *
+	 * @param array<string,mixed> $meta The `entryMeta` input.
+	 * @param array<string,mixed> $form The form object.
+	 *
+	 * @return array{created_by?:int,date_created?:string,ip?:string,source_url?:string,user_agent?:string}
+	 *
+	 * @throws \GraphQL\Error\UserError If the user can't set the `createdById`.
+	 */
+	public static function prepare_entry_meta( array $meta, array $form ): array {
+		$data = [];
+
+		if ( isset( $meta['createdById'] ) ) {
+			$data['created_by'] = self::get_created_by_id( $meta['createdById'] );
+		}
+
+		if ( isset( $meta['dateCreatedGmt'] ) ) {
+			$data['date_created'] = sanitize_text_field( $meta['dateCreatedGmt'] );
+		}
+
+		// Invalid IP addresses are ignored.
+		$ip = isset( $meta['ip'] ) && empty( $form['personalData']['preventIP'] ) ? GFUtils::get_ip( $meta['ip'] ) : '';
+		if ( '' !== $ip ) {
+			$data['ip'] = $ip;
+		}
+
+		if ( isset( $meta['sourceUrl'] ) ) {
+			$data['source_url'] = esc_url_raw( $meta['sourceUrl'] );
+		}
+
+		if ( isset( $meta['userAgent'] ) ) {
+			$data['user_agent'] = sanitize_text_field( $meta['userAgent'] );
+		}
+
+		return $data;
+	}
+
+	/**
 	 * Gets the user ID to save as the entry's creator.
 	 *
 	 * Users without the `gravityforms_edit_entries` capability can only use their own ID.

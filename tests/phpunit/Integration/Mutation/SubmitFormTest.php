@@ -479,6 +479,41 @@ class SubmitFormTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests that the entry meta is sanitized, and invalid IP addresses are ignored.
+	 */
+	public function testSubmitSanitizesEntryMeta(): void {
+		$field   = $this->factory->field->create( $this->tester->getPropertyHelper( 'TextField' )->values );
+		$form_id = $this->factory->form->create( array_merge( $this->tester->getFormDefaultArgs(), [ 'fields' => [ $field ] ] ) );
+
+		$actual = $this->graphql(
+			[
+				'query'     => $this->submit_mutation(),
+				'variables' => [
+					'input' => [
+						'id'          => $form_id,
+						'entryMeta'   => [
+							'ip'        => 'not-an-ip',
+							'sourceUrl' => 'javascript:alert(1)',
+							'userAgent' => '<script>alert(1)</script>Agent',
+						],
+						'fieldValues' => [
+							[
+								'id'    => $field->id,
+								'value' => 'Test',
+							],
+						],
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+
+		$entry = \GFAPI::get_entry( $actual['data']['submitGfForm']['entry']['databaseId'] );
+		$this->assertSame( [ \GFFormsModel::get_ip(), '', 'Agent' ], [ $entry['ip'], $entry['source_url'], $entry['user_agent'] ] );
+	}
+
+	/**
 	 * Tests that the IP address isn't saved if the form prevents it.
 	 */
 	public function testSubmitWithPreventedIp(): void {
