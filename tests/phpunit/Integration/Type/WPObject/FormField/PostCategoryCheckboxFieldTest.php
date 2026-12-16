@@ -79,6 +79,61 @@ class PostCategoryCheckboxFieldTest extends FormFieldTestCase implements FormFie
 	}
 
 	/**
+	 * Tests that the choices and inputs of an "all categories" field are built from the categories, like Gravity Forms renders them.
+	 */
+	public function testAllCategoriesChoicesAndInputs(): void {
+		// The form editor saves new Category fields with all categories and no choices.
+		$form_id = $this->create_form(
+			[
+				'fields' => [
+					[
+						'id'                   => 1,
+						'type'                 => 'post_category',
+						'label'                => 'Category',
+						'inputType'            => 'checkbox',
+						'displayAllCategories' => true,
+						'choices'              => [],
+					],
+				],
+			]
+		);
+
+		$actual = $this->query_form(
+			$form_id,
+			'formFields {
+				nodes {
+					... on PostCategoryCheckboxField {
+						choices { text value }
+						inputs { id label }
+					}
+				}
+			}'
+		);
+
+		$categories = get_terms(
+			[
+				'taxonomy'   => 'category',
+				'hide_empty' => false,
+				'orderby'    => 'name',
+			]
+		);
+
+		$expected_choices = [];
+		foreach ( $categories as $category ) {
+			$expected_choices[] = [
+				'text'  => $category->name,
+				'value' => (string) $category->term_id,
+			];
+		}
+
+		$inputs = $actual['formFields']['nodes'][0]['inputs'];
+
+		$this->assertSame( $expected_choices, $actual['formFields']['nodes'][0]['choices'] );
+		$this->assertSame( wp_list_pluck( $expected_choices, 'text' ), wp_list_pluck( $inputs, 'label' ) );
+		$this->assertSame( 1.1, $inputs[0]['id'] );
+	}
+
+	/**
 	 * Sets the correct Field Helper.
 	 */
 	public function field_helper() {
@@ -139,14 +194,10 @@ class PostCategoryCheckboxFieldTest extends FormFieldTestCase implements FormFie
 
 	/**
 	 * The value as expected in GraphQL.
+	 *
+	 * Gravity Forms builds the choices and inputs from the selected categories, without `isSelected` or input names.
 	 */
 	public function field_value() {
-		foreach ( $this->fields as $field ) {
-			if ( 'post_category' === $field->type ) {
-				\GFCommon::add_categories_as_choices( $field, '' );
-			}
-		}
-
 		return [
 			[
 				'inputId'         => (float) $this->fields[0]['inputs'][0]['id'],
@@ -155,12 +206,12 @@ class PostCategoryCheckboxFieldTest extends FormFieldTestCase implements FormFie
 				'connectedChoice' => [
 					'text'       => $this->fields[0]['choices'][0]['text'],
 					'value'      => (string) $this->fields[0]['choices'][0]['value'],
-					'isSelected' => $this->fields[0]['choices'][0]['isSelected'] ?? null,
+					'isSelected' => null,
 				],
 				'connectedInput'  => [
 					'id'    => (float) $this->fields[0]['inputs'][0]['id'],
 					'label' => $this->fields[0]['inputs'][0]['label'],
-					'name'  => $this->fields[0]['inputs'][0]['name'],
+					'name'  => '',
 				],
 			],
 			[
@@ -170,12 +221,12 @@ class PostCategoryCheckboxFieldTest extends FormFieldTestCase implements FormFie
 				'connectedChoice' => [
 					'text'       => $this->fields[0]['choices'][1]['text'],
 					'value'      => (string) $this->fields[0]['choices'][1]['value'],
-					'isSelected' => $this->fields[0]['choices'][1]['isSelected'] ?? null,
+					'isSelected' => null,
 				],
 				'connectedInput'  => [
 					'id'    => (float) $this->fields[0]['inputs'][1]['id'],
 					'label' => $this->fields[0]['inputs'][1]['label'],
-					'name'  => $this->fields[0]['inputs'][1]['name'],
+					'name'  => '',
 				],
 			],
 			[
@@ -185,12 +236,12 @@ class PostCategoryCheckboxFieldTest extends FormFieldTestCase implements FormFie
 				'connectedChoice' => [
 					'text'       => $this->fields[0]['choices'][2]['text'],
 					'value'      => (string) $this->fields[0]['choices'][2]['value'],
-					'isSelected' => $this->fields[0]['choices'][2]['isSelected'] ?? null,
+					'isSelected' => null,
 				],
 				'connectedInput'  => [
 					'id'    => (float) $this->fields[0]['inputs'][2]['id'],
 					'label' => $this->fields[0]['inputs'][2]['label'],
-					'name'  => $this->fields[0]['inputs'][2]['name'],
+					'name'  => '',
 				],
 			],
 		];
@@ -262,12 +313,6 @@ class PostCategoryCheckboxFieldTest extends FormFieldTestCase implements FormFie
 	 * The value as expected in GraphQL when updating from field_value().
 	 */
 	public function updated_field_value() {
-		foreach ( $this->fields as $field ) {
-			if ( 'post_category' === $field->type ) {
-				\GFCommon::add_categories_as_choices( $field, '' );
-			}
-		}
-
 		return [
 			[
 				'inputId' => (float) $this->fields[0]['inputs'][0]['id'],
