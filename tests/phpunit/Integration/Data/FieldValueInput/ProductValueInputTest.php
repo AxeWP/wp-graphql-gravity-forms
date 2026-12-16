@@ -9,11 +9,13 @@ namespace Tests\WPGraphQL\GF\Integration\Data\FieldValueInput;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
+use WPGraphQL\GF\Data\EntryObjectMutation;
 use WPGraphQL\GF\Data\FieldValueInput\ProductValueInput;
 
 /**
  * Class - ProductValueInputTest
  */
+#[CoversClass( EntryObjectMutation::class )]
 #[CoversClass( ProductValueInput::class )]
 class ProductValueInputTest extends GFGraphQLTestCase {
 	/**
@@ -80,6 +82,7 @@ class ProductValueInputTest extends GFGraphQLTestCase {
 			'product values'               => [ 'singleproduct', [ 'productValues' => [ 'quantity' => 2 ] ], null ],
 			'value as the quantity'        => [ 'singleproduct', [ 'value' => '2' ], null ],
 			'value that is not a quantity' => [ 'singleproduct', [ 'value' => 'two' ], 'Mutation not processed. Field 1 requires the use of `value` as a valid quantity.' ],
+			'no input type'                => [ '', [ 'value' => 'two' ], 'Mutation not processed. Field 1 requires the use of `value` as a valid quantity.' ],
 			'calculation without a price'  => [ 'calculation', [ 'productValues' => [ 'quantity' => 2 ] ], 'Mutation not processed. Field 1 requires the use of `productValues`.' ],
 			'calculation with a price'     => [
 				'calculation',

@@ -17,6 +17,7 @@ use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithInputMask;
 use WPGraphQL\GF\Type\WPInterface\FieldSetting\FieldWithPasswordField;
 use WPGraphQL\GF\Type\WPObject\FormField\FieldValue\FieldValues;
 use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
+use WPGraphQL\GF\Utils\Utils;
 /**
  * Class - PostTagsTextFieldTest
  */
@@ -26,6 +27,7 @@ use WPGraphQL\GF\Type\WPObject\FormField\FormFields;
 #[CoversClass( FormField::class )]
 #[CoversClass( FormFieldRegistry::class )]
 #[CoversClass( FormFields::class )]
+#[CoversClass( Utils::class )]
 #[CoversClass( ValueInput::class )]
 class PostTagsTextFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterface {
 	public int $tag_id_1;
@@ -48,6 +50,15 @@ class PostTagsTextFieldTest extends FormFieldTestCase implements FormFieldTestCa
 	 */
 	public function testField(): void {
 		$this->runTestField();
+	}
+
+	/**
+	 * Tests that the field reports the text input that Gravity Forms renders.
+	 */
+	public function testInputType(): void {
+		$data = $this->query_form( $this->form_id, 'formFields { nodes { inputType } }' );
+
+		$this->assertSame( 'TEXT', $data['formFields']['nodes'][0]['inputType'] );
 	}
 
 	/**
@@ -87,16 +98,11 @@ class PostTagsTextFieldTest extends FormFieldTestCase implements FormFieldTestCa
 
 	/**
 	 * Generates the form fields from factory. Must be wrapped in an array.
+	 *
+	 * The form editor saves Post Tags fields without an input type, and Gravity Forms renders them as text inputs.
 	 */
 	public function generate_fields(): array {
-		return [
-			$this->factory->field->create(
-				array_merge(
-					$this->property_helper->values,
-					[ 'inputType' => 'text' ],
-				)
-			),
-		];
+		return [ $this->factory->field->create( $this->property_helper->values ) ];
 	}
 
 	/**

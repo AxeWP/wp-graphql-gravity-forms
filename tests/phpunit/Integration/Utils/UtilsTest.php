@@ -101,4 +101,41 @@ class UtilsTest extends \Tests\WPGraphQL\GF\TestCase\TestCase {
 			'not an ID'       => [ 'not-an-id', null, 'The ID passed is not a valid Global ID.' ],
 		];
 	}
+
+	/**
+	 * Tests Utils::get_field_input_type() for saved fields without an input type.
+	 *
+	 * @param string $type     The field type.
+	 * @param string $expected The expected input type.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'fieldInputTypeProvider' )]
+	public function testGetFieldInputType( string $type, string $expected ): void {
+		$field = \GF_Fields::create(
+			[
+				'id'   => 1,
+				'type' => $type,
+			]
+		);
+
+		$this->assertSame( $expected, Utils::get_field_input_type( $field ) );
+	}
+
+	/**
+	 * Data provider for testGetFieldInputType().
+	 *
+	 * @return array<string,array{0:string,1:string}>
+	 */
+	public static function fieldInputTypeProvider(): array {
+		return [
+			'option'            => [ 'option', 'select' ],
+			'post category'     => [ 'post_category', 'select' ],
+			'post custom field' => [ 'post_custom_field', 'text' ],
+			'post tags'         => [ 'post_tags', 'text' ],
+			'product'           => [ 'product', 'singleproduct' ],
+			'quantity'          => [ 'quantity', 'number' ],
+			'shipping'          => [ 'shipping', 'singleshipping' ],
+			'multiple choice'   => [ 'multi_choice', 'radio' ],
+			'text'              => [ 'text', 'text' ],
+		];
+	}
 }
