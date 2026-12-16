@@ -410,7 +410,8 @@ class FileUploadFieldTest extends FormFieldTestCase implements FormFieldTestCase
 			]
 		);
 
-		$expected[] = $this->expected_field_value( 'fileUploadValues', $expected_field_value );
+		// Draft entries have no uploaded files.
+		$expected[] = $this->expected_field_value( 'fileUploadValues', ! $this->is_draft ? $expected_field_value : null );
 
 		return [
 			$this->expectedObject(

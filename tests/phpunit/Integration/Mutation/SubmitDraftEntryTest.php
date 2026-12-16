@@ -295,6 +295,17 @@ class SubmitDraftEntryTest extends GFGraphQLTestCase {
 		$this->assertNotEmpty( GFUtils::get_draft_submission( $token )['files']['input_1'] );
 
 		wp_set_current_user( $this->admin->ID );
+
+		// The draft's files are temporary until it's submitted.
+		$actual = $this->graphql(
+			[
+				'query'     => 'query( $id: ID! ) { gfDraftEntry( id: $id, idType: RESUME_TOKEN ) { formFields { nodes { ... on FileUploadField { fileUploadValues { url } } } } } }',
+				'variables' => [ 'id' => $token ],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+		$this->assertNull( $actual['data']['gfDraftEntry']['formFields']['nodes'][0]['fileUploadValues'] );
 		$actual = $this->graphql(
 			[
 				'query'     => $this->submit_mutation(),

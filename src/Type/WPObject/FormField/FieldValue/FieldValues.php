@@ -195,6 +195,11 @@ class FieldValues {
 						return null;
 					}
 
+					// Draft entries only have temporary files, which aren't uploaded until the draft is submitted.
+					if ( $gf_entry->isDraft ) {
+						return null;
+					}
+
 					return self::get_file_upload_extra_entry_metadata( $source->gfField, $gf_entry->entry, $form ) ?: null;
 				},
 			],
