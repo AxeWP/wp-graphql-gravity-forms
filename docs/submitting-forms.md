@@ -201,7 +201,7 @@ mutation {
 
 As of v0.11.0, WPGraphQL for Gravity Forms supports server-side captcha validation. This is particularly useful with Google reCAPTCHA, as it keeps your API secret key hidden.
 
-To validate a reCAPTCHA field, you need to [fetch the captcha response token](https://developers.google.com/recaptcha/docs/verify), and pass that to the field's `value` input argument:
+To render a reCAPTCHA field, query its `siteKey` and `isInvisible`. To validate it, you need to [fetch the captcha response token](https://developers.google.com/recaptcha/docs/verify), and pass that to the field's `value` input argument:
 
 ```graphql
 mutation submit($token: String) {
@@ -233,6 +233,9 @@ mutation submit($token: String) {
   }
 }
 ```
+
+> [!NOTE]
+> Math and Really Simple CAPTCHA fields can't be submitted: their answers are checked against an image that Gravity Forms renders, which the schema doesn't expose. Submitting one returns an error.
 
 ## Honeypot Validation
 

@@ -40,6 +40,25 @@ final class FieldWithCaptchaType extends AbstractFieldSetting {
 				'description' => static fn () => __( 'Determines the type of CAPTCHA field to be used.', 'wp-graphql-gravity-forms' ),
 				'resolve'     => static fn ( $source ) => ! empty( $source->captchaType ) ? $source->captchaType : 'recaptcha',
 			],
+			'isInvisible' => [
+				'type'        => 'Boolean',
+				'description' => static fn () => __( 'Whether the reCAPTCHA is invisible. Null for other CAPTCHA types.', 'wp-graphql-gravity-forms' ),
+				'resolve'     => static fn ( $source ): ?bool => self::is_recaptcha( $source ) ? $source->gfField->is_invisible_recaptcha() : null,
+			],
+			'siteKey'     => [
+				'type'        => 'String',
+				'description' => static fn () => __( 'The reCAPTCHA site key used to render the field. Null for other CAPTCHA types.', 'wp-graphql-gravity-forms' ),
+				'resolve'     => static fn ( $source ): ?string => self::is_recaptcha( $source ) ? ( $source->gfField->get_site_key() ?: null ) : null,
+			],
 		];
+	}
+
+	/**
+	 * Whether the field is a reCAPTCHA field.
+	 *
+	 * @param \WPGraphQL\GF\Model\FormField $source The form field model.
+	 */
+	private static function is_recaptcha( $source ): bool {
+		return $source->gfField instanceof \GF_Field_CAPTCHA && ! in_array( $source->gfField->captchaType, [ 'simple_captcha', 'math' ], true );
 	}
 }
