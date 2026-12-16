@@ -359,7 +359,7 @@ final class Utils {
 	public static function get_ignored_gf_field_types(): array {
 		$ignored_fields = [
 			'donation', // These fields are no longer supported by GF.
-			'repeater', // This still in beta.
+			'repeater', // Not yet supported. Nested fields need their own design.
 			'submit', // This is not technically a form field.
 		];
 
