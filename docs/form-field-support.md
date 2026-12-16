@@ -1,6 +1,6 @@
 # Gravity Forms Field Support
 
-Gravity Forms is known for it's robust ecosystem of extenions. We aim to make it easy to support such customization, but there are limitations to what we can support out of the box.
+Gravity Forms is known for its robust ecosystem of extensions. We aim to make it easy to support such customization, but there are limitations to what we can support out of the box.
 
 By default, WPGraphQL for Gravity Forms adds basic query support for _all_ Form fields recognized by Gravity Forms - including custom ones.
 
@@ -18,12 +18,7 @@ Below is a list of supported editor settings:
 - `address_setting`
 - `admin_label_setting`
 - `autocomplete_setting`
-- `background_color_setting`
 - `base_price_setting`
-- `border_color_setting`
-- `border_style_setting`
-- `border_width_setting`
-- `box_width_setting`
 - `calculation_setting`
 - `captcha_badge_setting`
 - `captcha_bg_setting`
@@ -32,13 +27,12 @@ Below is a list of supported editor settings:
 - `captcha_size_setting`
 - `captcha_theme_setting`
 - `captcha_type_setting`
-- `chained_choices_setting`
-- `chained_selects_alignment_setting`
-- `chained_selects_hide_inactive_setting`
 - `checkbox_label_setting`
+- `choice_min_max_setting`
 - `choices_setting`
 - `columns_setting`
 - `conditional_logic_field_setting`
+- `conditional_logic_nextbutton_setting`
 - `conditional_logic_page_setting`
 - `content_setting`
 - `copy_values_option`
@@ -52,6 +46,7 @@ Below is a list of supported editor settings:
 - `description_setting`
 - `disable_margins_setting`
 - `disable_quantity_setting`
+- `display_choices_columns_setting`
 - `duplicate_setting`
 - `email_confirm_setting`
 - `enable_enhanced_ui_setting`
@@ -59,9 +54,7 @@ Below is a list of supported editor settings:
 - `file_extensions_setting`
 - `file_size_setting`
 - `force_ssl_field_setting`
-- `gquiz-setting-choices`
-- `gquiz-setting-randomize-quiz-choices`
-- `gquiz-setting-show-answer-explanation`
+- `image_choice_ui_show_label_setting`
 - `input_mask_setting`
 - `label_placement_setting`
 - `label_setting`
@@ -70,13 +63,13 @@ Below is a list of supported editor settings:
 - `multiple_files_setting`
 - `name_setting`
 - `next_button_setting`
+- `no_urls_setting`
 - `number_format_setting`
 - `other_choice_setting`
 - `password_field_setting`
 - `password_setting`
 - `password_strength_setting`
 - `password_visibility_setting`
-- `pen_color_setting`
 - `phone_format_setting`
 - `placeholder_setting`
 - `placeholder_textarea_setting`
@@ -92,10 +85,35 @@ Below is a list of supported editor settings:
 - `rich_text_editor_setting`
 - `rules_setting`
 - `select_all_choices_setting`
-- `size_setting`
+- `select_all_text_setting`
 - `single_product_inputs`
+- `size_setting`
 - `sub_label_placement_setting`
+- `textarea_height_setting`
 - `time_format_setting`
+
+Settings added by the Gravity Forms Chained Selects add-on:
+
+- `chained_choices_setting`
+- `chained_selects_alignment_setting`
+- `chained_selects_hide_inactive_setting`
+
+Settings added by the Gravity Forms Quiz add-on:
+
+- `gquiz-setting-choices`
+- `gquiz-setting-question`
+- `gquiz-setting-randomize-quiz-choices`
+- `gquiz-setting-show-answer-explanation`
+
+Settings added by the Gravity Forms Signature add-on:
+
+- `background_color_setting`
+- `border_color_setting`
+- `border_style_setting`
+- `border_width_setting`
+- `box_width_setting`
+- `pen_color_setting`
+- `pen_size_setting`
 
 Each setting is registered as a GraphQL Interface. Form fields that implement the above settings will have the GraphQL Interfaces and corresponding fields automatically registered to the type.
 
@@ -188,7 +206,9 @@ Currently supported form fields:
 - `FileUploadField`
 - `HiddenField`
 - `HtmlField`
+- `ImageChoiceField`
 - `ListField`
+- `MultiChoiceField`
 - `MultiSelectField`
 - `NameField`
 - `NumberField`
@@ -251,7 +271,7 @@ add_filter(
     // Disable the 'MultiSelect' field.
     $ignored_fields[] = 'multiselect';
 
-    // Enable the repeater field:
+    // Enable the (not yet supported) repeater field:
     $ignored_fields = array_diff( $ignored_fields, ['repeater'] );
 
     return $ignored_fields;
