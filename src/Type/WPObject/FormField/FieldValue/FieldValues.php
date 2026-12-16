@@ -489,7 +489,8 @@ class FieldValues {
 						return $values;
 					}
 
-					if ( 'multiselect' === $source->gfField->inputType && method_exists( $source->gfField, 'to_array' ) ) {
+					// The form editor saves Multi Select fields without an `inputType`.
+					if ( $source->gfField instanceof \GF_Field_MultiSelect ) {
 						$values = $source->gfField->to_array( $values );
 					}
 
