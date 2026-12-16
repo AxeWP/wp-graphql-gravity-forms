@@ -48,7 +48,7 @@ final class ConsentValueInput extends AbstractFieldValueInput {
 		$field = $this->field;
 
 		return [
-			$field->inputs[0]['id'] => (bool) $this->args,
+			$field->inputs[0]['id'] => $this->args ? '1' : '',
 			$field->inputs[1]['id'] => $field->checkboxLabel ?? null,
 			$field->inputs[2]['id'] => GFFormsModel::get_latest_form_revisions_id( $this->form['id'] ),
 		];
