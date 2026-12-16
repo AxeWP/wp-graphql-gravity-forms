@@ -10,8 +10,6 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Data\FieldValueInput;
 
-use GFCommon;
-
 /**
  * Class - RadioValueInput
  *
@@ -45,20 +43,7 @@ final class RadioValueInput extends AbstractFieldValueInput {
 	 * @return array<int|string,?string>
 	 */
 	protected function prepare_value() {
-		$value = $this->args;
-
-		// Handle values with price.
-		if ( ! empty( $this->field->enablePrice ) && false === strpos( $value, '|' ) ) {
-			$value_key  = ! empty( $this->field->enablePrice ) || ! empty( $this->field->enableChoiceValue ) ? 'value' : 'text';
-			$choice_key = array_search( $value, array_column( $this->field->choices, $value_key ), true );
-
-			// Values that match no choice, like a blank one, have no price.
-			if ( false !== $choice_key ) {
-				$choice = $this->field->choices[ $choice_key ];
-				$price  = rgempty( 'price', $choice ) ? 0 : GFCommon::to_number( rgar( $choice, 'price' ) );
-				$value  = $value . '|' . $price;
-			}
-		}
+		$value = $this->append_choice_price( $this->args );
 
 		if ( empty( $this->field->enableOtherChoice ) ) {
 			return [
@@ -69,8 +54,6 @@ final class RadioValueInput extends AbstractFieldValueInput {
 		$allowed_values = wp_list_pluck( $this->field->choices, 'value' );
 
 		if ( ! in_array( $value, $allowed_values, true ) ) {
-			$_POST[ $this->field->id . '_other' ] = $value;
-			$_POST[ $this->field->id ]            = 'gf_other_choice';
 			return [
 				$this->field->id            => 'gf_other_choice',
 				$this->field->id . '_other' => $value,
@@ -80,6 +63,29 @@ final class RadioValueInput extends AbstractFieldValueInput {
 		return [
 			$this->field->id => $value,
 		];
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * Gravity Forms reads from the $_POST whether the "other" choice is selected, and validates its text.
+	 */
+	public function validate_value( array &$errors ): void {
+		$other_key = $this->field->id . '_other';
+
+		if ( isset( $this->value[ $other_key ] ) ) {
+			$_POST[ 'input_' . $this->field->id ] = 'gf_other_choice';
+			$_POST[ 'input_' . $other_key ]       = $this->value[ $other_key ];
+		}
+
+		$this->field->validate( (string) ( $this->value[ $other_key ] ?? $this->value[ $this->field->id ] ), $this->form );
+
+		if ( ! empty( $this->field->failed_validation ) ) {
+			$errors[] = [
+				'id'      => $this->field->id,
+				'message' => $this->field->validation_message,
+			];
+		}
 	}
 
 	/**
