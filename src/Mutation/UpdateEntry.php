@@ -298,7 +298,7 @@ final class UpdateEntry extends MutationType {
 	 */
 	private static function prepare_field_values_for_save( array $values, array $entry, array $form ): array {
 		// We need the entry fresh to prepare the values.
-		$entry = array_merge( $entry, $values );
+		$entry = array_replace( $entry, $values );
 
 		foreach ( $values as $id => &$value ) {
 			$input_name = 'input_' . str_replace( '.', '_', (string) $id );
@@ -314,6 +314,19 @@ final class UpdateEntry extends MutationType {
 			if ( 'post_image' !== $field->type && 'fileupload' !== $field->type ) {
 				$value = GFUtils::get_value_save_input( $form, $field, $value, $input_name, (int) $entry['id'], $entry );
 			}
+		}
+		unset( $value );
+
+		// Recalculate the calculated fields.
+		$entry = array_replace( $entry, $values );
+
+		foreach ( $form['fields'] as $field ) {
+			if ( ! $field->has_calculation() || GFCommon::is_pricing_field( $field->type ) || GFCommon::is_post_field( $field ) ) {
+				continue;
+			}
+
+			$values[ $field->id ] = GFUtils::get_value_save_input( $form, $field, '', 'input_' . $field->id, (int) $entry['id'], $entry );
+			$entry[ $field->id ]  = $values[ $field->id ];
 		}
 
 		return $values;
