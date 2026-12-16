@@ -369,6 +369,61 @@ class SubmitFormTest extends GFGraphQLTestCase {
 		$this->assertNotEmpty( $actual['data']['submitGfForm']['entry']['createdById'] );
 	}
 
+	/**
+	 * Tests that logged-in users can submit login-gated forms, which Gravity Forms checks with a form nonce.
+	 *
+	 * @param bool $save_as_draft Whether to save the submission as a draft.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'loginGatedSubmissionProvider' )]
+	public function testSubmitLoginGatedFormWhenLoggedIn( bool $save_as_draft ): void {
+		$form_id = $this->create_form( [ 'requireLogin' => true ] );
+		$user_id = $this->factory()->user->create( [ 'role' => 'subscriber' ] );
+
+		wp_set_current_user( $user_id );
+		$actual = $this->graphql(
+			[
+				'query'     => 'mutation( $input: SubmitGfFormInput! ) {
+					submitGfForm( input: $input ) {
+						errors { message }
+						entry {
+							createdByDatabaseId
+							... on GfDraftEntry { resumeToken }
+						}
+					}
+				}',
+				'variables' => [
+					'input' => [
+						'id'          => $form_id,
+						'saveAsDraft' => $save_as_draft,
+						'fieldValues' => [
+							[
+								'id'    => 1,
+								'value' => 'Logged in',
+							],
+						],
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+		$this->assertEmpty( $actual['data']['submitGfForm']['errors'] );
+		$this->assertSame( $user_id, $actual['data']['submitGfForm']['entry']['createdByDatabaseId'] );
+		$this->assertSame( $save_as_draft, ! empty( $actual['data']['submitGfForm']['entry']['resumeToken'] ) );
+	}
+
+	/**
+	 * Data provider for testSubmitLoginGatedFormWhenLoggedIn().
+	 *
+	 * @return array<string,array{0:bool}>
+	 */
+	public static function loginGatedSubmissionProvider(): array {
+		return [
+			'entry' => [ false ],
+			'draft' => [ true ],
+		];
+	}
+
 	public function testSubmitWithEntryMeta(): void {
 		// Create Form.
 		$helper  = $this->tester->getPropertyHelper( 'TextField' );

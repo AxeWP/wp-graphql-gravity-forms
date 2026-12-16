@@ -451,13 +451,21 @@ final class GFUtils {
 	 * @throws \GraphQL\Error\UserError .
 	 */
 	public static function submit_form( int $form_id, array $input_values, array $field_values = [], int $target_page = 0, int $source_page = 0 ): array {
-		$submission = GFAPI::submit_form(
-			$form_id,
-			$input_values,
-			$field_values,
-			$target_page,
-			$source_page,
-		);
+		// Gravity Forms checks its form nonce processing forms that require logged-in user.
+		$nonce_name              = '_gform_submit_nonce_' . $form_id;
+		$_REQUEST[ $nonce_name ] = wp_create_nonce( 'gform_submit_' . $form_id );
+
+		try {
+			$submission = GFAPI::submit_form(
+				$form_id,
+				$input_values,
+				$field_values,
+				$target_page,
+				$source_page,
+			);
+		} finally {
+			unset( $_REQUEST[ $nonce_name ] );
+		}
 
 		self::reset_submission_state();
 
