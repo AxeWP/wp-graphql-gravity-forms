@@ -56,7 +56,7 @@ class CreateEntryNoteTest extends GFGraphQLTestCase {
 		$variables = [
 			'input' => [
 				'entryId' => $this->toRelayId( EntriesLoader::$name, (string) $this->entry_id ),
-				'value'   => 'A <strong>new</strong> note<script>alert(1)</script>',
+				'value'   => 'A <strong onclick="alert(1)">new</strong> note',
 			],
 		];
 
