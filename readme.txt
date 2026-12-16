@@ -7,7 +7,7 @@ Requires PHP: 8.2
 Requires Gravity Forms: 3.0.3
 Requires WPGraphQL: 2.21.1
 <!-- x-release-please-start-version: -->
-Stable tag: 0.13.5
+Stable tag: 0.14.0
 <!-- x-release-please-end: -->
 Maintained at: https://github.com/AxeWP/wp-graphql-gravity-forms
 License: GPL-3
