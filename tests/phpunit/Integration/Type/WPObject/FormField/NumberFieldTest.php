@@ -77,6 +77,28 @@ class NumberFieldTest extends FormFieldTestCase implements FormFieldTestCaseInte
 	}
 
 	/**
+	 * Tests that an empty calculation rounding resolves to null.
+	 */
+	public function testEmptyCalculationRoundingResolvesToNull(): void {
+		$form_id = $this->create_form(
+			[
+				'fields' => [
+					[
+						'id'                  => 1,
+						'type'                => 'number',
+						'enableCalculation'   => true,
+						'calculationRounding' => '',
+					],
+				],
+			]
+		);
+
+		$actual = $this->query_form( $form_id, 'formFields { nodes { ... on NumberField { calculationRounding } } }' );
+
+		$this->assertSame( [ 'calculationRounding' => null ], $actual['formFields']['nodes'][0] );
+	}
+
+	/**
 	 * Sets the correct Field Helper.
 	 */
 	public function field_helper() {

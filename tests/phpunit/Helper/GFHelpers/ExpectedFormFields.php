@@ -317,15 +317,18 @@ trait ExpectedFormFields {
 		];
 
 		$inputs = $field->emailConfirmEnabled ? $field->inputs : [
-			[
-				'autocompleteAttribute' => $field->autocompleteAttribute ?? null,
-				'defaultValue'          => $field->defaultValue ?? null,
-				'customLabel'           => $field->customLabel ?? null,
-				'id'                    => $field->id ?? null,
-				'label'                 => $field->label ?? null,
-				'name'                  => $field->inputName ?? null,
-				'placeholder'           => $field->placeholder ?? null,
-			],
+			array_map(
+				static fn ( $value ) => '' === $value ? null : $value,
+				[
+					'autocompleteAttribute' => $field->autocompleteAttribute ?? null,
+					'defaultValue'          => $field->defaultValue ?? null,
+					'customLabel'           => $field->customLabel ?? null,
+					'id'                    => $field->id ?? null,
+					'label'                 => $field->label ?? null,
+					'name'                  => $field->inputName ?? null,
+					'placeholder'           => $field->placeholder ?? null,
+				]
+			),
 		];
 
 		$properties[] = $this->expected_inputs( $keys, ! empty( $inputs ) ? $inputs : [] );

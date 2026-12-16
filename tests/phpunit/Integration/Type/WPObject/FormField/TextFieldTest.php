@@ -66,6 +66,42 @@ class TextFieldTest extends FormFieldTestCase implements FormFieldTestCaseInterf
 	}
 
 	/**
+	 * Tests that empty properties resolve to null without changing the field Gravity Forms caches.
+	 */
+	public function testEmptyPropertiesResolveToNull(): void {
+		$form_id = $this->create_form(
+			[
+				'fields' => [
+					[
+						'id'          => 1,
+						'type'        => 'text',
+						'label'       => 'Text',
+						'description' => '',
+						'cssClass'    => '',
+						'maxLength'   => '',
+					],
+				],
+			]
+		);
+
+		$actual = $this->query_form( $form_id, 'formFields { nodes { ... on TextField { cssClass description maxLength } } }' );
+
+		$this->assertSame(
+			[
+				'cssClass'    => null,
+				'description' => null,
+				'maxLength'   => null,
+			],
+			$actual['formFields']['nodes'][0]
+		);
+
+		$field = \GFAPI::get_form( $form_id )['fields'][0];
+
+		$this->assertSame( '', $field->description );
+		$this->assertSame( '', $field->cssClass );
+	}
+
+	/**
 	 * Sets the correct Field Helper.
 	 */
 	public function field_helper() {
