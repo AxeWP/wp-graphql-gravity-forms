@@ -137,6 +137,7 @@ class SignatureFieldTest extends FormFieldTestCase implements FormFieldTestCaseI
 		$this->assertArrayNotHasKey( 'errors', $actual );
 		$this->assertEmpty( $actual['data']['updateGfEntry']['errors'] );
 		$this->assertFileDoesNotExist( $previous );
+		$this->assertFileExists( \GFSignature::get_signatures_folder() . \GFAPI::get_entry( $this->entry_id )[ $this->field_id ] );
 	}
 
 	/**
@@ -147,9 +148,15 @@ class SignatureFieldTest extends FormFieldTestCase implements FormFieldTestCaseI
 		wp_mkdir_p( dirname( $previous ) );
 		file_put_contents( $previous, 'previous' );
 
+		// createDraftEntry() also stores the GraphQL field values in the draft, which would still mention the previous image.
 		$this->factory->draft_entry->delete( $this->draft_token );
-		$this->value       = [ $this->field_id => 'previous.png' ];
-		$this->draft_token = $this->createDraftEntry();
+		$this->draft_token = $this->factory->draft_entry->create_object(
+			[
+				'form_id'    => $this->form_id,
+				'entry'      => [ $this->field_id => 'previous.png' ],
+				'created_by' => $this->admin->ID,
+			]
+		);
 
 		$query     = $this->update_draft_entry_mutation();
 		$variables = [
@@ -173,6 +180,7 @@ class SignatureFieldTest extends FormFieldTestCase implements FormFieldTestCaseI
 		$this->assertArrayNotHasKey( 'errors', $actual );
 		$this->assertEmpty( $actual['data']['updateGfDraftEntry']['errors'] );
 		$this->assertFileDoesNotExist( $previous );
+		$this->assertFileExists( \GFSignature::get_signatures_folder() . GFUtils::get_draft_submission( $this->draft_token )['partial_entry'][ $this->field_id ] );
 	}
 
 	/**

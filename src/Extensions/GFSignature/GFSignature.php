@@ -37,6 +37,9 @@ final class GFSignature implements Registrable {
 
 		// Register FieldValueInput.
 		add_filter( 'graphql_gf_field_value_input_class', [ $this, 'field_value_input' ], 10, 3 );
+
+		// Cleanup unused signature images.
+		add_action( 'graphql_after_execute', [ SignatureValuesInput::class, 'delete_unused_images' ], 10, 0 );
 	}
 
 	/**

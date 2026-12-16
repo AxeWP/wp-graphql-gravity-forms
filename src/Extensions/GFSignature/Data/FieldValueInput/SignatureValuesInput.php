@@ -10,6 +10,8 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Extensions\GFSignature\Data\FieldValueInput;
 
+use GFAPI;
+use GFFormsModel;
 use GraphQL\Error\UserError;
 use WPGraphQL\GF\Data\FieldValueInput\ValueInput;
 
@@ -27,6 +29,18 @@ final class SignatureValuesInput extends ValueInput {
 	protected $args;
 
 	/**
+	 * The signature images that the current GraphQL request saved or replaced.
+	 *
+	 * @var array{
+	 *   form_id:int,
+	 *   field_id:int,
+	 *   filename:string,
+	 *   is_draft:bool
+	 * }[]
+	 */
+	private static array $images = [];
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * Saves the signature image with GF Signature, which checks and re-encodes the PNG.
@@ -34,6 +48,9 @@ final class SignatureValuesInput extends ValueInput {
 	 * @throws \GraphQL\Error\UserError If the image isn't a valid PNG.
 	 */
 	protected function prepare_value(): string {
+		// The image this value replaces is deleted once the entry or draft no longer uses it.
+		$this->add_image( $this->entry[ $this->field->id ] ?? '' );
+
 		if ( '' === $this->args ) {
 			return '';
 		}
@@ -58,33 +75,84 @@ final class SignatureValuesInput extends ValueInput {
 			throw new UserError( esc_html__( 'An invalid signature image was provided. Image must be a base-64 encoded png.', 'wp-graphql-gravity-forms' ) );
 		}
 
+		$this->add_image( $filename );
+
 		return $filename;
 	}
 
 	/**
-	 * {@inheritDoc}
+	 * Deletes the signature images that the request saved or replaced, unless an entry or draft uses them.
 	 *
-	 * Deletes the previous signature.
+	 * @internal called by `graphql_after_execute`.
 	 */
-	public function after_update(): void {
-		$this->delete_previous_signature_image( $this->entry[ $this->field->id ] ?? null );
+	public static function delete_unused_images(): void {
+		$images       = self::$images;
+		self::$images = [];
+
+		foreach ( $images as $image ) {
+			if ( ! self::is_image_in_use( $image ) ) {
+				gf_signature()->delete_signature_file( $image['filename'] );
+			}
+		}
 	}
 
 	/**
-	 * Deletes the previous signature image
+	 * Adds a signature image to the ones that are deleted once the request no longer uses them.
 	 *
-	 * @param string $prev_filename The file name of the image to delete.
+	 * @param mixed $filename The image's file name. Signatures in nested repeaters are arrays, which GF Signature doesn't delete.
 	 */
-	protected function delete_previous_signature_image( ?string $prev_filename = null ): void {
-		if ( ! $prev_filename ) {
+	private function add_image( $filename ): void {
+		if ( ! is_string( $filename ) || '' === $filename ) {
 			return;
 		}
 
-		$folder = \GFSignature::get_signatures_folder();
-		$path   = $folder . $prev_filename;
+		self::$images[] = [
+			'form_id'  => (int) $this->field->formId,
+			'field_id' => (int) $this->field->id,
+			'filename' => $filename,
+			'is_draft' => $this->is_draft,
+		];
+	}
 
-		if ( file_exists( $path ) ) {
-			unlink( $path ); // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_unlink
+	/**
+	 * Checks whether a draft of the form, or an entry of any status, uses the signature image.
+	 *
+	 * A draft mutation only saves drafts, and the others only entries.
+	 *
+	 * @param array{form_id:int,field_id:int,filename:string,is_draft:bool} $image The image.
+	 */
+	private static function is_image_in_use( array $image ): bool {
+		if ( ! $image['is_draft'] ) {
+			$entry_count = GFAPI::count_entries(
+				$image['form_id'],
+				[
+					'field_filters' => [
+						[
+							'key'   => (string) $image['field_id'],
+							'value' => $image['filename'],
+						],
+					],
+				]
+			);
+
+			return $entry_count > 0;
 		}
+
+		global $wpdb;
+
+		$table = GFFormsModel::get_draft_submissions_table_name();
+
+		// The file names are unique, so any draft that contains it uses it.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$in_use = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT EXISTS( SELECT 1 FROM {$table} WHERE form_id = %d AND submission LIKE %s )", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$image['form_id'],
+				'%' . $wpdb->esc_like( $image['filename'] ) . '%'
+			)
+		);
+
+		// A failed query returns null, which counts as in use.
+		return '0' !== $in_use;
 	}
 }

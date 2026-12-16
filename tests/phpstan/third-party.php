@@ -70,6 +70,13 @@ namespace {
 		 * @return string
 		 */
 		public function save_signature( $input_name, $name_prefix = '', $index = 0 ) {}
+
+		/**
+		 * @param mixed $filename
+		 *
+		 * @return void
+		 */
+		public function delete_signature_file( $filename ) {}
 	}
 
 	/**
