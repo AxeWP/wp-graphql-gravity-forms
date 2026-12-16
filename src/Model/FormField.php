@@ -95,7 +95,7 @@ class FormField extends Model {
 		}
 
 		$this->form = $form;
-		$this->data = self::prepare_model_data( $field );
+		$this->data = $field;
 
 		parent::__construct();
 	}
@@ -104,7 +104,7 @@ class FormField extends Model {
 	 * {@inheritDoc}
 	 */
 	public function __isset( $key ) {
-		return isset( $this->fields[ $key ] ) || isset( $this->data->$key );
+		return isset( $this->fields[ $key ] ) || ( isset( $this->data->$key ) && '' !== $this->data->$key );
 	}
 
 	/**
@@ -131,8 +131,8 @@ class FormField extends Model {
 				return $this->fields[ $key ];
 			}
 		} elseif ( property_exists( $this->data, $key ) ) {
-			// Pass through to the \GF_Field object.
-			$data       = $this->data->$key;
+			// Pass through to the \GF_Field object, with empty strings as null.
+			$data       = '' === $this->data->$key ? null : $this->data->$key;
 			$this->$key = $data;
 			return $data;
 		}
@@ -300,15 +300,18 @@ class FormField extends Model {
 				} elseif ( 'email' === $data->type && empty( $data->emailConfirmEnabled ) ) {
 					// Prime inputs for email fields without confirmation.
 					$inputs = [
-						[
-							'autocompleteAttribute' => $data->autocompleteAttribute ?? null,
-							'defaultValue'          => $data->defaultValue ?? null,
-							'customLabel'           => $data->customLabel ?? null,
-							'id'                    => $data->id ?? null,
-							'label'                 => $data->label ?? null,
-							'name'                  => $data->inputName ?? null,
-							'placeholder'           => $data->placeholder ?? null,
-						],
+						array_map(
+							static fn ( $value ) => '' === $value ? null : $value,
+							[
+								'autocompleteAttribute' => $data->autocompleteAttribute ?? null,
+								'defaultValue'          => $data->defaultValue ?? null,
+								'customLabel'           => $data->customLabel ?? null,
+								'id'                    => $data->id ?? null,
+								'label'                 => $data->label ?? null,
+								'name'                  => $data->inputName ?? null,
+								'placeholder'           => $data->placeholder ?? null,
+							]
+						),
 					];
 				}
 

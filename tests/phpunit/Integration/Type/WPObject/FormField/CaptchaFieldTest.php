@@ -85,6 +85,27 @@ class CaptchaFieldTest extends FormFieldTestCase implements FormFieldTestCaseInt
 	}
 
 	/**
+	 * Tests that an empty badge position falls back to the default.
+	 */
+	public function testEmptyCaptchaBadgeUsesDefault(): void {
+		$form_id = $this->create_form(
+			[
+				'fields' => [
+					[
+						'id'           => 1,
+						'type'         => 'captcha',
+						'captchaBadge' => '',
+					],
+				],
+			]
+		);
+
+		$actual = $this->query_form( $form_id, 'formFields { nodes { ... on CaptchaField { captchaBadgePosition } } }' );
+
+		$this->assertSame( [ 'captchaBadgePosition' => 'BOTTOM_RIGHT' ], $actual['formFields']['nodes'][0] );
+	}
+
+	/**
 	 * Sets the correct Field Helper.
 	 */
 	public function field_helper() {
