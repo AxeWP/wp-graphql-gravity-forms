@@ -12,6 +12,7 @@ use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 use WPGraphQL\GF\Data\Factory;
 use WPGraphQL\GF\Data\Loader\DraftEntriesLoader;
 use WPGraphQL\GF\Data\Loader\EntriesLoader;
+use WPGraphQL\GF\Data\Loader\FormFieldsLoader;
 use WPGraphQL\GF\Data\Loader\FormsLoader;
 
 /**
@@ -37,7 +38,7 @@ class FactoryTest extends GFGraphQLTestCase {
 	}
 
 	/**
-	 * Tests resolving forms and entries with `node( id: )`.
+	 * Tests resolving forms, entries and form fields with `node( id: )`.
 	 */
 	public function testNodeQuery(): void {
 		$entry_id    = $this->factory->entry->create( [ 'form_id' => $this->form_id ] );
@@ -61,6 +62,7 @@ class FactoryTest extends GFGraphQLTestCase {
 			'GfForm'           => $this->toRelayId( FormsLoader::$name, (string) $this->form_id ),
 			'GfSubmittedEntry' => $this->toRelayId( EntriesLoader::$name, (string) $entry_id ),
 			'GfDraftEntry'     => $this->toRelayId( DraftEntriesLoader::$name, $draft_token ),
+			'TextField'        => $this->toRelayId( FormFieldsLoader::$name, $this->form_id . ':1' ),
 		];
 
 		foreach ( $cases as $type_name => $id ) {

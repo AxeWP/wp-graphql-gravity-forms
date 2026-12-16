@@ -478,7 +478,7 @@ final class Utils {
 			$id_parts = Relay::fromGlobalId( $id );
 
 			if ( empty( $id_parts['id'] ) || DraftEntriesLoader::$name !== $id_parts['type'] ) {
-				throw new UserError( esc_html__( 'The ID passed is not a for a valid Gravity Forms draft entry.', 'wp-graphql-gravity-forms' ) );
+				throw new UserError( esc_html__( 'The ID passed is not for a valid Gravity Forms draft entry.', 'wp-graphql-gravity-forms' ) );
 			}
 
 			$resume_token = $id_parts['id'];

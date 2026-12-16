@@ -12,12 +12,11 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\WPObject\Entry;
 
-use GraphQL\Error\UserError;
-use GraphQLRelay\Relay;
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Data\Factory;
 use WPGraphQL\GF\Type\Enum\DraftEntryIdTypeEnum;
 use WPGraphQL\GF\Type\WPInterface\Entry;
+use WPGraphQL\GF\Utils\Utils;
 use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\ObjectType;
 use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
 
@@ -107,23 +106,7 @@ final class DraftEntry extends ObjectType implements TypeWithInterfaces {
 						'description' => static fn () => __( 'Type of unique identifier to fetch a content node by. Default is Global ID.', 'wp-graphql-gravity-forms' ),
 					],
 				],
-				'resolve'     => static function ( $root, array $args, AppContext $context ) {
-					$idType = $args['idType'] ?? 'global_id';
-
-					if ( 'global_id' === $idType ) {
-						$id_parts = Relay::fromGlobalId( $args['id'] );
-
-						if ( ! is_array( $id_parts ) || empty( $id_parts['id'] ) || empty( $id_parts['type'] ) ) {
-							throw new UserError( esc_html__( 'A valid global ID must be provided.', 'wp-graphql-gravity-forms' ) );
-						}
-
-						$id = sanitize_text_field( $id_parts['id'] );
-					} else {
-						$id = sanitize_text_field( $args['id'] );
-					}
-
-					return Factory::resolve_draft_entry( $id, $context );
-				},
+				'resolve'     => static fn ( $root, array $args, AppContext $context ) => Factory::resolve_draft_entry( Utils::get_resume_token_from_id( $args['id'], $args['idType'] ?? 'global_id' ), $context ),
 			]
 		);
 	}
