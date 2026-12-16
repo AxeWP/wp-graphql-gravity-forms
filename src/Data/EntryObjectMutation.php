@@ -36,6 +36,11 @@ final class EntryObjectMutation {
 	public static function get_field_value_input( array $args, array $form, bool $is_draft, ?array $entry = null ): FieldValueInput\AbstractFieldValueInput {
 		$field = GFUtils::get_field_by_id( $form, $args['id'] );
 
+		// Gravity Forms builds the choices and inputs of Post Category fields from the categories when it saves the entry.
+		if ( 'post_category' === $field->type ) {
+			$field = \GFCommon::add_categories_as_choices( clone $field, '' );
+		}
+
 		$input_type = Utils::get_field_input_type( $field );
 
 		switch ( $input_type ) {

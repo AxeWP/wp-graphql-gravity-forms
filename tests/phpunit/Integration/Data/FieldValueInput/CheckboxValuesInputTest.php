@@ -10,12 +10,14 @@ namespace Tests\WPGraphQL\GF\Integration\Data\FieldValueInput;
 use GFAPI;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
+use WPGraphQL\GF\Data\EntryObjectMutation;
 use WPGraphQL\GF\Data\FieldValueInput\CheckboxValuesInput;
 
 /**
  * Class - CheckboxValuesInputTest
  */
 #[CoversClass( CheckboxValuesInput::class )]
+#[CoversClass( EntryObjectMutation::class )]
 class CheckboxValuesInputTest extends GFGraphQLTestCase {
 	/**
 	 * {@inheritDoc}
@@ -134,6 +136,59 @@ class CheckboxValuesInputTest extends GFGraphQLTestCase {
 		);
 
 		$this->assertSame( 'Field 1 has no input with an id of 1.9.', $actual['errors'][0]['message'] ?? null );
+	}
+
+	/**
+	 * Tests submitting a Post Category checkbox field that shows all the categories, which the form editor saves without choices or inputs.
+	 */
+	public function testSubmitAllCategoriesPostCategoryCheckbox(): void {
+		$this->factory()->category->create( [ 'name' => 'Alpha' ] );
+		$beta_id = $this->factory()->category->create( [ 'name' => 'Beta' ] );
+		$form_id = $this->create_form(
+			[
+				'useCurrentUserAsAuthor' => true,
+				'fields'                 => [
+					[
+						'id'                   => 1,
+						'type'                 => 'post_category',
+						'inputType'            => 'checkbox',
+						'label'                => 'Categories',
+						'displayAllCategories' => true,
+						'choices'              => [],
+						'inputs'               => null,
+					],
+				],
+			]
+		);
+
+		$actual = $this->graphql(
+			[
+				'query'     => '
+					mutation( $id: ID!, $values: [CheckboxFieldInput] ) {
+						submitGfForm( input: { id: $id, fieldValues: [ { id: 1, checkboxValues: $values } ] } ) {
+							errors { message }
+							entry { ... on GfSubmittedEntry { databaseId } }
+						}
+					}
+				',
+				'variables' => [
+					'id'     => $form_id,
+					'values' => [
+						[
+							'inputId' => 1.2,
+							'value'   => (string) $beta_id,
+						],
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+		$this->assertEmpty( $actual['data']['submitGfForm']['errors'] );
+
+		$entry = GFAPI::get_entry( $actual['data']['submitGfForm']['entry']['databaseId'] );
+		$this->assertEmpty( $entry['1.1'] ?? null );
+		$this->assertSame( 'Beta:' . $beta_id, $entry['1.2'] );
 	}
 
 	/**
