@@ -156,6 +156,40 @@ class UpdateEntryTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests that updating an entry fires `gform_after_update_entry`, like the Gravity Forms entry editor.
+	 */
+	public function testUpdateEntryFiresAfterUpdateEntry(): void {
+		$calls    = [];
+		$field_id = $this->fields[0]['id'];
+		add_action(
+			'gform_after_update_entry_' . $this->form_id,
+			static function ( $form, $entry_id, $original_entry ) use ( &$calls, $field_id ) {
+				$calls[] = [ (int) $form['id'], (int) $entry_id, $original_entry[ $field_id ], \GFAPI::get_entry( $entry_id )[ $field_id ] ];
+			},
+			10,
+			3
+		);
+
+		$actual = $this->graphql(
+			[
+				'query'     => $this->update_mutation(),
+				'variables' => [
+					'id'          => $this->entry_id,
+					'fieldValues' => [
+						[
+							'id'    => $this->fields[0]['id'],
+							'value' => 'updated',
+						],
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( [ [ $this->form_id, $this->entry_id, 'This is a default Text entry.', 'updated' ] ], $calls );
+	}
+
+	/**
 	 * Tests that the entry meta is sanitized, and invalid IP addresses are ignored.
 	 */
 	public function testUpdateEntrySanitizesMeta(): void {

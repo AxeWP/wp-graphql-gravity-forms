@@ -158,6 +158,9 @@ final class UpdateEntry extends MutationType {
 			}
 
 			self::update_post( $updated_entry_id, $form, array_column( $input['fieldValues'] ?? [], 'id' ) );
+
+			// Fired by the Gravity Forms entry editor.
+			gf_do_action( [ 'gform_after_update_entry', $form['id'] ], $form, $updated_entry_id, $entry );
 		} finally {
 			GFUtils::flush_submission_state();
 		}
