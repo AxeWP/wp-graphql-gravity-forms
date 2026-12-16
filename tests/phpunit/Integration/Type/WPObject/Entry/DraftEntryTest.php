@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\WPGraphQL\GF\TestCase\GFGraphQLTestCase;
 use WPGraphQL\GF\Data\Factory;
 use WPGraphQL\GF\Data\Loader\DraftEntriesLoader;
+use WPGraphQL\GF\Data\Loader\EntriesLoader;
 use WPGraphQL\GF\Model\DraftEntry as DraftEntryModel;
 use WPGraphQL\GF\Type\WPObject\Entry\DraftEntry;
 
@@ -97,7 +98,7 @@ class DraftEntryTest extends GFGraphQLTestCase {
 	}
 
 	/**
-	 * Tests `gfDraftEntry` with each ID type, and with an invalid global ID.
+	 * Tests `gfDraftEntry` with each ID type, and with global IDs that aren't for a draft entry.
 	 */
 	public function testDraftEntryRootQuery(): void {
 		wp_set_current_user( $this->admin->ID );
@@ -127,12 +128,19 @@ class DraftEntryTest extends GFGraphQLTestCase {
 			$this->assertSame( $draft_token, $actual['data']['gfDraftEntry']['resumeToken'], $label );
 		}
 
-		$variables = [
-			'id'     => 'not-a-global-id',
-			'idType' => 'ID',
+		$invalid_ids = [
+			'not a global ID' => 'not-a-global-id',
+			'entry global ID' => Relay::toGlobalId( EntriesLoader::$name, '1' ),
 		];
-		$actual    = $this->graphql( compact( 'query', 'variables' ) );
 
-		$this->assertSame( 'A valid global ID must be provided.', $actual['errors'][0]['message'] ?? null );
+		foreach ( $invalid_ids as $label => $id ) {
+			$variables = [
+				'id'     => $id,
+				'idType' => 'ID',
+			];
+			$actual    = $this->graphql( compact( 'query', 'variables' ) );
+
+			$this->assertSame( 'The ID passed is not for a valid Gravity Forms draft entry.', $actual['errors'][0]['message'] ?? null, $label );
+		}
 	}
 }

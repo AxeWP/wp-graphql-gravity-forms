@@ -30,6 +30,7 @@ use WPGraphQL\Model\Model;
  * @property array<string,mixed>[] $inputs     The inputs for the field.
  * @property string                $inputType  The input type of the field.
  * @property \GF_Field             $gfField    The Gravity Forms field object.
+ * @property string                $type       The Gravity Forms field type.
  * @property int                   $layoutGridColumSpan The layout grid column span of the field.
  *
  * @extends \WPGraphQL\Model\Model<\GF_Field>

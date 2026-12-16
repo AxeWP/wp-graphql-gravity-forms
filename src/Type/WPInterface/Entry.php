@@ -255,7 +255,7 @@ final class Entry extends InterfaceType implements TypeWithConnections, TypeWith
 					if ( 'global_id' === $id_type ) {
 						$id_parts = Relay::fromGlobalId( $args['id'] );
 
-						if ( ! is_array( $id_parts ) || empty( $id_parts['id'] ) || empty( $id_parts['type'] ) ) {
+						if ( ! is_array( $id_parts ) || empty( $id_parts['id'] ) || ! isset( Utils::get_registered_entry_types()[ $id_parts['type'] ] ) ) {
 							throw new UserError( esc_html__( 'A valid global ID must be provided.', 'wp-graphql-gravity-forms' ) );
 						}
 

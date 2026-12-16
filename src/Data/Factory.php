@@ -13,6 +13,7 @@ declare( strict_types = 1 );
 namespace WPGraphQL\GF\Data;
 
 use GraphQL\Deferred;
+use GraphQL\Error\UserError;
 use GraphQL\Type\Definition\ResolveInfo;
 use WPGraphQL\AppContext;
 use WPGraphQL\GF\Data\Connection\EntriesConnectionResolver;
@@ -29,6 +30,7 @@ use WPGraphQL\GF\Type\WPObject\Entry\DraftEntry;
 use WPGraphQL\GF\Type\WPObject\Entry\EntryNote;
 use WPGraphQL\GF\Type\WPObject\Entry\SubmittedEntry;
 use WPGraphQL\GF\Type\WPObject\Form\Form;
+use WPGraphQL\GF\Utils\Utils;
 
 /**
  * Class - Factory
@@ -76,6 +78,9 @@ final class Factory {
 				break;
 			case is_a( $node, Model\EntryNote::class ):
 				$type = EntryNote::get_type_name();
+				break;
+			case is_a( $node, Model\FormField::class ):
+				$type = self::resolve_form_field_type_name( $node );
 				break;
 		}
 
@@ -207,5 +212,35 @@ final class Factory {
 		$resolver = new EntryNotesConnectionResolver( $source, $args, $context, $info );
 
 		return $resolver->get_connection();
+	}
+
+	/**
+	 * Gets the GraphQL object type name of a form field.
+	 *
+	 * @param \WPGraphQL\GF\Model\FormField $field The form field model.
+	 *
+	 * @throws \GraphQL\Error\UserError If the field type isn't supported by the schema.
+	 */
+	public static function resolve_form_field_type_name( $field ): string {
+		$possible_types    = Utils::get_registered_form_field_types();
+		$possible_subtypes = Utils::get_possible_form_field_child_types( $field->type );
+
+		$input_type = Utils::get_field_input_type( $field );
+
+		if ( isset( $possible_subtypes[ $input_type ] ) ) {
+			return $possible_subtypes[ $input_type ];
+		}
+
+		if ( isset( $possible_types[ $field->type ] ) ) {
+			return $possible_types[ $field->type ];
+		}
+
+		throw new UserError(
+			sprintf(
+			/* translators: %s: GF field type */
+				esc_html__( 'The "%s" Gravity Forms field type is not (yet) supported by the schema.', 'wp-graphql-gravity-forms' ),
+				esc_html( $field->type )
+			)
+		);
 	}
 }

@@ -13,10 +13,9 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Type\WPInterface;
 
-use GraphQL\Error\UserError;
+use WPGraphQL\GF\Data\Factory;
 use WPGraphQL\GF\Type\Enum\FormFieldTypeEnum;
 use WPGraphQL\GF\Type\Enum\FormFieldVisibilityEnum;
-use WPGraphQL\GF\Utils\Utils;
 use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\InterfaceType;
 use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Interfaces\TypeWithInterfaces;
 use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Traits\TypeResolverTrait;
@@ -105,29 +104,8 @@ final class FormField extends InterfaceType implements TypeWithInterfaces {
 
 	/**
 	 * {@inheritDoc}
-	 *
-	 * @throws \GraphQL\Error\UserError If the type cannot be resolved.
 	 */
 	protected function get_resolved_type_name( $value ): string {
-		$possible_types    = Utils::get_registered_form_field_types();
-		$possible_subtypes = Utils::get_possible_form_field_child_types( $value->type );
-
-		$input_type = Utils::get_field_input_type( $value );
-
-		if ( isset( $possible_subtypes[ $input_type ] ) ) {
-			return $possible_subtypes[ $input_type ];
-		}
-
-		if ( isset( $possible_types[ $value->type ] ) ) {
-			return $possible_types[ $value->type ];
-		}
-
-		throw new UserError(
-			sprintf(
-			/* translators: %s: GF field type */
-				esc_html__( 'The "%s" Gravity Forms field type is not (yet) supported by the schema.', 'wp-graphql-gravity-forms' ),
-				esc_html( $value->type )
-			)
-		);
+		return Factory::resolve_form_field_type_name( $value );
 	}
 }

@@ -360,6 +360,40 @@ class SubmittedEntryTest extends GFGraphQLTestCase {
 	}
 
 	/**
+	 * Tests that `gfEntry` only accepts the global IDs of entries.
+	 */
+	public function testEntryQueryRejectsOtherGlobalIds(): void {
+		wp_set_current_user( $this->admin->ID );
+
+		$actual = $this->graphql(
+			[
+				'query'     => 'query( $id: ID! ) { gfEntry( id: $id ) { id } }',
+				'variables' => [ 'id' => Relay::toGlobalId( 'post', (string) $this->factory->post->create() ) ],
+			]
+		);
+
+		$this->assertSame( 'A valid global ID must be provided.', $actual['errors'][0]['message'] ?? null );
+	}
+
+	/**
+	 * Tests that `gfEntry` loads the global IDs of entry types registered with `graphql_gf_registered_entry_types`.
+	 */
+	public function testEntryQueryWithRegisteredEntryType(): void {
+		add_filter( 'graphql_gf_registered_entry_types', static fn ( array $types ): array => $types + [ 'custom_gf_entry' => 'GfSubmittedEntry' ] );
+		add_filter( 'graphql_data_loader_classes', static fn ( array $classes ): array => $classes + [ 'custom_gf_entry' => EntriesLoader::class ] );
+
+		$actual = $this->graphql(
+			[
+				'query'     => 'query( $id: ID! ) { gfEntry( id: $id ) { ... on GfSubmittedEntry { databaseId } } }',
+				'variables' => [ 'id' => Relay::toGlobalId( 'custom_gf_entry', (string) $this->entry_id ) ],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( $this->entry_id, $actual['data']['gfEntry']['databaseId'] );
+	}
+
+	/**
 	 * {@inheritDoc}
 	 */
 	public function expected_field_response( array $entry, array $form ): array {
