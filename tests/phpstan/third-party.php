@@ -61,6 +61,32 @@ namespace {
 		 * @return string
 		 */
 		public static function get_signatures_folder() {}
+
+		/**
+		 * @param string    $input_name
+		 * @param string    $name_prefix
+		 * @param int|int[] $index
+		 *
+		 * @return string
+		 */
+		public function save_signature( $input_name, $name_prefix = '', $index = 0 ) {}
+	}
+
+	/**
+	 * @return \GFSignature
+	 */
+	function gf_signature() {}
+
+	/**
+	 * Gravity Forms Signature Add-On field.
+	 */
+	class GF_Field_Signature extends GF_Field {
+		/**
+		 * @param array<string,mixed> $form
+		 *
+		 * @return array<string,mixed>
+		 */
+		public function get_signaturepad_init_options( $form ) {}
 	}
 
 	/**

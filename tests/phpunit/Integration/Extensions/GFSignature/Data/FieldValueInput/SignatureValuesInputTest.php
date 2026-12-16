@@ -18,15 +18,15 @@ use WPGraphQL\GF\Extensions\GFSignature\Data\FieldValueInput\SignatureValuesInpu
 #[CoversClass( SignatureValuesInput::class )]
 class SignatureValuesInputTest extends GFGraphQLTestCase {
 	/**
-	 * Tests that a signature that isn't a base-64 encoded png, or is larger than the upload limit, is rejected.
+	 * Tests that a signature that isn't a base-64 encoded png is rejected, and no image is saved.
 	 *
 	 * @param string $signature The submitted signature.
-	 * @param string $expected  The expected error message.
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'invalidSignatureProvider' )]
-	public function testInvalidSignatureIsRejected( string $signature, string $expected ): void {
+	public function testInvalidSignatureIsRejected( string $signature ): void {
 		wp_set_current_user( $this->admin->ID );
-		add_filter( 'upload_size_limit', static fn (): int => 1024 );
+
+		$images = glob( \GFSignature::get_signatures_folder() . '*.png' );
 
 		$form_id = $this->create_form(
 			[
@@ -57,22 +57,21 @@ class SignatureValuesInputTest extends GFGraphQLTestCase {
 			]
 		);
 
-		$this->assertSame( $expected, $actual['errors'][0]['message'] );
+		$this->assertSame( 'An invalid signature image was provided. Image must be a base-64 encoded png.', $actual['errors'][0]['message'] );
+		$this->assertSame( $images, glob( \GFSignature::get_signatures_folder() . '*.png' ) );
 	}
 
 	/**
 	 * Data provider for testInvalidSignatureIsRejected().
 	 *
-	 * @return array<string,array{0:string,1:string}>
+	 * @return array<string,array{0:string}>
 	 */
 	public static function invalidSignatureProvider(): array {
-		$invalid = 'An invalid signature image was provided. Image must be a base-64 encoded png.';
-
 		return [
-			'not a png'        => [ 'data:image/jpeg;base64,aGVsbG8=', $invalid ],
-			'not base-64'      => [ 'data:image/png;utf8,hello', $invalid ],
-			'no image data'    => [ 'data:image/png;base64,!!!!', $invalid ],
-			'exceeds max size' => [ 'data:image/png;base64,' . base64_encode( str_repeat( 'a', 2048 ) ), 'The signature image exceeds the maximum upload file size allowed.' ],
+			'not a png'                   => [ 'data:image/jpeg;base64,aGVsbG8=' ],
+			'not base-64'                 => [ 'data:image/png;utf8,hello' ],
+			'no image data'               => [ 'data:image/png;base64,!!!!' ],
+			'png data URI of other bytes' => [ 'data:image/png;base64,' . base64_encode( 'hello' ) ],
 		];
 	}
 }
