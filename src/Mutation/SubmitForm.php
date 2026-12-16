@@ -32,7 +32,7 @@ use WPGraphQL\GF\Vendor\AxeWP\Common\GraphQL\Abstracts\MutationType;
 /**
  * Class - SubmitForm
  */
-final class SubmitForm extends MutationType {
+class SubmitForm extends MutationType {
 	/**
 	 * {@inheritDoc}
 	 */
@@ -130,6 +130,10 @@ final class SubmitForm extends MutationType {
 				'type'        => [ 'list_of' => FieldError::get_type_name() ],
 				'description' => static fn () => __( 'Field errors.', 'wp-graphql-gravity-forms' ),
 			],
+			'isSpam'           => [
+				'type'        => 'Boolean',
+				'description' => static fn () => __( 'Whether Gravity Forms flags the values as spam. Only set when the values are valid and `targetPage` is `0`, or when a draft fails the honeypot check.', 'wp-graphql-gravity-forms' ),
+			],
 			'resumeUrl'        => [
 				'type'        => 'String',
 				'description' => static fn () => __( 'Draft resume URL. Null if submitting an entry. If the "Referer" header is not included in the request, this will be an empty string.', 'wp-graphql-gravity-forms' ),
@@ -182,6 +186,8 @@ final class SubmitForm extends MutationType {
 			'entryId'          => ! empty( $submission['entry_id'] ) ? absint( $submission['entry_id'] ) : null,
 			'errors'           => isset( $submission['validation_messages'] ) ? EntryObjectMutation::get_submission_errors( $submission['validation_messages'], $form_id ) : null,
 			'form_id'          => $form_id,
+			// Gravity Forms only checks final submissions for spam.
+			'isSpam'           => isset( $submission['is_spam'] ) && '' !== $submission['is_spam'] ? (bool) $submission['is_spam'] : null,
 			'resumeToken'      => $submission['resume_token'] ?? null,
 			'resumeUrl'        => isset( $submission['resume_token'] ) ? GFUtils::get_resume_url( $submission['resume_token'], $entry_data['source_url'] ?? '', $form ) : null,
 			'submission'       => $submission,
@@ -236,7 +242,7 @@ final class SubmitForm extends MutationType {
 	 *
 	 * @return array<string,mixed>
 	 */
-	private static function prepare_field_values( array $field_values, array $form, bool $save_as_draft ): array {
+	protected static function prepare_field_values( array $field_values, array $form, bool $save_as_draft ): array {
 		$formatted_values = [];
 		$honeypot_handler = GFUtils::get_honeypot_handler( $form );
 		$honeypot_id      = null !== $honeypot_handler ? (int) $honeypot_handler->get_honeypot_field_id( $form ) : null;
@@ -361,7 +367,7 @@ final class SubmitForm extends MutationType {
 	 *
 	 * @return array<string,mixed>
 	 */
-	private static function get_input_values( bool $is_draft, array $field_values, array $file_upload_values ): array {
+	protected static function get_input_values( bool $is_draft, array $field_values, array $file_upload_values ): array {
 		$input_values = [
 			'gform_save' => $is_draft,
 		];

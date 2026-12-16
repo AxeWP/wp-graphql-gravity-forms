@@ -923,13 +923,13 @@ class SubmitFormTest extends GFGraphQLTestCase {
 	/**
 	 * Data provider for honeypot submissions.
 	 *
-	 * @return array<string,array{0:string,1:string,2:?string}>
+	 * @return array<string,array{0:string,1:string,2:?string,3:bool}>
 	 */
 	public static function honeypotProvider(): array {
 		return [
-			'empty honeypot'         => [ 'spam', '', 'active' ],
-			'filled honeypot, spam'  => [ 'spam', 'I am a bot', 'spam' ],
-			'filled honeypot, abort' => [ 'abort', 'I am a bot', null ],
+			'empty honeypot'         => [ 'spam', '', 'active', false ],
+			'filled honeypot, spam'  => [ 'spam', 'I am a bot', 'spam', true ],
+			'filled honeypot, abort' => [ 'abort', 'I am a bot', null, true ],
 		];
 	}
 
@@ -939,9 +939,10 @@ class SubmitFormTest extends GFGraphQLTestCase {
 	 * @param string  $action          The form's honeypot action.
 	 * @param string  $honeypot_value  The value submitted for the honeypot.
 	 * @param ?string $expected_status The expected entry status, or null when no entry should be created.
+	 * @param bool    $expected_spam   Whether the submission is expected to be marked as spam.
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'honeypotProvider' )]
-	public function testSubmitWithHoneypot( string $action, string $honeypot_value, ?string $expected_status ): void {
+	public function testSubmitWithHoneypot( string $action, string $honeypot_value, ?string $expected_status, bool $expected_spam ): void {
 		$form        = $this->create_honeypot_form( $action );
 		$form_id     = $form['id'];
 		$field_id    = $form['fields'][0]->id;
@@ -955,6 +956,7 @@ class SubmitFormTest extends GFGraphQLTestCase {
 		$this->assertArrayNotHasKey( 'errors', $actual );
 		$this->assertEmpty( $actual['data']['submitGfForm']['errors'] );
 		$this->assertNotEmpty( $actual['data']['submitGfForm']['confirmation'] );
+		$this->assertSame( $expected_spam, $actual['data']['submitGfForm']['isSpam'] );
 
 		if ( null === $expected_status ) {
 			$this->assertEmpty( $actual['data']['submitGfForm']['entry'] );
@@ -967,6 +969,48 @@ class SubmitFormTest extends GFGraphQLTestCase {
 			$this->assertSame( 'Test', $entry[ $field_id ] );
 			$this->assertArrayNotHasKey( (string) $honeypot_id, $entry );
 		}
+	}
+
+	/**
+	 * Tests that `isSpam` is null when the values aren't valid, since Gravity Forms doesn't check them for spam.
+	 */
+	public function testSubmitInvalidValuesIsSpamNull(): void {
+		$form_id = $this->create_form(
+			[
+				'fields' => [
+					[
+						'id'         => 1,
+						'type'       => 'text',
+						'label'      => 'Text',
+						'isRequired' => true,
+					],
+					[
+						'id'    => 2,
+						'type'  => 'text',
+						'label' => 'Optional',
+					],
+				],
+			]
+		);
+
+		$query     = $this->honeypot_mutation();
+		$variables = [
+			'input' => [
+				'id'          => $form_id,
+				'fieldValues' => [
+					[
+						'id'    => 2,
+						'value' => 'Test',
+					],
+				],
+			],
+		];
+
+		$actual = $this->graphql( compact( 'query', 'variables' ) );
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertEquals( 1, $actual['data']['submitGfForm']['errors'][0]['id'] );
+		$this->assertNull( $actual['data']['submitGfForm']['isSpam'] );
 	}
 
 	/**
@@ -1117,6 +1161,7 @@ class SubmitFormTest extends GFGraphQLTestCase {
 						id
 						message
 					}
+					isSpam
 					resumeUrl
 				}
 			}
