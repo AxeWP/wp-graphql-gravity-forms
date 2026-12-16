@@ -38,27 +38,12 @@ class ValueInput extends AbstractFieldValueInput {
 	 * @return string
 	 */
 	protected function prepare_value() {
-		// Handle choices with price.
-		if ( ! empty( $this->field->enablePrice ) && false === strpos( $this->args, '|' ) ) {
-			$value_key  = ! empty( $this->field->enablePrice ) || ! empty( $this->field->enableChoiceValue ) ? 'value' : 'text';
-			$choice_key = array_search( $this->args, array_column( $this->field->choices, $value_key ), true );
-
-			// Values that match no choice, like a blank one, have no price.
-			if ( false === $choice_key ) {
-				return $this->args;
-			}
-
-			$choice = $this->field->choices[ $choice_key ];
-			$price  = rgempty( 'price', $choice ) ? 0 : GFCommon::to_number( rgar( $choice, 'price' ) );
-			return $this->args . '|' . $price;
-		}
-
 		if ( 'total' === $this->field->type ) {
 			// Convert to number so draft updates dont return the currency.
 			return (string) GFCommon::to_number( $this->args );
 		}
 
-		return $this->args;
+		return $this->append_choice_price( $this->args );
 	}
 
 	/**

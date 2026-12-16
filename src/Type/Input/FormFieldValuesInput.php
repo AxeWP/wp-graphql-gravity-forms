@@ -72,7 +72,7 @@ final class FormFieldValuesInput extends InputType {
 			],
 			'productValues'    => [
 				'type'        => ProductFieldInput::get_type_name(),
-				'description' => static fn () => __( 'The form field values for Name fields.', 'wp-graphql-gravity-forms' ),
+				'description' => static fn () => __( 'The form field values for Product fields.', 'wp-graphql-gravity-forms' ),
 			],
 			'values'           => [
 				'type'        => [ 'list_of' => 'String' ],

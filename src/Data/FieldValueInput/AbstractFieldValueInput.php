@@ -10,6 +10,7 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Data\FieldValueInput;
 
+use GFCommon;
 use GF_Field;
 use GraphQL\Error\UserError;
 use WPGraphQL\GF\Utils\GFUtils;
@@ -205,6 +206,29 @@ abstract class AbstractFieldValueInput {
 	protected function prepare_value() {
 		// You probably want to replace this.
 		return $this->args;
+	}
+
+	/**
+	 * Appends the choice price to a choice value, the way Gravity Forms submits the choices of pricing fields (`value|price`).
+	 *
+	 * @param string $value      The choice value.
+	 * @param ?int   $choice_key The index of the choice. Defaults to the choice with the value.
+	 */
+	protected function append_choice_price( string $value, ?int $choice_key = null ): string {
+		if ( empty( $this->field->enablePrice ) || str_contains( $value, '|' ) ) {
+			return $value;
+		}
+
+		$choice_key ??= array_search( $value, array_column( $this->field->choices, 'value' ), true );
+
+		// Values that match no choice, like a blank one, have no price.
+		if ( false === $choice_key || ! isset( $this->field->choices[ $choice_key ] ) ) {
+			return $value;
+		}
+
+		$choice = $this->field->choices[ $choice_key ];
+
+		return $value . '|' . ( rgempty( 'price', $choice ) ? 0 : GFCommon::to_number( rgar( $choice, 'price' ) ) );
 	}
 
 	/**

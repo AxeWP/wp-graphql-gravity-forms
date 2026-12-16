@@ -10,7 +10,6 @@ declare( strict_types = 1 );
 
 namespace WPGraphQL\GF\Data\FieldValueInput;
 
-use GFCommon;
 use GraphQL\Error\UserError;
 
 /**
@@ -70,12 +69,10 @@ class CheckboxValuesInput extends AbstractFieldValueInput {
 				);
 			}
 
-			// If the field has prices, append the price to the value.
-			if ( ! empty( $this->field->enablePrice ) && ! empty( $single_value['value'] ) && false === strpos( $single_value['value'], '|' ) ) {
+			if ( ! empty( $single_value['value'] ) ) {
 				// The inputs and choices are in the same order.
-				$choice_key = array_search( (string) $single_value['inputId'], array_keys( $values_to_save ), true );
-
-				$single_value['value'] .= '|' . GFCommon::to_number( $this->field->choices[ $choice_key ]['price'] ?? '0' );
+				$choice_key            = (int) array_search( (string) $single_value['inputId'], array_keys( $values_to_save ), true );
+				$single_value['value'] = $this->append_choice_price( $single_value['value'], $choice_key );
 			}
 
 			// Overwrite initial empty string with the value passed in.
