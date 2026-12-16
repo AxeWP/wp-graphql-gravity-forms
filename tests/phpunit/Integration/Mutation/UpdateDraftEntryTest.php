@@ -63,7 +63,7 @@ class UpdateDraftEntryTest extends GFGraphQLTestCase {
 			'entryMeta'   => [
 				'createdById' => $user_id,
 				'ip'          => '192.168.0.2',
-				'sourceUrl'   => 'someSource',
+				'sourceUrl'   => 'https://example.com/form',
 				'userAgent'   => 'Mozilla/5.0 (Linux; Android 7.0; SM-G892A Build/NRD90M; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/60.0.3112.107 Mobile Safari/537.36',
 			],
 			'fieldValues' => [
@@ -94,6 +94,33 @@ class UpdateDraftEntryTest extends GFGraphQLTestCase {
 
 		$this->assertEquals( GFUtils::get_resume_url( $this->draft_token, $variables['entryMeta']['sourceUrl'] ), $response['data']['updateGfDraftEntry']['resumeUrl'], 'Field values dont match' );
 		$this->assertEquals( $variables['fieldValues'][0]['value'], $response['data']['updateGfDraftEntry']['draftEntry']['formFields']['nodes'][0]['value'], 'Field values dont match' );
+	}
+
+	/**
+	 * Tests that the entry meta is sanitized, and invalid IP addresses are ignored.
+	 */
+	public function testUpdateDraftEntrySanitizesMeta(): void {
+		$ip = GFUtils::get_draft_submission( $this->draft_token )['partial_entry']['ip'];
+
+		$response = $this->graphql(
+			[
+				'query'     => $this->update_mutation(),
+				'variables' => [
+					'id'        => $this->draft_token,
+					'idType'    => 'RESUME_TOKEN',
+					'entryMeta' => [
+						'ip'        => 'not-an-ip',
+						'sourceUrl' => 'javascript:alert(1)',
+						'userAgent' => '<script>alert(1)</script>Agent',
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $response );
+
+		$partial_entry = GFUtils::get_draft_submission( $this->draft_token )['partial_entry'];
+		$this->assertSame( [ $ip, '', 'Agent' ], [ $partial_entry['ip'], $partial_entry['source_url'], $partial_entry['user_agent'] ] );
 	}
 
 	public function update_mutation(): string {

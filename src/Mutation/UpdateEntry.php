@@ -158,6 +158,9 @@ final class UpdateEntry extends MutationType {
 			}
 
 			self::update_post( $updated_entry_id, $form, array_column( $input['fieldValues'] ?? [], 'id' ) );
+
+			// Fired by the Gravity Forms entry editor.
+			gf_do_action( [ 'gform_after_update_entry', $form['id'] ], $form, $updated_entry_id, $entry );
 		} finally {
 			GFUtils::flush_submission_state();
 		}
@@ -238,24 +241,7 @@ final class UpdateEntry extends MutationType {
 			return [ 'errors' => self::$errors ];
 		}
 
-		// Update Created by id.
-		if ( isset( $input['entryMeta']['createdById'] ) ) {
-			if ( ! GFCommon::current_user_can_any( 'gravityforms_edit_entries' ) ) {
-				throw new UserError( esc_html__( 'Sorry, you do not have permission to change the Entry user.', 'wp-graphql-gravity-forms' ) );
-			}
-			$entry['created_by'] = absint( $input['entryMeta']['createdById'] );
-		}
-
-		// Update Date created.
-		if ( isset( $input['entryMeta']['dateCreatedGmt'] ) ) {
-			$entry['date_created'] = sanitize_text_field( $input['entryMeta']['dateCreatedGmt'] );
-		}
-
-		// Update IP.
-		if ( isset( $input['entryMeta']['ip'] ) ) {
-			$ip          = empty( $form['personalData']['preventIP'] ) ? GFUtils::get_ip( $input['entryMeta']['ip'] ?? '' ) : '';
-			$entry['ip'] = ! empty( $ip ) ? sanitize_text_field( $ip ) : $entry['ip'];
-		}
+		$entry = array_replace( $entry, EntryObjectMutation::prepare_entry_meta( $input['entryMeta'] ?? [], $form ) );
 
 		// Update isRead.
 		if ( isset( $input['entryMeta']['isRead'] ) ) {
@@ -265,16 +251,6 @@ final class UpdateEntry extends MutationType {
 		// Update isStarred.
 		if ( isset( $input['entryMeta']['isStarred'] ) ) {
 			$entry['is_starred'] = ! empty( $input['entryMeta']['isStarred'] );
-		}
-
-		// Update source url.
-		if ( isset( $input['entryMeta']['sourceUrl'] ) ) {
-			$entry['source_url'] = sanitize_text_field( $input['entryMeta']['sourceUrl'] );
-		}
-
-		// Update user agent.
-		if ( isset( $input['entryMeta']['userAgent'] ) ) {
-			$entry['user_agent'] = sanitize_text_field( $input['entryMeta']['userAgent'] );
 		}
 
 		return array_replace(
@@ -322,7 +298,7 @@ final class UpdateEntry extends MutationType {
 	 */
 	private static function prepare_field_values_for_save( array $values, array $entry, array $form ): array {
 		// We need the entry fresh to prepare the values.
-		$entry = array_merge( $entry, $values );
+		$entry = array_replace( $entry, $values );
 
 		foreach ( $values as $id => &$value ) {
 			$input_name = 'input_' . str_replace( '.', '_', (string) $id );
@@ -338,6 +314,19 @@ final class UpdateEntry extends MutationType {
 			if ( 'post_image' !== $field->type && 'fileupload' !== $field->type ) {
 				$value = GFUtils::get_value_save_input( $form, $field, $value, $input_name, (int) $entry['id'], $entry );
 			}
+		}
+		unset( $value );
+
+		// Recalculate the calculated fields.
+		$entry = array_replace( $entry, $values );
+
+		foreach ( $form['fields'] as $field ) {
+			if ( ! $field->has_calculation() || GFCommon::is_pricing_field( $field->type ) || GFCommon::is_post_field( $field ) ) {
+				continue;
+			}
+
+			$values[ $field->id ] = GFUtils::get_value_save_input( $form, $field, '', 'input_' . $field->id, (int) $entry['id'], $entry );
+			$entry[ $field->id ]  = $values[ $field->id ];
 		}
 
 		return $values;

@@ -369,6 +369,61 @@ class SubmitFormTest extends GFGraphQLTestCase {
 		$this->assertNotEmpty( $actual['data']['submitGfForm']['entry']['createdById'] );
 	}
 
+	/**
+	 * Tests that logged-in users can submit login-gated forms, which Gravity Forms checks with a form nonce.
+	 *
+	 * @param bool $save_as_draft Whether to save the submission as a draft.
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'loginGatedSubmissionProvider' )]
+	public function testSubmitLoginGatedFormWhenLoggedIn( bool $save_as_draft ): void {
+		$form_id = $this->create_form( [ 'requireLogin' => true ] );
+		$user_id = $this->factory()->user->create( [ 'role' => 'subscriber' ] );
+
+		wp_set_current_user( $user_id );
+		$actual = $this->graphql(
+			[
+				'query'     => 'mutation( $input: SubmitGfFormInput! ) {
+					submitGfForm( input: $input ) {
+						errors { message }
+						entry {
+							createdByDatabaseId
+							... on GfDraftEntry { resumeToken }
+						}
+					}
+				}',
+				'variables' => [
+					'input' => [
+						'id'          => $form_id,
+						'saveAsDraft' => $save_as_draft,
+						'fieldValues' => [
+							[
+								'id'    => 1,
+								'value' => 'Logged in',
+							],
+						],
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual, wp_json_encode( $actual['errors'] ?? [] ) );
+		$this->assertEmpty( $actual['data']['submitGfForm']['errors'] );
+		$this->assertSame( $user_id, $actual['data']['submitGfForm']['entry']['createdByDatabaseId'] );
+		$this->assertSame( $save_as_draft, ! empty( $actual['data']['submitGfForm']['entry']['resumeToken'] ) );
+	}
+
+	/**
+	 * Data provider for testSubmitLoginGatedFormWhenLoggedIn().
+	 *
+	 * @return array<string,array{0:bool}>
+	 */
+	public static function loginGatedSubmissionProvider(): array {
+		return [
+			'entry' => [ false ],
+			'draft' => [ true ],
+		];
+	}
+
 	public function testSubmitWithEntryMeta(): void {
 		// Create Form.
 		$helper  = $this->tester->getPropertyHelper( 'TextField' );
@@ -476,6 +531,41 @@ class SubmitFormTest extends GFGraphQLTestCase {
 		$entry = \GFAPI::get_entry( $actual['entry']['databaseId'] );
 		$this->assertSame( 'Widget', $entry['1.1'] );
 		$this->assertSame( '$5.00', $entry['1.2'] );
+	}
+
+	/**
+	 * Tests that the entry meta is sanitized, and invalid IP addresses are ignored.
+	 */
+	public function testSubmitSanitizesEntryMeta(): void {
+		$field   = $this->factory->field->create( $this->tester->getPropertyHelper( 'TextField' )->values );
+		$form_id = $this->factory->form->create( array_merge( $this->tester->getFormDefaultArgs(), [ 'fields' => [ $field ] ] ) );
+
+		$actual = $this->graphql(
+			[
+				'query'     => $this->submit_mutation(),
+				'variables' => [
+					'input' => [
+						'id'          => $form_id,
+						'entryMeta'   => [
+							'ip'        => 'not-an-ip',
+							'sourceUrl' => 'javascript:alert(1)',
+							'userAgent' => '<script>alert(1)</script>Agent',
+						],
+						'fieldValues' => [
+							[
+								'id'    => $field->id,
+								'value' => 'Test',
+							],
+						],
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+
+		$entry = \GFAPI::get_entry( $actual['data']['submitGfForm']['entry']['databaseId'] );
+		$this->assertSame( [ \GFFormsModel::get_ip(), '', 'Agent' ], [ $entry['ip'], $entry['source_url'], $entry['user_agent'] ] );
 	}
 
 	/**

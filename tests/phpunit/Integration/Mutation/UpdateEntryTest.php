@@ -63,7 +63,7 @@ class UpdateEntryTest extends GFGraphQLTestCase {
 				'ip'             => '192.168.0.2',
 				'isRead'         => true,
 				'isStarred'      => true,
-				'sourceUrl'      => 'someSource',
+				'sourceUrl'      => 'https://example.com/form',
 				'status'         => 'TRASH',
 				'userAgent'      => 'Mozilla/5.0 (Linux; Android 7.0; SM-G892A Build/NRD90M; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/60.0.3112.107 Mobile Safari/537.36',
 			],
@@ -153,6 +153,170 @@ class UpdateEntryTest extends GFGraphQLTestCase {
 		$this->assertArrayNotHasKey( 'errors', $actual );
 		$this->assertTrue( $actual['data']['updateGfEntry']['entry']['isStarred'] );
 		$this->assertSame( 'This is a default Text entry.', $actual['data']['updateGfEntry']['entry']['formFields']['nodes'][0]['value'] );
+	}
+
+	/**
+	 * Tests that updating an entry fires `gform_after_update_entry`, like the Gravity Forms entry editor.
+	 */
+	public function testUpdateEntryFiresAfterUpdateEntry(): void {
+		$calls    = [];
+		$field_id = $this->fields[0]['id'];
+		add_action(
+			'gform_after_update_entry_' . $this->form_id,
+			static function ( $form, $entry_id, $original_entry ) use ( &$calls, $field_id ) {
+				$calls[] = [ (int) $form['id'], (int) $entry_id, $original_entry[ $field_id ], \GFAPI::get_entry( $entry_id )[ $field_id ] ];
+			},
+			10,
+			3
+		);
+
+		$actual = $this->graphql(
+			[
+				'query'     => $this->update_mutation(),
+				'variables' => [
+					'id'          => $this->entry_id,
+					'fieldValues' => [
+						[
+							'id'    => $this->fields[0]['id'],
+							'value' => 'updated',
+						],
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+		$this->assertSame( [ [ $this->form_id, $this->entry_id, 'This is a default Text entry.', 'updated' ] ], $calls );
+	}
+
+	/**
+	 * Tests that updating a field recalculates the calculated fields, except post and pricing fields, like the Gravity Forms entry editor.
+	 */
+	public function testUpdateEntryRecalculatesCalculatedFields(): void {
+		$form_id  = $this->factory->form->create(
+			array_merge(
+				$this->tester->getFormDefaultArgs(),
+				[
+					'fields' => [
+						$this->factory->field->create(
+							[
+								'id'    => 1,
+								'type'  => 'number',
+								'label' => 'Updated',
+							]
+						),
+						$this->factory->field->create(
+							[
+								'id'    => 2,
+								'type'  => 'number',
+								'label' => 'Unchanged',
+							]
+						),
+						$this->factory->field->create(
+							[
+								'id'                 => 3,
+								'type'               => 'number',
+								'label'              => 'Times',
+								'enableCalculation'  => true,
+								'calculationFormula' => '{:1}*{:2}',
+							]
+						),
+						$this->factory->field->create(
+							[
+								'id'                 => 4,
+								'type'               => 'number',
+								'label'              => 'Plus one',
+								'enableCalculation'  => true,
+								'calculationFormula' => '{:3}+1',
+							]
+						),
+						$this->factory->field->create(
+							[
+								'id'                  => 5,
+								'type'                => 'post_custom_field',
+								'inputType'           => 'number',
+								'label'               => 'Post meta',
+								'postCustomFieldName' => 'times_two',
+								'enableCalculation'   => true,
+								'calculationFormula'  => '{:1}*2',
+							]
+						),
+						$this->factory->field->create(
+							[
+								'id'                 => 6,
+								'type'               => 'quantity',
+								'inputType'          => 'number',
+								'label'              => 'Quantity',
+								'enableCalculation'  => true,
+								'calculationFormula' => '{:1}*3',
+							]
+						),
+					],
+				]
+			)
+		);
+		$entry_id = $this->factory->entry->create(
+			[
+				'form_id' => $form_id,
+				1         => '2',
+				2         => '5',
+				3         => '10',
+				4         => '11',
+				5         => '4',
+				6         => '6',
+			]
+		);
+
+		$actual = $this->graphql(
+			[
+				'query'     => $this->update_mutation(),
+				'variables' => [
+					'id'          => $entry_id,
+					'fieldValues' => [
+						[
+							'id'    => 1,
+							'value' => '3',
+						],
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+
+		$entry = \GFAPI::get_entry( $entry_id );
+		$this->assertEquals( [ 3, 5, 15, 16 ], [ $entry[1], $entry[2], $entry[3], $entry[4] ] );
+
+		// Gravity Forms' entry editor doesn't recalculate post and pricing fields.
+		$this->assertSame( [ '4', '6' ], [ $entry[5], $entry[6] ] );
+
+		$this->factory->form->delete( $form_id );
+	}
+
+	/**
+	 * Tests that the entry meta is sanitized, and invalid IP addresses are ignored.
+	 */
+	public function testUpdateEntrySanitizesMeta(): void {
+		$ip = \GFAPI::get_entry( $this->entry_id )['ip'];
+
+		$actual = $this->graphql(
+			[
+				'query'     => $this->update_mutation(),
+				'variables' => [
+					'id'        => $this->entry_id,
+					'entryMeta' => [
+						'ip'        => 'not-an-ip',
+						'sourceUrl' => 'javascript:alert(1)',
+						'userAgent' => '<script>alert(1)</script>Agent',
+					],
+				],
+			]
+		);
+
+		$this->assertArrayNotHasKey( 'errors', $actual );
+
+		$entry = \GFAPI::get_entry( $this->entry_id );
+		$this->assertSame( [ $ip, '', 'Agent' ], [ $entry['ip'], $entry['source_url'], $entry['user_agent'] ] );
 	}
 
 	/**

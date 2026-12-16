@@ -59,6 +59,13 @@ class GFUtilsTest extends GFGraphQLTestCase {
 		$expected = '127.0.0.1';
 		$actual   = GFUtils::get_ip( '' );
 		$this->assertEquals( $expected, $actual );
+
+		// Test an invalid IP.
+		$this->assertSame( '', GFUtils::get_ip( '<b>1.2.3.4</b>' ) );
+
+		// Test a forwarded list.
+		$this->assertSame( '1.2.3.4', GFUtils::get_ip( '1.2.3.4, 5.6.7.8' ) );
+		$this->assertSame( '', GFUtils::get_ip( 'unknown, 5.6.7.8' ) );
 	}
 
 	/**
