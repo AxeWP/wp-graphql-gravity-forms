@@ -1,5 +1,62 @@
 # Changelog
 
+## [0.14.0](https://github.com/AxeWP/wp-graphql-gravity-forms/compare/v0.13.5...v0.14.0) (2026-12-21)
+
+
+### ⚠ BREAKING CHANGES
+
+* return the `GfPhoneFormat` object from `PhoneField.phoneFormat` ([#641](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/641))
+* add radio and checkbox variants and settings to Multiple Choice and Image Choice fields ([#640](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/640))
+* submit Credit Card field values ([#636](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/636))
+* migrate to axewp-common and the AxeWP plugin scaffold ([#625](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/625))
+* drop support for Gravity Forms < 3.0.3 ([#624](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/624))
+* bump min PHP 8.2, WordPress 6.9 and WPGraphQL 2.21.1 ([#622](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/622))
+
+### Features
+
+* add `GfSettings.defaultTheme` ([#643](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/643)) ([5afa0af](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/5afa0af8da2124390e18c947aeca94a138494423))
+* add `validateGfForm` mutation ([#647](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/647)) ([5afc475](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/5afc47558ec56360d2e6e2a2c099d5447a5d49c8))
+* add choice layout settings to choice fields ([#639](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/639)) ([5b0a1de](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/5b0a1deacefa93e890842967ae44f5b0c4044d20))
+* add entry notes ([#646](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/646)) ([eff4939](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/eff493978e8c10d2dbdc1c53db5eef51ad59f8af))
+* add radio and checkbox variants and settings to Multiple Choice and Image Choice fields ([#640](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/640)) ([e8678ee](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/e8678ee8490829492c783d0aabbb2fdf1d29074f))
+* bump min PHP 8.2, WordPress 6.9 and WPGraphQL 2.21.1 ([#622](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/622)) ([5a00fca](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/5a00fca623f6b4b5063363f83759f8b4a46fddc7))
+* drop support for Gravity Forms &lt; 3.0.3 ([#624](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/624)) ([3de1abd](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/3de1abd6284ae5559b6cb21d034c6a185649f0c8))
+* expose form spam detection settings ([#644](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/644)) ([a7ee095](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/a7ee095a862c1e089104af086091173030f6059f))
+* purge cached entry queries with WPGraphQL Smart Cache ([#645](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/645)) ([43b74ea](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/43b74ea975465e9a82b66f5de60f9a8ae4cf1361))
+* return the `GfPhoneFormat` object from `PhoneField.phoneFormat` ([#641](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/641)) ([40f7af0](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/40f7af00b8debe498b8577f6762d361243eb9b2a))
+* submit Credit Card field values ([#636](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/636)) ([685eecc](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/685eecc5417db3a5f23a610bccddd3e8a7192c46))
+* submit Password field values ([#637](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/637)) ([1be9b7c](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/1be9b7cd27033f9135e897db7aff006d7b18f86a))
+
+
+### Bug Fixes
+
+* allow auto-updates for non-breaking releases ([#635](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/635)) ([f2207d6](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/f2207d6ad9c05eb2b7265ce408aba11cb86698fe))
+* build Post Category choices from the categories ([#653](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/653)) ([a166259](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/a166259146ce566a0610be109facd2cb7b0fc7b1))
+* entry mutation cleanups ([#663](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/663)) ([4daa589](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/4daa589a7e2106cfa94eba485e35fca84d887154))
+* keep the consent text and revision when updating an entry ([#662](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/662)) ([874ff42](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/874ff426143df5e91327a8596c8f1a9256f7f802))
+* read Multi Select values of fields saved without an input type ([#652](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/652)) ([e4be7be](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/e4be7bed68e4c2e2fc28fd6a9f9b78622ccf7692))
+* resolve form fields saved without an input type ([#650](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/650)) ([f5a8476](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/f5a84766d005ea0fa3ef60517ce3214bc43e0f6a))
+* resolve form fields with `node( id: )` and check entry ID types ([#656](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/656)) ([a70ef58](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/a70ef58692d65584824922d61876ef6c2516f2ba))
+* save signature images with GF Signature ([#658](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/658)) ([4c57b9c](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/4c57b9c31072ceae0ec70abf18863dbe9c064d13))
+* stop changing Gravity Forms' cached fields when modelling them ([#654](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/654)) ([00bcf92](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/00bcf92aeba4c9d9ed7eaeea3d79e918b33f1452))
+* submit "all categories" Post Category checkbox fields ([#661](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/661)) ([edd6f24](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/edd6f2483535a20caabb9aeff11684cb64816791))
+* submit drafts saved by Gravity Forms ([#665](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/665)) ([dee1594](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/dee1594539a189e4c288394d4aaf51a04f75d1e8))
+* submit reCAPTCHA tokens for editor-made fields and expose the site key ([#657](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/657)) ([8a74a28](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/8a74a28d398c7019133793d39908c0d6d1303934))
+* validate the "other" choice of Radio fields on entry updates ([#660](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/660)) ([6fa4425](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/6fa4425a69251a18c1f35b53535a90208f306ee2))
+
+
+### Miscellaneous Chores
+
+* cleanup pr-drafts ([#664](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/664)) ([e31f48b](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/e31f48b33388907ed5778786549429e753fe2c73))
+* **deps:** bump the github-actions-updates group with 2 updates ([#628](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/628)) ([f703fee](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/f703fee0f9bfe0f8e1abe65d895316e6d9e3f81c))
+* **deps:** bump the github-actions-updates group with 2 updates ([#666](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/666)) ([a173e27](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/a173e27b4face6b7e9a45a44e9e10c1292c2e0bd))
+* **deps:** update yahnis-elsts/plugin-update-checker to v6.0 ([#632](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/632)) ([1159c41](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/1159c41ad4cef8cb4bd85c482d87f6faab4336db))
+
+
+### Code Refactoring
+
+* migrate to axewp-common and the AxeWP plugin scaffold ([#625](https://github.com/AxeWP/wp-graphql-gravity-forms/issues/625)) ([d17e8c8](https://github.com/AxeWP/wp-graphql-gravity-forms/commit/d17e8c8dc571ad6b916272e3f62d70c433825a92))
+
 ## [Unreleased]
 
 - feat!: bump minimum required WordPress version to 6.9, PHP version to 8.2, Gravity Forms to 3.0.3, and WPGraphQL version to 2.21.1.
